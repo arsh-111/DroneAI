@@ -67,6 +67,7 @@ Question set: `data/evaluation/analyst_questions_dev.json` (`expD-dev-v1`, commi
 - Citation validity (automatic): cited IDs present in the turn's retrieved records / all cited IDs.
 - Citation coverage (automatic): required citation groups satisfied / groups.
 - Latency: p50/p95 wall clock with n.
+- **Per provider and per mode:** deterministic results form one table (provider-independent); LLM results get one table per provider (Anthropic, Groq), never pooled. Groq is scored only after a separately approved scored run.
 - **Modes are reported as separate tables and never pooled.** No LLM accuracy is reported unless a scored LLM run is separately approved and actually run; the single Phase 3 smoke test is not a scored run.
 
 ## Supplementary — spatial replay verification
@@ -76,3 +77,8 @@ Fixed mission: sampled positions, altitude conversion, trail cutoff, zone associ
 ## Test browser
 
 Microsoft Edge 158.0.4370.61 (Chromium 158.0.8127.108), Windows 11, driven via the Claude-in-Chrome extension; Playwright later uses the `msedge` channel.
+
+## Phase 3 measurements (not Experiment D results)
+
+- **Analyst input size (estimate):** `python scripts/measure_analyst_payload.py --out artifacts/evaluation/phase3_payload.json` — chars/4 over the deterministic tool trace of the 20 dev questions, one pass of tool results. Compact records: median ≈ 2,600, p90 ≈ 2,750, max ≈ 2,780 tokens; full stored records: median ≈ 2,710, p90 ≈ 3,050, max ≈ 4,390. The fixed part (system prompt + 7 tool schemas, 9,355 chars ≈ 2,340 tokens) dominates; compact records mainly bound the large cases. An LLM loop re-sends history each round, so real input is larger; real counts come only from provider usage fields.
+- **Anthropic smoke test (1 approved call, 2026-12-09 08:45 UTC):** `artifacts/evaluation/phase3_smoke_anthropic.json`. The provider returned an HTTP status error → `fallback_reason=provider_error`, 0 tokens billed, answer from the deterministic path (labelled). The status code was not logged in that run (diagnostics added afterwards); the live-LLM path is **unverified**.

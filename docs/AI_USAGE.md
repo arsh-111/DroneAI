@@ -88,3 +88,11 @@ Proceed with the Phase 0 scaffold and docs on feat/phase-0-architecture, commit 
 
 **AI corrections found by its own checks:** the Phase 2 plan wrongly claimed the frozen labels did not contain the policy string — they do; frozen files left untouched and the discrepancy raised (D-021). The stateless baseline initially ordered a frame before a telemetry sample at the same timestamp, unlike ingestion, adding a spurious false positive — fixed before any held-out run. A boundary test was wrong (its recovery sample created a real 70 s gap), not the rule. The Docker image lacked the scenario files (fixed). Earlier per-phase time estimates were replaced by commit-timestamp spans.
 
+
+## Session 1 (cont.) — 2026-12-09 — Phase 3
+
+**Human decisions (summarized):** approved the plan with a $1.00 app-wide cap, 15 queries + 3 summaries per session, `max_tokens` 2048, effort low, prices verified from official docs, a $5 Anthropic Console limit, LLM mode off without a configured cap, reset clearing turns and summaries, `busy` fallback instead of a queue, Experiment D reported per mode (and later per provider) with no LLM accuracy without an approved scored run. Approved the Experiment D question set (`dac33bd`). Asked for the D7 repeat-visit wording to be fixed as a defect (D-023). Added Groq as an optional second provider via an addendum (official `groq` SDK, gpt-oss models, parameter names verified against Groq's API reference, compact tool outputs for both providers, no chaining, Groq dropped first if time is short). Revoked a Groq key that had been pasted in chat; the assistant did not use or copy the pasted key.
+
+**AI work:** question set and scoring rules; D-023 fix and tests; tools, providers, loop, fallback, routes, ledger, 51 new tests; payload measurement script; one approved Anthropic smoke test.
+
+**AI corrections found by its own checks:** the identity intent missed "in the red jacket" (pattern only allowed "in a"); frame IDs inside event records were not indexed as typed evidence; a test helper reused a stale replay revision and hung (bounded and fixed); `uv add` created a `.venv` that App Control blocks, which broke later `uv lock` runs (the empty venv was removed). The smoke test's provider error was mapped correctly but its status code was not logged; diagnostics were added after the run.

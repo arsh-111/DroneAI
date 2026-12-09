@@ -60,6 +60,15 @@ class Provider(Protocol):
     def add_results(self, transcript: list, results: list[tuple[ToolCall, str, bool]]) -> None: ...
 
 
+def _detail(exc: Exception) -> str:
+    """Status code + API error type + short message for logs. Error bodies carry no credentials."""
+    body = getattr(exc, "body", None)
+    err = body.get("error", {}) if isinstance(body, dict) else {}
+    etype = err.get("type") if isinstance(err, dict) else None
+    msg = (err.get("message") if isinstance(err, dict) else None) or str(exc)
+    return f"{getattr(exc, 'status_code', '?')} {etype or ''} {msg[:200]}".strip()
+
+
 def _retry_after(exc: Exception) -> float | None:
     try:
         v = exc.response.headers.get("retry-after")  # type: ignore[attr-defined]
@@ -110,7 +119,7 @@ class AnthropicProvider:
         except sdk.APIConnectionError as e:
             raise ProviderFailure("provider_unreachable") from e
         except sdk.APIStatusError as e:
-            raise ProviderFailure("provider_error", detail=str(e.status_code)) from e
+            raise ProviderFailure("provider_error", detail=_detail(e)) from e
         transcript.append({"role": "assistant", "content": r.content})  # thinking blocks kept as-is
         stop = {"end_turn": "end", "stop_sequence": "end", "tool_use": "tool_use",
                 "max_tokens": "max_tokens", "refusal": "refusal"}.get(r.stop_reason or "", "other")  # fmt: skip
@@ -181,9 +190,9 @@ class GroqProvider:
             raise ProviderFailure("provider_unreachable") from e
         except (sdk.UnprocessableEntityError, sdk.BadRequestError) as e:
             # Groq returns 400/422 when the model emits a malformed tool call.
-            raise ProviderFailure("invalid_output", detail=str(e.status_code)) from e
+            raise ProviderFailure("invalid_output", detail=_detail(e)) from e
         except sdk.APIStatusError as e:
-            raise ProviderFailure("provider_error", detail=str(e.status_code)) from e
+            raise ProviderFailure("provider_error", detail=_detail(e)) from e
         choice = r.choices[0]
         msg = choice.message
         calls = [

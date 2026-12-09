@@ -392,3 +392,22 @@ def test_no_secret_or_model_in_runtime_repr():
     rt = build_runtime(_settings(llm_spend_cap_usd=0.0), None)
     assert "claude-haiku" not in repr(rt) and "k" != rt.disabled_reason
     assert agent.STATIC_REASONS >= {"llm_disabled", "no_key"}
+
+
+def test_status_error_detail_is_logged_without_secrets(caplog):
+    import anthropic
+    import httpx
+
+    a = object.__new__(AnthropicProvider)
+    a._sdk, a.model, a._effort, a._system = anthropic, "claude-haiku-5-5", "low", "S"
+    req = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
+    body = {"type": "error", "error": {"type": "invalid_request_error", "message": "bad field x"}}
+
+    def create(**kw):
+        raise anthropic.BadRequestError("bad", response=httpx.Response(400, request=req), body=body)
+
+    a._client = SimpleNamespace(messages=SimpleNamespace(create=create))
+    with pytest.raises(ProviderFailure) as e:
+        a.call([{"role": "user", "content": "q"}], [], 10, 1.0)
+    assert e.value.reason == "provider_error"
+    assert e.value.detail.startswith("400 invalid_request_error bad field x")

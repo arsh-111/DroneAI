@@ -236,7 +236,8 @@ def answer(repo: Repository, mission: Mission, question: str, rt: LLMRuntime,
                 res.mode, res.provider = "llm", rt.provider_name
             except ProviderFailure as f:
                 reason, res.retry_after_s = f.reason, f.retry_after_s
-                log.warning("analyst fallback reason=%s provider=%s", f.reason, rt.provider_name)
+                log.warning("analyst fallback reason=%s provider=%s detail=%s",
+                            f.reason, rt.provider_name, f.detail)  # fmt: skip
             finally:
                 rt.in_flight.release()
     if text is None:
