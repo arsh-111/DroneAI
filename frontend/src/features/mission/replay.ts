@@ -39,8 +39,11 @@ export function useBootstrap(urlMissionId: string | null) {
         }
       }
       snap ??= await api.createMission(DEFAULT_SCENARIO)
-      qc.setQueryData(missionKey(snap.mission.mission_id), snap)
-      return { missionId: snap.mission.mission_id, replaced }
+      const result = { missionId: snap.mission.mission_id, replaced }
+      qc.setQueryData(missionKey(result.missionId), snap)
+      // The URL is then rewritten to ?m=<new id>: seed that key so the notice survives and no refetch runs.
+      qc.setQueryData(['bootstrap', result.missionId], result)
+      return result
     },
   })
 }
@@ -105,8 +108,12 @@ export async function resetMission(qc: QueryClient, id: string): Promise<Mission
     rev = e.snapshot.mission.revision // one retry with the server's current revision
     r = await api.reset(id, rev)
   }
-  qc.removeQueries({ queryKey: missionKey(id) })
+  // Not removeQueries: mounted observers would stay attached to the removed queries and keep
+  // showing pre-reset data. Write the snapshot in place; reset every derived query.
+  // Frame details are dropped, not refetched: the viewed frame is not ingested yet after a reset.
   if (useUi.getState().epoch === epoch) qc.setQueryData(missionKey(id), r.snapshot)
+  qc.removeQueries({ queryKey: missionKey(id), predicate: (q) => q.queryKey[2] === 'frame' })
+  await qc.resetQueries({ queryKey: missionKey(id), predicate: (q) => q.queryKey.length > 2 })
   useAnalystLog.getState().clear(id) // the server cleared its analyst turns too
   return r.snapshot
 }

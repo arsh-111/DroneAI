@@ -50,7 +50,7 @@ export default function App() {
             )}
           >
             <Icon size={16} aria-hidden />
-            <span className="hidden sm:inline">{label}</span>
+            <span className="sr-only sm:not-sr-only">{label}</span>
           </a>
         ))}
       </nav>
