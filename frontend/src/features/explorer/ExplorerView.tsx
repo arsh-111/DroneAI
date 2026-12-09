@@ -88,7 +88,7 @@ function FramesTable() {
     <Panel title="Frame index" actions={<Tag>{total} frames</Tag>}>
       <div className="flex flex-wrap items-end gap-3 border-b border-line px-3 py-2">
         <Field label="Keyword">
-          <input className={inputCls} value={keyword} maxLength={100} placeholder="e.g. truck, red jacket" onChange={(e) => setKeyword(e.target.value)} />
+          <input className={inputCls} title="Matches the raw frame description text" value={keyword} maxLength={100} placeholder="e.g. truck, red jacket" onChange={(e) => setKeyword(e.target.value)} />
         </Field>
         <Field label="Object">
           <select className={inputCls} value={object} onChange={(e) => setObject(e.target.value)}>
@@ -134,7 +134,7 @@ function FramesTable() {
               <th className="px-3 py-2 font-medium">Time</th>
               <th className="px-3 py-2 font-medium">Description</th>
               <th className="px-3 py-2 font-medium">Status</th>
-              <th className="px-3 py-2 font-medium">Telemetry</th>
+              <th className="px-3 py-2 font-medium">Drone telemetry (zone · battery)</th>
             </tr>
           </thead>
           <tbody>
@@ -166,6 +166,18 @@ function FramesTable() {
         {frames.isLoading && <Skeleton className="m-3 h-24" />}
         {frames.isSuccess && total === 0 && (
           <Empty title="No frames match">{active.length ? 'Try fewer filters.' : 'Process frames on the Overview first.'}</Empty>
+        )}
+        {frames.isSuccess && total === 0 && kw && OBJECTS.includes(kw.toLowerCase()) && (
+          <div className="flex justify-center pb-4">
+            <Button
+              onClick={() => {
+                setKeyword('')
+                setObject(kw.toLowerCase())
+              }}
+            >
+              Keyword matches description text only. Search extracted objects: {titleCase(kw.toLowerCase())}
+            </Button>
+          </div>
         )}
       </div>
       {total > PAGE && (
