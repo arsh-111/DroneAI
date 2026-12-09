@@ -7,7 +7,7 @@ import { SpatialWorkspace } from './SpatialWorkspace'
 
 // Simulates a WebGL initialization failure inside the lazy 3D module.
 vi.mock('./CesiumView', () => ({
-  default: ({ onFail }: { onFail: (r: string) => void }) => {
+  default: function FailingCesium({ onFail }: { onFail: (r: string) => void }) {
     useEffect(() => onFail('3D unavailable (WebGL error)'), [onFail])
     return null
   },
