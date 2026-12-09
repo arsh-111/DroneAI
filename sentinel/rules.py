@@ -239,13 +239,29 @@ def signature(track: Track, policy: Policy = POLICY) -> dict[str, str]:
     return {k: track.attributes[k] for k in policy.repeat_visit_attributes if k in track.attributes}
 
 
+def entry_occasions(tracks: list[Track]) -> list[list[Track]]:
+    """Group closed entry episodes whose time spans overlap: vehicles entering together are one
+    occasion, so they never count as repeat visits of each other (D-015, D-023)."""
+    groups: list[list[Track]] = []
+    end = None
+    for t in sorted(tracks, key=lambda t: (t.first_seen, t.track_id)):
+        t_end = t.ended_at or t.last_seen
+        if groups and end is not None and t.first_seen <= end:
+            groups[-1].append(t)
+            end = max(end, t_end)
+        else:
+            groups.append([t])
+            end = t_end
+    return groups
+
+
 def check_repeat_visit(
     repo: Repository, mission_id: str, track: Track, policy: Policy = POLICY
 ) -> None:
     """Called when a vehicle episode starts with an observed entry.
 
-    Counts sequential, non-overlapping entry episodes with identical stated attributes on the same
-    local day (D-015). Matching attributes are a possible repeat visit, never a verified identity.
+    Counts sequential, non-overlapping entry occasions with identical stated attributes on the same
+    local day (D-015); overlapping episodes form one occasion (D-023). Matching attributes are a possible repeat visit, never a verified identity.
     """
     sig = signature(track, policy)
     if track.object_class != "vehicle" or track.entry_frame_id is None or not sig:
@@ -264,9 +280,22 @@ def check_repeat_visit(
         and t.state == "closed"
         and (t.ended_at or t.last_seen) < track.first_seen
     ]
-    if len(prior) + 1 < policy.repeat_visit_min_episodes:
+    occasions = entry_occasions(prior)
+    if len(occasions) + 1 < policy.repeat_visit_min_episodes:
         return
     desc = " ".join(sig[k] for k in policy.repeat_visit_attributes if k in sig)
+    together = sum(1 for o in occasions if len(o) > 1)
+    note = (
+        f" {together} earlier occasion(s) had several matching vehicles entering together;"
+        " each such occasion counts once."
+        if together
+        else ""
+    )
+    firsts: dict[
+        str, Track
+    ] = {}  # one evidence item per entry frame (vehicles entering together share one)
+    for t in sorted([*prior, track], key=lambda t: (t.first_seen, t.track_id)):
+        firsts.setdefault(t.entry_frame_id, t)
     raise_alert(
         repo,
         mission_id,
@@ -275,8 +304,9 @@ def check_repeat_visit(
         zone=track.zone,
         event_time=track.first_seen,
         rationale=(
-            f"{len(prior) + 1} distinct, non-overlapping observed entry episodes of a {desc} {track.category}"
-            f" on {day.isoformat()} (local). Matching attributes only: identity unverified."
+            f"{len(occasions) + 1} sequential, non-overlapping observed entry occasions of a {desc}"
+            f" {track.category} on {day.isoformat()} (local).{note}"
+            " Matching attributes only: identity unverified."
         ),
         evidence=[
             Evidence(
@@ -285,7 +315,7 @@ def check_repeat_visit(
                 at=t.first_seen,
                 summary=f"Observed entry, episode {t.track_id}",
             )
-            for t in [*prior, track]
+            for t in firsts.values()
         ],
         policy=policy,
     )

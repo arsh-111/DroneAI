@@ -314,3 +314,25 @@ def test_policy_thresholds_live_in_config():
         5,
         20,
     )
+
+
+def test_vehicles_entering_together_count_as_one_occasion(repo):
+    """D-023: D7's two silver sedans overlap, so with the later sedan that is 2 occasions, not 3."""
+    mid = create_mission(repo, "D7").mission_id
+    _replay(repo, mid)
+    [a] = _alerts(repo, mid)
+    assert a.rule_id == "repeat_vehicle_visit"
+    assert a.event_time.isoformat() == "2026-12-08T13:06:00+05:30"
+    assert a.rationale.startswith("2 sequential, non-overlapping observed entry occasions")
+    assert "entering together" in a.rationale
+    refs = [e.ref for e in a.evidence]
+    assert refs == ["D7-1208-130100", "D7-1208-130600"]
+
+
+def test_two_vehicles_entering_together_then_nothing_raise_no_repeat(repo):
+    f = Feed(repo)
+    f.frame(0, "Two silver sedans drive in through the main gate side by side.")
+    f.frame(30, "Two silver sedans parked on the driveway.")
+    f.frame(60, "Both silver sedans exit through the main gate.")
+    f.frame(300, "Driveway clear, no activity.")
+    assert [r for r, _ in f.rules() if r == "repeat_vehicle_visit"] == []
