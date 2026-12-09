@@ -86,3 +86,12 @@ An observation's zone is the zone named in the frame text (`zone_source=text`). 
 - **Evaluation harness location:** `sentinel/evaluation.py` (CLAUDE.md layout) is exempt from the label-isolation test; a new test fails if any runtime module imports it.
 - **Not done:** frontend TypeScript DTOs for the new routes (Phase 4 builds the client against OpenAPI); FTS5 still unused.
 
+## D-022 Paper check of telemetry_interruption against H7 (human-requested, before Phase 3; held-out NOT run)
+**Disclosure:** at the human's request I read H7's frozen label entry (`heldout_labels.json`, H7 only, plus `matching` and `episode_semantics`) and the timing fields of `H7_*.json` (start/end, cadence, patrol windows, telemetry_missing, battery steps; frame texts not read). No code was run on held-out data and nothing was changed.
+**Hand trace:** telemetry every 30 s except 09:24:00–09:26:00 missing; last valid sample 09:23:30; filler frames continue (patrol 09:19–09:30). Frame 09:24:30: gap 60 s, not > 60 → no alert. Frame 09:25:00: gap 90 s → `telemetry_interruption` opens, event time 09:25:00. Sample 09:26:30 resolves it; the detect-on-resume path cannot fire because the incident is already open. Docked 09:11–09:19 still produces telemetry (D-016), so no gap there.
+**Result: agrees.** Label: fire frame `H7-1203-092500`, window 09:24:30–09:25:30. Battery incidents traced the same way also land in their windows (09:05:00 low, closes 09:11:30 at 22 %; 09:22:00 relapse; no alert during the gap because unknown battery is not recovery).
+**Disclosed findings (not fixed, rule and labels unchanged):**
+1. Battery alerts cite telemetry samples as evidence; H7's labels list frames (`evidence_frames`). Matching (label `matching.key`) does not use evidence, so counts are unaffected, but an evidence-overlap comparison would differ.
+2. The label matching key is (scenario, rule, **zone**, episode/incident) plus 30 s tolerance; the Phase 2 scorer matches on scenario, rule and time only. Zone must be added to the scorer before the Phase 5 freeze (scorer change, not a rule change).
+3. The detect-on-resume behaviour (D-021) is not exercised by H7; it is exercised only by dev D4.
+

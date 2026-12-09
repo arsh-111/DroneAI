@@ -30,7 +30,12 @@ Frozen held-out set: v1, see `docs/HELDOUT_REVIEW.md` and `data/evaluation/MANIF
 
 - Rules and the perception lexicon were developed and tuned on dev scenarios only; held-out files were not opened in Phase 2. Held-out runs are gated by the frozen policy hash (D-019); any tuning after the first held-out run makes it exploratory.
 - **Not a blind evaluation:** the same author (Claude, with human review) wrote the held-out wording/labels in Phase 1 and the parser and rules in Phase 2. Knowledge of the held-out phrasing can leak into the lexicon even without opening the files, so Phase 5 results measure consistency with predeclared semantics on synthetic text, not generalization to independent descriptions.
-- Dev scores (e.g. `artifacts/evaluation/phase2_dev_run.json`) are development checks on the data the rules were built against, not results.
+- Dev scores (e.g. `artifacts/evaluation/phase2_dev_run.json`, whose raw `f1` field reads 1.0 for the stateful system) are **development checks** on the data the rules were built against. They are never presented as accuracy.
+- H7's label and timing fields were read once for a human-requested paper check (D-022); the held-out set was not run.
+
+## Documented failure cases (for the report)
+
+- **D7 ambiguous association (Phase 2):** at 13:02:00 "A vehicle of unknown colour is parked near the garage" has no stated type or colour, so it is compatible with both active silver-sedan tracks. The tracker attaches it to the most recent one (T0002) and flags both tracks `ambiguous` instead of opening a separate provisional track. Consequence: T0002's episode is extended by 30 s on evidence that may describe a different vehicle; no alert changes in D7, but a vehicle dwell or visit-duration rule would inherit the error. Conservative alternative not taken: open a separate provisional track whenever more than one candidate exists.
 
 ## Experiment A (required) — stateless vs stateful
 
