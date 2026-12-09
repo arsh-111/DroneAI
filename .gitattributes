@@ -1,0 +1,5 @@
+# Byte-stable files: hashed in data/evaluation/MANIFEST.sha256, must not be CRLF-converted on checkout.
+*.json text eol=lf
+*.jsonl text eol=lf
+*.sha256 text eol=lf
+docs/HELDOUT_REVIEW.md text eol=lf

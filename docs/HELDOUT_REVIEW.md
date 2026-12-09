@@ -1,6 +1,6 @@
-# Held-out Scenarios and Labels — Review Sheet (DRAFT, awaiting sign-off)
+# Held-out Scenarios and Labels — Review Sheet (FROZEN v1)
 
-Status: **draft, not frozen.** Written before any perception or rule code exists. After the human signs off, SHA-256 hashes of `data/scenarios/heldout/*.json` and `data/evaluation/heldout_labels.json` go into `data/evaluation/MANIFEST.sha256`; any later change is disclosed and the affected run labelled exploratory.
+Status: **frozen v1, signed off by the human reviewer on 2026-12-09** with no changes to H1–H8. Written before any perception or rule code existed. SHA-256 hashes of the held-out scenario files, the labels file and this sheet are in `data/evaluation/MANIFEST.sha256` (see `docs/DECISIONS.md` D-013). Any later change is disclosed and affected runs are labelled exploratory.
 
 - Runtime inputs: `data/scenarios/heldout/H*.json` (frame text, patrol windows, battery steps, telemetry gaps; no labels).
 - Labels: `data/evaluation/heldout_labels.json` (never read by runtime code).
@@ -30,11 +30,11 @@ Totals: 8 scenarios, 311 generated frames (75 key frames), **8 expected alerts**
 
 Consistency check run (scratch script, not committed): every frame ID referenced in the labels exists after expansion; spans recompute to 89/90/60/60/120/180 s; every firing frame is at the centre of its ±30 s window; H7's step-hold battery and gap reproduce exactly the 4 health transitions above.
 
-## Judgment calls for the reviewer
+## Judgment calls (all accepted by the reviewer on 2026-12-09)
 
-1. **Exit frames are not presence** (see semantics). Without this, H2's first episode becomes 120 s and would alert.
+1. **Exit frames are not presence** (see semantics). Without this, H2's first episode becomes 120 s and would alert. **Accepted** as explicit policy interpretation D-014.
 2. **An observed entry counts as the first presence frame.**
-3. **H4 avoids simultaneous *entries*.** Two matching vans entering together would literally satisfy "≥ 2 entry episodes with matching attributes, same day". I read that rule as *sequential* visits (overlapping episodes are two vehicles, not a repeat). I didn't put this case into the held-out set without your ruling; if you agree, I'll add it to dev tests and record the interpretation in DECISIONS.
+3. **H4 avoids simultaneous *entries*.** Two matching vans entering together would literally satisfy "≥ 2 entry episodes with matching attributes, same day". I read that rule as *sequential* visits (overlapping episodes are two vehicles, not a repeat). **Accepted:** simultaneous similar vehicles are not a repeat visit; documented by dev scenario D2 and `docs/DECISIONS.md` D-015.
 4. **Attribute matching:** F-150 and F150 normalize to the same model. Matching with a *missing* attribute (e.g. "grey Ford" with no model) is not tested here.
-5. **Health inputs come from the telemetry stream, not only from frames.** H7's recovery at 09:11:30 happens while docked with no frames. So Step B ingests telemetry samples as their own time-ordered events, and frames link to the nearest sample within 10 s.
+5. **Health inputs come from the telemetry stream, not only from frames.** H7's recovery at 09:11:30 happens while docked with no frames. **Accepted:** telemetry is its own time-ordered stream; frames and telemetry samples are counted separately (D-016, ARCHITECTURE §8).
 6. **Matching tolerance is symmetric ±30 s,** as in EVALUATION.md, so an alert one frame early would still match. Time-to-alert is reported separately, so an early alert stays visible.

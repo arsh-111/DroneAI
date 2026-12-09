@@ -38,3 +38,18 @@ React + Vite + Cesium + TypeScript + Docker aligns with public evidence only: ht
 
 ## D-012 Session isolation strategy (Phase 0)
 One SQLite file per viewer session (vs a shared DB with a session column). Simplest strong isolation; reset = drop the mission's rows in that file; bounded by session count/size limits. Consequence: cross-session analytics are out of scope.
+
+## D-013 Held-out set frozen v1 (Phase 1 Step A, human sign-off 2026-12-09)
+H1–H8 scenarios, `data/evaluation/heldout_labels.json` and `docs/HELDOUT_REVIEW.md` were signed off with no changes, before any perception or rule code existed. Hashes in `data/evaluation/MANIFEST.sha256` (verify: `sha256sum -c data/evaluation/MANIFEST.sha256`).
+- labels file SHA-256: `b007a242232ba73b190040df56555c393cabd18a622a2ff65b3d21a99139ae63`
+- MANIFEST.sha256 itself: `55e21ea40d8ad8d17f8e69ce0568958a9df7fea5131d67aad79955254cdfb149`
+`.gitattributes` pins `*.json`, `*.jsonl`, `*.sha256` and `docs/HELDOUT_REVIEW.md` to LF so checkouts on Windows (`core.autocrlf=true`) keep the hashed bytes. Any later change must be disclosed and affected runs labelled exploratory.
+
+## D-014 Policy interpretation: exit reports are not presence (human, 2026-12-09)
+The first positive observation starts an episode (an observed entry counts as presence). An explicit exit report closes the episode but is **not** a presence observation and does not extend dwell (`observed_span_s`). Without an exit, an episode closes when no positive observation arrives within 45 s. Consequence: H2's first episode is 89 s (no alert), not 120 s.
+
+## D-015 Policy interpretation: simultaneous similar vehicles are not a repeat visit (human, 2026-12-09)
+`repeat_vehicle_visit` counts *sequential* distinct entry episodes with matching attributes on the same local day. Episodes that overlap in time are different vehicles, never a repeat visit, and are not merged. Documented by dev scenario D2 (two white vans enter together) with the expectation in `data/evaluation/dev_expectations.json`; enforced by a Phase 2 rule test.
+
+## D-016 Telemetry is its own time-ordered stream; separate counters (human, 2026-12-09)
+Telemetry samples are ingested as their own events in event-time order (also while docked, when no frames arrive); a frame links to the nearest already-ingested sample within ±10 s. Frames and telemetry samples are counted separately everywhere (DB, API, later UI); the replay watermark is defined in `docs/ARCHITECTURE.md` §8.

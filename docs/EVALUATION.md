@@ -12,11 +12,19 @@ data/scenarios/heldout/*.jsonl    runtime frames + telemetry, never used for tun
 data/evaluation/heldout_labels.json   expected incidents / episodes / visit counts
 ```
 
-**Dev (~8):** normal day patrol; blue Ford F150 at garage ~12:00 + separate later visit; nighttime person at main gate ~00:01 for 100 s; short benign presence 60 s; smoke; battery 16 → 4 → 22; telemetry gap; duplicate/conflicting/out-of-order frames.
+**Dev (8; D1–D4 in Phase 1, D5–D8 in Phase 2):** normal day patrol; blue Ford F150 at garage ~12:00 + separate later visit; nighttime person at main gate ~00:01 for 100 s; short benign presence 60 s; smoke; battery 16 → 4 → 22; telemetry gap; duplicate/conflicting/out-of-order frames.
 
-**Held-out (~6):** varied phrasing; 89 s vs 90 s boundary; a gap that splits one presence into two episodes; two similar vehicles at the same time; negation ("no smoke visible"); explicit restricted-zone entry; midnight crossover; prompt-injection text inside a frame description.
+**Held-out (8, frozen v1):** H1 matching truck visits, H2 89 vs 90 s, H3 gap split, H4 simultaneous similar vans, H5 negation + restricted entry + smoke, H6 midnight + prompt injection, H7 battery recovery/relapse + telemetry gap, H8 daytime gate presence + local-day boundary. 311 frames, 8 expected alerts.
 
 **Freeze process:** Claude drafts held-out scenarios + labels in Phase 1 → the human reviews and signs off → committed with a SHA-256 manifest → only then are rules written/tuned (Phase 2). Any later label change is disclosed and the affected run is labeled exploratory.
+
+## Policy interpretations used by the labels (accepted 2026-12-09)
+
+- **Exit reports are not presence** (D-014): an explicit exit closes an episode but does not count toward dwell; an observed entry counts as the first presence frame.
+- **Simultaneous similar vehicles are not a repeat visit** (D-015): only sequential, non-overlapping entry episodes count.
+- **Health inputs come from the telemetry stream** (D-016), including while docked.
+
+Frozen held-out set: v1, see `docs/HELDOUT_REVIEW.md` and `data/evaluation/MANIFEST.sha256` (D-013).
 
 ## Experiment A (required) — stateless vs stateful
 

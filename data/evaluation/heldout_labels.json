@@ -1,6 +1,6 @@
 {
   "label_version": 1,
-  "status": "DRAFT - awaiting human sign-off; not frozen",
+  "status": "FROZEN v1 - signed off by the human reviewer on 2026-12-09; any change must be disclosed and affected runs labelled exploratory",
   "policy_version": "demo-1",
   "timezone": "Asia/Kolkata",
   "frame_id_format": "{scenario_id}-{MMDD}-{HHMMSS} in property local time",
