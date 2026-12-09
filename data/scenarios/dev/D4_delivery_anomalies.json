@@ -1,0 +1,73 @@
+{
+  "scenario_id": "D4",
+  "title": "Delivery and telemetry anomalies: duplicate, conflict, late, stale, invalid, missing, empty",
+  "split": "dev",
+  "property_id": "prop-1",
+  "property_version": 1,
+  "timezone": "Asia/Kolkata",
+  "seed": 204,
+  "cadence_s": 30,
+  "start": "2026-12-07T10:00:00+05:30",
+  "end": "2026-12-07T10:06:00+05:30",
+  "patrol_windows": [
+    [
+      "2026-12-07T10:00:00+05:30",
+      "2026-12-07T10:06:00+05:30"
+    ]
+  ],
+  "battery": [
+    [
+      "2026-12-07T10:00:00+05:30",
+      90
+    ]
+  ],
+  "telemetry_missing": [
+    [
+      "2026-12-07T10:04:30+05:30",
+      "2026-12-07T10:05:00+05:30"
+    ]
+  ],
+  "filler": [
+    "Driveway clear, no activity.",
+    "Perimeter fence intact; no people or vehicles visible.",
+    "Garage area quiet.",
+    "Dock pad clear.",
+    "No activity along the perimeter."
+  ],
+  "frames": [
+    {
+      "at": "2026-12-07T10:01:00+05:30",
+      "text": "Delivery van parked at the main gate.",
+      "duplicate": true
+    },
+    {
+      "at": "2026-12-07T10:01:30+05:30",
+      "text": "Delivery van at the main gate.",
+      "conflict_text": "Main gate empty."
+    },
+    {
+      "at": "2026-12-07T10:02:00+05:30",
+      "text": "A person walks along the perimeter fence.",
+      "late_by_s": 60
+    },
+    {
+      "at": "2026-12-07T10:02:30+05:30",
+      "text": "Perimeter clear.",
+      "telemetry": "stale"
+    },
+    {
+      "at": "2026-12-07T10:03:00+05:30",
+      "text": "Garage area quiet.",
+      "telemetry": "invalid"
+    },
+    {
+      "at": "2026-12-07T10:03:30+05:30",
+      "text": "Dock pad clear.",
+      "invalid": "naive_timestamp"
+    },
+    {
+      "at": "2026-12-07T10:04:00+05:30",
+      "text": ""
+    }
+  ]
+}

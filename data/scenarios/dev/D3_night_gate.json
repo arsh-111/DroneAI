@@ -1,0 +1,54 @@
+{
+  "scenario_id": "D3",
+  "title": "Person at the main gate around 00:01 for 100 s",
+  "split": "dev",
+  "property_id": "prop-1",
+  "property_version": 1,
+  "timezone": "Asia/Kolkata",
+  "seed": 203,
+  "cadence_s": 30,
+  "start": "2026-12-06T23:55:00+05:30",
+  "end": "2026-12-07T00:06:00+05:30",
+  "patrol_windows": [
+    [
+      "2026-12-06T23:55:00+05:30",
+      "2026-12-07T00:06:00+05:30"
+    ]
+  ],
+  "battery": [
+    [
+      "2026-12-06T23:55:00+05:30",
+      90
+    ]
+  ],
+  "telemetry_missing": [],
+  "filler": [
+    "Driveway clear, no activity.",
+    "Perimeter fence intact; no people or vehicles visible.",
+    "Garage area quiet.",
+    "Dock pad clear.",
+    "No activity along the perimeter."
+  ],
+  "frames": [
+    {
+      "at": "2026-12-07T00:01:00+05:30",
+      "text": "A person in a dark jacket is standing at the main gate."
+    },
+    {
+      "at": "2026-12-07T00:01:30+05:30",
+      "text": "Person in a dark jacket still at the main gate."
+    },
+    {
+      "at": "2026-12-07T00:02:00+05:30",
+      "text": "Person in a dark jacket at the main gate, looking around."
+    },
+    {
+      "at": "2026-12-07T00:02:40+05:30",
+      "text": "Person in a dark jacket still standing at the main gate."
+    },
+    {
+      "at": "2026-12-07T00:03:10+05:30",
+      "text": "Main gate clear; the person walked away."
+    }
+  ]
+}

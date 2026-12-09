@@ -5,13 +5,14 @@
 | Phase | Budget | Actual | Note |
 |---|---:|---:|---|
 | 0 | 30 | ~65 | +35: Windows App Control investigation (~20), Cesium static-copy fix, docs |
-| 1–7 | 690 | — | |
-| **Total** | **720** | **~65 used** | **~655 remaining** (35 over budget so far; to be absorbed by trimming P2/polish, not P0) |
+| 1 | 75 | ~105 | Step A ~20 (+ freeze ~5); Step B ~80 after approved cuts. Over by ~30 |
+| 2–7 | 615 | — | |
+| **Total** | **720** | **~170 used** | **~550 remaining** vs 615 budgeted for Phases 2–7 → ~65 min short |
 
 | Phase | Branch | Status | Notes |
 |---|---|---|---|
 | 0 Architecture | `feat/phase-0-architecture` (from `7ea22eb`) | **Done, merged** | `4003614`, merged `--no-ff` into `master` as `79c016e` (local only, not pushed) |
-| 1 Simulation | `feat/phase-1-simulation` (planned, from `79c016e`) | Plan awaiting approval | |
+| 1 Simulation | `feat/phase-1-simulation` (from `48d0b1b`) | Implemented, awaiting human review | Held-out frozen at `dcb413f`; not merged |
 | 2–7 | — | Not started | |
 
 ## Phase 0 — 2026-12-09
@@ -25,3 +26,13 @@
 **Human review:** approved 2026-12-09; merged to `master` (`79c016e`). Human reported adding `ANTHROPIC_MODEL` to `.env`, but the saved file still contains only `ANTHROPIC_API_KEY` (checked by key name only) — open item before Phase 3.
 
 **Pre-Phase-1 environment check:** Pillow 13.0.0 installs and runs natively under App Control with the managed Python 3.11 (FreeType + WebP available; 960×540 render+save 68–87 ms warm, 1.2 s first cold load). Docker Compose v5.3.1 available.
+
+## Phase 1 — 2026-12-09
+
+**Step A:** held-out H1–H8 drafted before any rule code, reviewed and signed off; frozen v1 with `data/evaluation/MANIFEST.sha256` (D-013).
+
+**Step B built:** schemas, spatial contract (prop-1 v1, ENU↔WGS84), seeded simulator, per-session SQLite repository with indexes and size cap, ingestion (validation, duplicate/conflict/late, telemetry association, bounded atomic replay step, reset), plain renderer + bounded cache, sessions + ownership + `GET /api/v1/scenarios`, dev scenarios D1–D4 + `dev_expectations.json`, `compose.dev.yaml` + `scripts/check.sh`.
+
+**Deferred to Phase 2 (approved cuts):** frame image route, dev scenarios D5–D8 (short benign, smoke, battery, telemetry gap).
+
+**Budget note:** Phases 2–7 now have ~550 min for 615 budgeted. Proposed absorption (needs human decision at Phase 2 plan): trim Phase 4 decorative polish/charts and P2 items, keep evaluation, deployment and report time intact.

@@ -1,0 +1,45 @@
+{
+  "scenario_id": "H1",
+  "title": "Two separate daytime visits by a matching grey pickup",
+  "split": "heldout",
+  "property_id": "prop-1",
+  "property_version": 1,
+  "timezone": "Asia/Kolkata",
+  "seed": 101,
+  "cadence_s": 30,
+  "start": "2026-12-01T11:55:00+05:30",
+  "end": "2026-12-01T15:15:00+05:30",
+  "patrol_windows": [
+    ["2026-12-01T11:55:00+05:30", "2026-12-01T12:06:00+05:30"],
+    ["2026-12-01T15:07:00+05:30", "2026-12-01T15:15:00+05:30"]
+  ],
+  "battery": [["2026-12-01T11:55:00+05:30", 88]],
+  "telemetry_missing": [],
+  "filler": [
+    "Driveway clear, no activity.",
+    "Perimeter fence intact; no people or vehicles visible.",
+    "Garage area quiet.",
+    "Dock pad clear.",
+    "No activity along the perimeter."
+  ],
+  "frames": [
+    {"at": "2026-12-01T11:58:00+05:30", "text": "A grey Ford F-150 pickup enters through the main gate."},
+    {"at": "2026-12-01T11:58:30+05:30", "text": "Grey Ford F-150 pickup moving along the driveway toward the garage."},
+    {"at": "2026-12-01T11:59:00+05:30", "text": "Grey Ford F-150 pickup parked near the garage; driver remains inside."},
+    {"at": "2026-12-01T11:59:30+05:30", "text": "Pickup still parked near the garage."},
+    {"at": "2026-12-01T12:00:00+05:30", "text": "Grey Ford F-150 parked by the garage, engine running."},
+    {"at": "2026-12-01T12:00:30+05:30", "text": "Grey pickup still near the garage."},
+    {"at": "2026-12-01T12:01:00+05:30", "text": "Grey Ford F-150 pickup near the garage; driver stepped out and is unloading boxes."},
+    {"at": "2026-12-01T12:01:30+05:30", "text": "Driver loading boxes back into the grey Ford F-150 by the garage."},
+    {"at": "2026-12-01T12:02:00+05:30", "text": "Grey Ford F-150 pickup near the garage."},
+    {"at": "2026-12-01T12:02:30+05:30", "text": "Grey Ford F-150 pickup reverses down the driveway."},
+    {"at": "2026-12-01T12:03:00+05:30", "text": "Grey Ford F-150 pickup exits through the main gate."},
+    {"at": "2026-12-01T15:10:00+05:30", "text": "A grey Ford F150 drives in through the main gate."},
+    {"at": "2026-12-01T15:10:30+05:30", "text": "Grey Ford F150 stopped on the driveway near the garage."},
+    {"at": "2026-12-01T15:11:00+05:30", "text": "Grey Ford F150 on the driveway near the garage."},
+    {"at": "2026-12-01T15:11:30+05:30", "text": "The grey F150 is still on the driveway."},
+    {"at": "2026-12-01T15:12:00+05:30", "text": "Grey Ford F150 turning around on the driveway."},
+    {"at": "2026-12-01T15:12:30+05:30", "text": "Grey Ford F150 heading toward the main gate."},
+    {"at": "2026-12-01T15:13:00+05:30", "text": "Grey Ford F150 leaves through the main gate."}
+  ]
+}

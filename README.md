@@ -2,13 +2,22 @@
 
 Stateful, evidence-grounded security analyst over **simulated** drone frame descriptions and telemetry. React/TypeScript console + FastAPI + SQLite, one Docker image. All data is synthetic; this is not certified surveillance or a flight controller.
 
-Status: Phase 0 scaffold (see `docs/PROGRESS.md`).
+Status: Phase 1 (simulation, storage, sessions) — see `docs/PROGRESS.md`.
 
 ## Configuration
 
 Copy `.env.example` to `.env` (git-ignored). `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` are read server-side only and are optional: without them the app runs in deterministic (no-LLM) mode.
 
-## Local development
+## Local development (one command)
+
+Requirements: Docker with Compose v2+. Works the same on Windows with Application Control.
+
+```bash
+docker compose -f compose.dev.yaml up      # UI http://localhost:5173  (API http://localhost:8010)
+scripts/check.sh                            # ruff, pytest, ESLint, tsc, Vitest, build — all in containers
+```
+
+## Local development without containers
 
 Requirements: uv ≥ 0.11, Python 3.11 (`uv python install 3.11`), Node 24 LTS, npm 11, Docker.
 

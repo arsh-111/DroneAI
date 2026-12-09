@@ -1,0 +1,54 @@
+{
+  "scenario_id": "D1",
+  "title": "Normal daytime patrol with benign activity and empty scenes",
+  "split": "dev",
+  "property_id": "prop-1",
+  "property_version": 1,
+  "timezone": "Asia/Kolkata",
+  "seed": 201,
+  "cadence_s": 30,
+  "start": "2026-12-05T09:00:00+05:30",
+  "end": "2026-12-05T09:10:00+05:30",
+  "patrol_windows": [
+    [
+      "2026-12-05T09:00:00+05:30",
+      "2026-12-05T09:10:00+05:30"
+    ]
+  ],
+  "battery": [
+    [
+      "2026-12-05T09:00:00+05:30",
+      90
+    ]
+  ],
+  "telemetry_missing": [],
+  "filler": [
+    "Driveway clear, no activity.",
+    "Perimeter fence intact; no people or vehicles visible.",
+    "Garage area quiet.",
+    "Dock pad clear.",
+    "No activity along the perimeter."
+  ],
+  "frames": [
+    {
+      "at": "2026-12-05T09:02:00+05:30",
+      "text": "A gardener trims the hedge along the perimeter fence."
+    },
+    {
+      "at": "2026-12-05T09:02:30+05:30",
+      "text": "Gardener still working along the perimeter fence."
+    },
+    {
+      "at": "2026-12-05T09:04:00+05:30",
+      "text": "A cat crosses the driveway."
+    },
+    {
+      "at": "2026-12-05T09:06:00+05:30",
+      "text": "Nothing visible near the dock."
+    },
+    {
+      "at": "2026-12-05T09:07:00+05:30",
+      "text": "Warehouse roof clear; no smoke or fire."
+    }
+  ]
+}

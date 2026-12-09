@@ -1,0 +1,34 @@
+{
+  "scenario_id": "H7",
+  "title": "Low battery, recovery above 20 %, relapse below 15 %, and a >60 s telemetry gap that recovers",
+  "split": "heldout",
+  "property_id": "prop-1",
+  "property_version": 1,
+  "timezone": "Asia/Kolkata",
+  "seed": 107,
+  "cadence_s": 30,
+  "start": "2026-12-03T09:00:00+05:30",
+  "end": "2026-12-03T09:30:00+05:30",
+  "patrol_windows": [
+    ["2026-12-03T09:00:00+05:30", "2026-12-03T09:11:00+05:30"],
+    ["2026-12-03T09:19:00+05:30", "2026-12-03T09:30:00+05:30"]
+  ],
+  "battery": [
+    ["2026-12-03T09:00:00+05:30", 40],
+    ["2026-12-03T09:05:00+05:30", 14],
+    ["2026-12-03T09:11:30+05:30", 22],
+    ["2026-12-03T09:20:00+05:30", 18],
+    ["2026-12-03T09:22:00+05:30", 13]
+  ],
+  "telemetry_missing": [
+    ["2026-12-03T09:24:00+05:30", "2026-12-03T09:26:00+05:30"]
+  ],
+  "filler": [
+    "Driveway clear, no activity.",
+    "Perimeter fence intact; no people or vehicles visible.",
+    "Garage area quiet.",
+    "Dock pad clear.",
+    "No activity along the perimeter."
+  ],
+  "frames": []
+}

@@ -13,7 +13,7 @@ def client(tmp_path: Path) -> TestClient:
     (tmp_path / "index.html").write_text("<html>shell</html>")
     (tmp_path / "assets" / "app.js").write_text("console.log(1)")
     (tmp_path.parent / "secret.txt").write_text("outside")
-    return TestClient(create_app(static_dir=tmp_path))
+    return TestClient(create_app(static_dir=tmp_path, data_dir=tmp_path / "data"))
 
 
 def test_health_is_sanitized(client: TestClient):

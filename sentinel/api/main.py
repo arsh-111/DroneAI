@@ -13,6 +13,8 @@ from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from sentinel import __version__
+from sentinel.api.dependencies import SessionLimits, SessionManager
+from sentinel.api.routes import scenarios
 from sentinel.config import settings
 
 log = logging.getLogger("sentinel.api")
@@ -40,8 +42,13 @@ def _error(status: int, code: str, message: str, request: Request) -> JSONRespon
     return JSONResponse(body.model_dump(), status_code=status)
 
 
-def create_app(static_dir: Path | None = None) -> FastAPI:
+def create_app(
+    static_dir: Path | None = None,
+    data_dir: Path | None = None,
+    limits: SessionLimits | None = None,
+) -> FastAPI:
     static_dir = (static_dir or settings.static_dir).resolve()
+    data_dir = data_dir or settings.data_dir
     app = FastAPI(
         title="SentinelAI API",
         version=__version__,
@@ -49,6 +56,7 @@ def create_app(static_dir: Path | None = None) -> FastAPI:
         redoc_url=None,
         openapi_url="/api/openapi.json",
     )
+    app.state.sessions = SessionManager(data_dir / "sessions", limits or SessionLimits())
 
     @app.middleware("http")
     async def request_id(request: Request, call_next):
@@ -59,7 +67,9 @@ def create_app(static_dir: Path | None = None) -> FastAPI:
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, exc: StarletteHTTPException):
-        code = {404: "not_found", 405: "method_not_allowed"}.get(exc.status_code, "http_error")
+        code = {404: "not_found", 405: "method_not_allowed", 503: "unavailable"}.get(
+            exc.status_code, "http_error"
+        )
         return _error(exc.status_code, code, str(exc.detail), request)
 
     @app.exception_handler(RequestValidationError)
@@ -74,6 +84,8 @@ def create_app(static_dir: Path | None = None) -> FastAPI:
     @app.get("/api/health", response_model=Health)
     def health() -> Health:
         return Health(status="ok", version=__version__)
+
+    app.include_router(scenarios.router)
 
     # Unknown /api paths must be JSON 404s, never the SPA shell.
     @app.api_route("/api/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])

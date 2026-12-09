@@ -1,0 +1,31 @@
+{
+  "scenario_id": "H4",
+  "title": "Two identical white vans at the same time; one leaves, association ambiguous",
+  "split": "heldout",
+  "property_id": "prop-1",
+  "property_version": 1,
+  "timezone": "Asia/Kolkata",
+  "seed": 104,
+  "cadence_s": 30,
+  "start": "2026-12-02T13:55:00+05:30",
+  "end": "2026-12-02T14:05:00+05:30",
+  "patrol_windows": [
+    ["2026-12-02T13:55:00+05:30", "2026-12-02T14:05:00+05:30"]
+  ],
+  "battery": [["2026-12-02T13:55:00+05:30", 82]],
+  "telemetry_missing": [],
+  "filler": [
+    "Perimeter fence intact; no people or vehicles visible.",
+    "Garage area quiet.",
+    "Dock pad clear.",
+    "No activity along the perimeter."
+  ],
+  "frames": [
+    {"at": "2026-12-02T14:00:00+05:30", "text": "Two white Ford Transit vans are parked side by side on the driveway."},
+    {"at": "2026-12-02T14:00:30+05:30", "text": "Both white Ford Transit vans remain parked on the driveway."},
+    {"at": "2026-12-02T14:01:00+05:30", "text": "One white Ford Transit van exits through the main gate; the other stays on the driveway."},
+    {"at": "2026-12-02T14:01:30+05:30", "text": "A white Ford Transit van is parked on the driveway."},
+    {"at": "2026-12-02T14:02:00+05:30", "text": "A white Ford Transit van is parked on the driveway."},
+    {"at": "2026-12-02T14:02:30+05:30", "text": "The remaining white van exits through the main gate."}
+  ]
+}

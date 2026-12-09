@@ -1,0 +1,45 @@
+{
+  "scenario_id": "H8",
+  "title": "Daytime gate presence, and matching vehicle visits on different local days (same UTC day)",
+  "split": "heldout",
+  "property_id": "prop-1",
+  "property_version": 1,
+  "timezone": "Asia/Kolkata",
+  "seed": 108,
+  "cadence_s": 30,
+  "start": "2026-12-03T12:55:00+05:30",
+  "end": "2026-12-04T00:30:00+05:30",
+  "patrol_windows": [
+    ["2026-12-03T12:55:00+05:30", "2026-12-03T13:10:00+05:30"],
+    ["2026-12-03T23:35:00+05:30", "2026-12-03T23:50:00+05:30"],
+    ["2026-12-04T00:15:00+05:30", "2026-12-04T00:30:00+05:30"]
+  ],
+  "battery": [["2026-12-03T12:55:00+05:30", 85]],
+  "telemetry_missing": [],
+  "filler": [
+    "Driveway clear, no activity.",
+    "Perimeter fence intact; no people or vehicles visible.",
+    "Garage area quiet.",
+    "Dock pad clear.",
+    "No activity along the perimeter."
+  ],
+  "frames": [
+    {"at": "2026-12-03T13:00:00+05:30", "text": "A courier with a parcel waits at the main gate."},
+    {"at": "2026-12-03T13:00:30+05:30", "text": "Courier still waiting at the main gate."},
+    {"at": "2026-12-03T13:01:00+05:30", "text": "Courier at the main gate, holding a parcel."},
+    {"at": "2026-12-03T13:01:30+05:30", "text": "Courier still waiting at the main gate."},
+    {"at": "2026-12-03T13:02:00+05:30", "text": "Courier at the main gate, checking a phone."},
+    {"at": "2026-12-03T13:02:30+05:30", "text": "Courier still waiting at the main gate."},
+    {"at": "2026-12-03T13:03:00+05:30", "text": "Courier places the parcel by the main gate."},
+    {"at": "2026-12-03T13:03:30+05:30", "text": "Courier leaves the main gate."},
+    {"at": "2026-12-03T23:40:00+05:30", "text": "A red Toyota Hilux enters through the main gate."},
+    {"at": "2026-12-03T23:40:30+05:30", "text": "Red Toyota Hilux parked on the driveway."},
+    {"at": "2026-12-03T23:41:00+05:30", "text": "Red Toyota Hilux parked on the driveway, lights off."},
+    {"at": "2026-12-03T23:41:30+05:30", "text": "Red Toyota Hilux still on the driveway."},
+    {"at": "2026-12-03T23:42:00+05:30", "text": "Red Toyota Hilux on the driveway, lights on."},
+    {"at": "2026-12-03T23:42:30+05:30", "text": "Red Toyota Hilux exits through the main gate."},
+    {"at": "2026-12-04T00:20:00+05:30", "text": "A red Toyota Hilux enters through the main gate."},
+    {"at": "2026-12-04T00:20:30+05:30", "text": "Red Toyota Hilux on the driveway."},
+    {"at": "2026-12-04T00:21:00+05:30", "text": "Red Toyota Hilux exits through the main gate."}
+  ]
+}
