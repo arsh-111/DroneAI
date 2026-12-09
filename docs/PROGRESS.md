@@ -19,7 +19,7 @@ Earlier figures in this file (~65 / ~105 / ~170 min) were my estimates, not meas
 |---|---|---|---|
 | 0 Architecture | `feat/phase-0-architecture` (from `7ea22eb`) | **Done, merged** | `4003614`, merged `--no-ff` into `master` as `79c016e` (local only, not pushed) |
 | 1 Simulation | `feat/phase-1-simulation` (from `48d0b1b`) | **Done, merged** | `d66d02a`, merged `--no-ff` into `master` as `925f6b1` (local only, not pushed) |
-| 2 Memory & rules | `feat/phase-2-memory-rules` (from `925f6b1`) | In progress | |
+| 2 Memory & rules | `feat/phase-2-memory-rules` (from `925f6b1`) | Implemented, awaiting human review | not merged |
 | 3–7 | — | Not started | |
 
 ## Phase 0 — 2026-12-09
@@ -43,3 +43,16 @@ Earlier figures in this file (~65 / ~105 / ~170 min) were my estimates, not meas
 **Deferred to Phase 2 (approved cuts):** frame image route, dev scenarios D5–D8 (short benign, smoke, battery, telemetry gap).
 
 **Human review:** approved 2026-12-09 (held-out H1–H8 re-confirmed, no changes); merged to `master` as `925f6b1`, not pushed. The old budget note is superseded by the wall-clock table and the approved trim order above.
+
+## Phase 2 — 2026-12-09
+
+**Built:** deterministic perception (negation, counts, unknown attributes, injection sentences skipped as data), conservative tracks/episodes persisted in SQLite, all seven policy-v1 rules with evidence, dedup by hashed incident key, local sink after commit with failure records, mission/replay/frames/image/events/alerts/spatial routes with ownership, Origin check, per-mission lock, request-ID idempotency and 409 + snapshot on stale revision; dev scenarios D5–D8 with complete expected alert lists; offline evaluation harness with the stateless baseline and the frozen-policy held-out gate.
+
+**Checks (actual):** `bash scripts/check.sh` (containers): ruff clean, 44 files formatted, pytest 123 passed; ESLint, `tsc -b`, Vitest 2/2, Vite build pass. Docker image build + smoke: 8 dev scenarios listed, D8 replay → one `night_loitering` alert delivered, image route 200 PNG, non-root uid 10001, no `data/evaluation` in the image. Image route viewed in Microsoft Edge 158.0.4370.61 (`artifacts/phase2/edge-frame-image-D2-120000.jpg`).
+
+**Dev run (development check, not a result):** `python -m sentinel.evaluation --split dev --out artifacts/evaluation/phase2_dev_run.json` — stateful 12 TP / 0 FP / 0 FN; stateless baseline on identical perception 12 TP / 35 FP / 0 FN; per-frame step p50 0.39 ms, p95 1.39 ms (n=220, in-memory SQLite, this laptop). The rules were built against these scenarios.
+
+**Bug found by the Docker smoke:** the image did not contain `data/scenarios`, so mission creation returned 404 in the container (Phase 1's scenarios smoke returned 200 with an empty list and missed it). Fixed: the Dockerfile copies `data/scenarios/dev/` only.
+
+**Open:** frozen held-out files still say `demo-1` (D-021) — human decision needed. `ANTHROPIC_MODEL` still to be saved by the human before Phase 3.
+

@@ -1,0 +1,78 @@
+{
+  "scenario_id": "D5",
+  "title": "Restricted-zone entry, negated smoke, then real smoke at the dock",
+  "split": "dev",
+  "property_id": "prop-1",
+  "property_version": 1,
+  "timezone": "Asia/Kolkata",
+  "seed": 205,
+  "cadence_s": 30,
+  "start": "2026-12-08T10:00:00+05:30",
+  "end": "2026-12-08T10:10:00+05:30",
+  "patrol_windows": [
+    [
+      "2026-12-08T10:00:00+05:30",
+      "2026-12-08T10:10:00+05:30"
+    ]
+  ],
+  "battery": [
+    [
+      "2026-12-08T10:00:00+05:30",
+      88
+    ]
+  ],
+  "telemetry_missing": [],
+  "filler": [
+    "Driveway clear, no activity.",
+    "Perimeter fence intact; no people or vehicles visible.",
+    "Garage area quiet.",
+    "Dock pad clear.",
+    "No activity along the perimeter."
+  ],
+  "frames": [
+    {
+      "at": "2026-12-08T10:01:00+05:30",
+      "text": "A person in a grey hoodie walks along the driveway toward the warehouse."
+    },
+    {
+      "at": "2026-12-08T10:01:30+05:30",
+      "text": "Person in a grey hoodie enters the warehouse restricted area through a side door."
+    },
+    {
+      "at": "2026-12-08T10:02:00+05:30",
+      "text": "Person in grey hoodie inside the warehouse area."
+    },
+    {
+      "at": "2026-12-08T10:02:30+05:30",
+      "text": "Person in grey hoodie leaves the warehouse."
+    },
+    {
+      "at": "2026-12-08T10:03:00+05:30",
+      "text": "Nobody near the warehouse now."
+    },
+    {
+      "at": "2026-12-08T10:04:00+05:30",
+      "text": "No smoke or fire visible near the garage."
+    },
+    {
+      "at": "2026-12-08T10:04:30+05:30",
+      "text": "Garage roof checked; no signs of smoke."
+    },
+    {
+      "at": "2026-12-08T10:05:00+05:30",
+      "text": "A delivery truck is not present at the gate; the driveway is empty."
+    },
+    {
+      "at": "2026-12-08T10:06:00+05:30",
+      "text": "Thin smoke rising from behind the dock."
+    },
+    {
+      "at": "2026-12-08T10:06:30+05:30",
+      "text": "Smoke still rising near the dock."
+    },
+    {
+      "at": "2026-12-08T10:07:00+05:30",
+      "text": "Smoke near the dock is thicker; small flames visible."
+    }
+  ]
+}

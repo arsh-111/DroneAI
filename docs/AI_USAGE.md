@@ -79,3 +79,12 @@ Proceed with the Phase 0 scaffold and docs on feat/phase-0-architecture, commit 
 **AI work:** drafted held-out scenarios + labels before any rule code and caught its own label ambiguity (exit frame vs presence) before review; cross-checked labels with a scratch script; froze the set with SHA-256 after sign-off; implemented schemas, spatial contract, simulator, per-session SQLite, ingestion, renderer, sessions/ownership, scenarios route, dev loop, tests.
 
 **AI corrections found by its own checks:** tzdata missing on Windows (added dependency); watermark query crashed on empty missions and was O(n) per frame (replaced with an indexed single-row query); isolation test flagged a docstring that mentioned the labels folder (reworded, test kept strict); renderer label used an em dash the bundled font cannot draw (ASCII hyphen).
+
+## Session 1 (cont.) — 2026-12-09 — Phase 2
+
+**Human decisions (summarized):** approved the Phase 1 merge and the trim order (P2 items → Experiment C → Phase 4 polish/charts → merged deploy); time must be reported from git commit timestamps, with estimates labelled. Phase 2 plan approved with changes: continue after the Edge check; zone sourcing from text only, telemetry fallback for display/search, rules needing a text zone, stop and ask if a dev scenario needs the fallback (none did); 409 with snapshot; rename `demo-1` → `policy-v1` with a frozen-policy hash covering all rule configuration; develop on dev only, disclose that the same author wrote held-out wording and parser.
+
+**AI work:** perception, memory, rules, sink, pipeline, routes, D5–D8, expectations, evaluation harness, 63 new tests, docs.
+
+**AI corrections found by its own checks:** the Phase 2 plan wrongly claimed the frozen labels did not contain the policy string — they do; frozen files left untouched and the discrepancy raised (D-021). The stateless baseline initially ordered a frame before a telemetry sample at the same timestamp, unlike ingestion, adding a spurious false positive — fixed before any held-out run. A boundary test was wrong (its recovery sample created a real 70 s gap), not the rule. The Docker image lacked the scenario files (fixed). Earlier per-phase time estimates were replaced by commit-timestamp spans.
+

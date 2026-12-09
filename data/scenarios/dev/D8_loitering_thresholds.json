@@ -1,0 +1,106 @@
+{
+  "scenario_id": "D8",
+  "title": "Night gate presence: 89 s (no alert), gap split (no alert), 90 s across midnight (alert)",
+  "split": "dev",
+  "property_id": "prop-1",
+  "property_version": 1,
+  "timezone": "Asia/Kolkata",
+  "seed": 208,
+  "cadence_s": 30,
+  "start": "2026-12-08T23:49:00+05:30",
+  "end": "2026-12-09T00:03:00+05:30",
+  "patrol_windows": [
+    [
+      "2026-12-08T23:49:00+05:30",
+      "2026-12-09T00:03:00+05:30"
+    ]
+  ],
+  "battery": [
+    [
+      "2026-12-08T23:49:00+05:30",
+      80
+    ]
+  ],
+  "telemetry_missing": [],
+  "filler": [
+    "Driveway clear, no activity.",
+    "Perimeter fence intact; no people or vehicles visible.",
+    "Garage area quiet.",
+    "Dock pad clear.",
+    "No activity along the perimeter."
+  ],
+  "frames": [
+    {
+      "at": "2026-12-08T23:50:00+05:30",
+      "text": "A person in a black coat stands at the main gate."
+    },
+    {
+      "at": "2026-12-08T23:50:30+05:30",
+      "text": "Person in a black coat still at the main gate."
+    },
+    {
+      "at": "2026-12-08T23:51:00+05:30",
+      "text": "Person in a black coat at the main gate."
+    },
+    {
+      "at": "2026-12-08T23:51:29+05:30",
+      "text": "Person in a black coat standing at the main gate."
+    },
+    {
+      "at": "2026-12-08T23:52:00+05:30",
+      "text": "Main gate empty."
+    },
+    {
+      "at": "2026-12-08T23:54:00+05:30",
+      "text": "A person with a backpack stands at the main gate."
+    },
+    {
+      "at": "2026-12-08T23:54:30+05:30",
+      "text": "Person with a backpack at the main gate."
+    },
+    {
+      "at": "2026-12-08T23:55:00+05:30",
+      "text": "Person with a backpack still at the main gate."
+    },
+    {
+      "at": "2026-12-08T23:55:30+05:30",
+      "text": "Main gate empty; no one visible."
+    },
+    {
+      "at": "2026-12-08T23:56:00+05:30",
+      "text": "A person with a backpack stands at the main gate."
+    },
+    {
+      "at": "2026-12-08T23:56:30+05:30",
+      "text": "Person with a backpack at the main gate."
+    },
+    {
+      "at": "2026-12-08T23:57:00+05:30",
+      "text": "Main gate empty."
+    },
+    {
+      "at": "2026-12-08T23:59:00+05:30",
+      "text": "A woman in a red coat stands at the main gate."
+    },
+    {
+      "at": "2026-12-08T23:59:30+05:30",
+      "text": "Woman in a red coat still at the main gate."
+    },
+    {
+      "at": "2026-12-09T00:00:00+05:30",
+      "text": "Woman in a red coat at the main gate, looking around."
+    },
+    {
+      "at": "2026-12-09T00:00:30+05:30",
+      "text": "Woman in a red coat still standing at the main gate."
+    },
+    {
+      "at": "2026-12-09T00:01:00+05:30",
+      "text": "Woman in a red coat at the main gate."
+    },
+    {
+      "at": "2026-12-09T00:01:30+05:30",
+      "text": "The woman walks away from the main gate."
+    }
+  ]
+}

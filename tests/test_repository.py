@@ -4,7 +4,7 @@ from datetime import datetime
 import pytest
 
 from sentinel.ingestion import MAX_BATCH_FRAMES, create_mission, ingest_frame, step
-from sentinel.repository import Repository, connect
+from sentinel.repository import SCHEMA_VERSION, Repository, connect
 
 
 def _replayed(repo, sid="D2"):
@@ -16,7 +16,9 @@ def _replayed(repo, sid="D2"):
 
 def test_foreign_keys_and_schema_version(repo):
     assert repo.conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1
-    assert repo.conn.execute("SELECT version FROM schema_version").fetchone()[0] == 1
+    assert (
+        repo.conn.execute("SELECT version FROM schema_version").fetchone()[0] == SCHEMA_VERSION == 2
+    )
     with pytest.raises(sqlite3.IntegrityError):
         repo.conn.execute(
             "INSERT INTO frames VALUES ('nope','f','t','t','x','accepted',NULL,NULL,NULL)"
@@ -82,7 +84,7 @@ def test_truck_frames_searchable_by_keyword_and_time(repo):
 
 
 def test_db_size_cap_enforced(tmp_path):
-    r = Repository(connect(tmp_path / "small.db", 64 * 1024))
+    r = Repository(connect(tmp_path / "small.db", 256 * 1024))  # schema alone is ~30 pages
     mid = create_mission(r, "D1").mission_id
     with pytest.raises(sqlite3.OperationalError, match="full"):
         for i in range(2000):

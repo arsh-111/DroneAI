@@ -83,5 +83,14 @@ def test_delivery_is_time_ordered_except_late_frames():
 
 
 def test_dev_scenarios_are_listed_and_valid():
-    assert [s.scenario_id for s in list_scenarios("dev")] == ["D1", "D2", "D3", "D4"]
+    assert [s.scenario_id for s in list_scenarios("dev")] == [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+    ]
     assert load_scenario("D2").split == "dev"

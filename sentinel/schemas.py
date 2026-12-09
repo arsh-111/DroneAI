@@ -174,30 +174,50 @@ class SpatialSnapshot(Strict):
 # ---- Phase 2 contracts (defined now, populated later) ----------------------------------------
 
 
+class ObjectClass(StrEnum):
+    person = "person"
+    vehicle = "vehicle"
+    animal = "animal"
+    package = "package"
+    fire_smoke = "fire_smoke"
+
+
 class Observation(Strict):
     observation_id: str
     mission_id: str
     frame_id: str
-    category: str
-    attributes: dict[str, str]
-    action: str | None
+    captured_at: datetime
+    object_class: ObjectClass
+    category: str  # e.g. truck / van / car / vehicle / person / smoke / fire
+    attributes: dict[str, str]  # only attributes stated in the text; unknown = absent
+    action: str | None  # enter / exit / stand / walk / drive / park / approach / alight
     zone: str | None
+    zone_source: (
+        str | None
+    )  # "text" (named in the frame text) | "telemetry" (display/search only) | None
     evidence_text: str
     extraction_mode: ExtractionMode
     uncertainty: str | None = None
+    track_id: str | None = None
 
 
 class Track(Strict):
+    """One continuous episode of an associated object (closes on observed exit or > 45 s gap)."""
+
     track_id: str
     mission_id: str
+    object_class: ObjectClass
     category: str
     attributes: dict[str, str]
     zone: str | None
     first_seen: datetime
-    last_seen: datetime
+    last_seen: datetime  # last positive presence observation (exit reports excluded, D-014)
     state: TrackState
     ambiguous: bool
-    observation_ids: list[str]
+    entry_frame_id: str | None  # set only when an entry was explicitly observed
+    exit_frame_id: str | None
+    closed_reason: str | None  # "exit" | "gap"
+    ended_at: datetime | None
 
 
 class Event(Strict):
@@ -205,12 +225,29 @@ class Event(Strict):
     mission_id: str
     kind: EventKind
     track_id: str | None
+    object_class: ObjectClass | None
+    category: str | None
+    attributes: dict[str, str]
     zone: str | None
     started_at: datetime
     ended_at: datetime | None
     last_seen: datetime
-    status: str
-    provenance: str
+    status: str  # open | closed
+    provenance: str  # "observed" (entry/exit stated in text) | "inferred" (presence episode)
+    frame_id: str | None  # observed entry/exit frame; first frame for a presence episode
+    observed_span_s: float
+
+
+class AlertStatus(StrEnum):
+    open = "open"
+    resolved = "resolved"
+
+
+class Evidence(Strict):
+    kind: str  # frame | telemetry | event
+    ref: str
+    at: datetime | None
+    summary: str
 
 
 class Alert(Strict):
@@ -220,11 +257,13 @@ class Alert(Strict):
     policy_version: str
     severity: Severity
     incident_key: str
-    event_time: datetime
-    processed_at: datetime
+    zone: str | None  # zone-level location; None = unknown
+    event_time: datetime  # event time of the confirming observation / sample
+    processed_at: datetime  # wall clock when the confirming step committed
+    status: AlertStatus
     rationale: str
     recommendation: str
-    evidence_ids: list[str]
+    evidence: list[Evidence]
     dispatch_status: DispatchStatus
 
 

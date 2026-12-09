@@ -25,7 +25,7 @@ def test_scenarios_lists_dev_only_and_sets_secure_cookie(client):
     r = client.get("/api/v1/scenarios")
     assert r.status_code == 200
     ids = [s["scenario_id"] for s in r.json()["scenarios"]]
-    assert ids == ["D1", "D2", "D3", "D4"]
+    assert ids == ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8"]
     d2 = r.json()["scenarios"][1]
     assert d2["frame_count"] > 0 and d2["telemetry_count"] > 0
     cookie = r.headers["set-cookie"].lower()

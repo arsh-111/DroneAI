@@ -7,6 +7,7 @@ import secrets
 import threading
 import time
 from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -116,3 +117,31 @@ def require_mission(mission_id: str, session: Session) -> Mission:
     if mission is None:
         raise HTTPException(404, "Mission not found")
     return mission
+
+
+def check_origin(request: Request) -> None:
+    """Mutating requests from a browser must come from this origin (or an allowed dev origin).
+
+    Requests without an Origin header (non-browser clients) are allowed; the session cookie is
+    SameSite=lax and bodies must be JSON, so cross-site forms cannot drive replay either.
+    """
+    origin = request.headers.get("origin")
+    if origin is None:
+        return
+    own = f"{request.url.scheme}://{request.headers.get('host', request.url.netloc)}"
+    if origin != own and origin not in request.app.state.allowed_origins:
+        raise HTTPException(403, "Origin not allowed")
+
+
+@contextmanager
+def mission_lock(request: Request, sid: str, mission_id: str):
+    """Serializes replay per mission; an overlapping request is refused, never queued."""
+    registry: dict[str, threading.Lock] = request.app.state.mission_locks
+    with request.app.state.mission_locks_guard:
+        lock = registry.setdefault(f"{sid}:{mission_id}", threading.Lock())
+    if not lock.acquire(blocking=False):
+        raise HTTPException(409, "A replay request for this mission is already in progress")
+    try:
+        yield
+    finally:
+        lock.release()
