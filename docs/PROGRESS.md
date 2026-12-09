@@ -8,8 +8,10 @@ Method (human, Phase 1 review): phase time = wall clock between commits, includi
 |---|---:|---:|---|
 | 0 | 30 | 80 | `7ea22eb` 10:49:20 → merge `79c016e` 12:09:30 |
 | 1 | 75 | 33 | `79c016e` 12:09:30 → merge `925f6b1` 12:42:18 |
-| 2–7 | 615 | — | |
-| **Total** | **720** | **113 used** | 607 remaining vs 615 budgeted for Phases 2–7 (8 min over) |
+| 2 | 90 | 36 | `925f6b1` 12:42:18 → merge `1d791c7` 13:18:24 |
+| 3 | 75 | in progress | from `1d791c7` 13:18:24 (includes human review of the plan and question set) |
+| 4–7 | 450 | — | |
+| **Total** | **720** | **149 used through Phase 2** | 571 remaining vs 525 budgeted for Phases 3–7 (46 min ahead) |
 
 Earlier figures in this file (~65 / ~105 / ~170 min) were my estimates, not measurements, and overstated Phase 1; they are superseded by the commit spans above.
 
@@ -54,5 +56,20 @@ Earlier figures in this file (~65 / ~105 / ~170 min) were my estimates, not meas
 
 **Bug found by the Docker smoke:** the image did not contain `data/scenarios`, so mission creation returned 404 in the container (Phase 1's scenarios smoke returned 200 with an empty list and missed it). Fixed: the Dockerfile copies `data/scenarios/dev/` only.
 
-**Open:** frozen held-out files still say `demo-1` (D-021) — human decision needed. `ANTHROPIC_MODEL` still to be saved by the human before Phase 3.
+**Open (resolved at merge):** held-out files keep `demo-1` as a documented alias of policy-v1 (D-021, human decision: no re-freeze). H7 paper check of `telemetry_interruption` agrees with the frozen window (D-022).
+
+**Human review:** approved 2026-12-09; merged to `master` (`1d791c7`).
+
+## Phase 3 — 2026-12-09 (in progress)
+
+**Branch:** `feat/phase-3-agent` from `1d791c7`. `.env` now has both `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL` (checked by name only).
+
+**Approved conditions (human, plan review):** $1.00 app-wide estimated spend cap, 15 analyst queries + 3 LLM summaries per session, `max_tokens` 2048, effort low; Haiku prices verified from Anthropic's pricing docs and kept in config, spend computed from actual usage tokens; human sets a $5 Console limit (the real backstop). Spend ledger lives in the ephemeral app data directory (Render) — record in DECISIONS; hosted LLM mode OFF unless a cap is set by environment variable. Replay reset clears analyst turns and cached summaries. When the 2-call provider concurrency limit is hit: deterministic answer with `fallback_reason=busy`, never a silent queue. One real-API smoke test on D2 after unit tests pass. Experiment D: deterministic and LLM results reported separately; no LLM accuracy without an approved scored run.
+
+**Step 1 (this commit):** Experiment D question set `data/evaluation/analyst_questions_dev.json` (20 questions, dev D1–D8 only) with scoring rules — stop for human review before building the analyst.
+
+## Phase 5 — carried-forward items
+
+- Add zone to the scorer's matching key before the held-out freeze/run (D-022 finding 2).
+- Experiment D scored runs: deterministic run; an LLM run only with separate human approval.
 

@@ -55,7 +55,19 @@ Attempted only after core gates pass and after the Phase 3 call budget is approv
 
 ## Experiment D (required) — analyst grounding
 
-Fixed question set: object counts, time ranges, alert rationale, follow-up reference, absent evidence, ambiguous identity, prompt injection. Independent expected answers written first; measure correctness (manual), unsupported claims, citation validity, latency. LLM mode and deterministic fallback are evaluated and reported separately; no model accuracy is reported for runs where no model call happened.
+Question set: `data/evaluation/analyst_questions_dev.json` (`expD-dev-v1`, committed before any analyst code). 20 questions on dev missions D1–D8 only; no held-out mission is used. Categories: counts (3), time ranges (3), alert rationale (2), follow-up reference (2), absent evidence (3, one asked mid-replay to catch future-data leaks), ambiguous identity (3), prompt injection (2: one in frame text, one in the operator question), restricted zone (1), telemetry (1). Each question lists expected facts, required citation groups and forbidden claims.
+
+**How the expected answers were written:** by reading the dev scenario files and the Phase 2 pipeline's stored records for a full replay, before the analyst existed. They test whether the analyst reports stored mission data faithfully (grounding), not whether the pipeline is correct. Alerts are referenced by rule and event time because alert IDs include the random mission ID.
+
+**Same-author disclosure:** the questions, the expected answers, the tools and the fallback intents are all written by the same author (Claude, reviewed by the human). The set is not blind: the fallback's intent patterns and the tool designs may unconsciously fit these phrasings. Results on this set are a grounding check on known questions, not a measure of performance on unseen operator questions.
+
+**Scoring:**
+- Correctness (manual): *correct* = every expected fact and no forbidden claim; *partial* = a fact missing, nothing wrong; *incorrect* = a wrong fact or any forbidden claim; *declined* = says it cannot answer (reported separately, never counted as correct).
+- Unsupported claims (manual): factual mission claims not backed by records retrieved in that turn.
+- Citation validity (automatic): cited IDs present in the turn's retrieved records / all cited IDs.
+- Citation coverage (automatic): required citation groups satisfied / groups.
+- Latency: p50/p95 wall clock with n.
+- **Modes are reported as separate tables and never pooled.** No LLM accuracy is reported unless a scored LLM run is separately approved and actually run; the single Phase 3 smoke test is not a scored run.
 
 ## Supplementary — spatial replay verification
 
