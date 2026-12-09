@@ -1,0 +1,25 @@
+{
+  "run_at_utc": "2026-12-09T10:10:23+00:00",
+  "scenario": "D2",
+  "question": "How many distinct visits did the blue Ford F150 make, and when?",
+  "provider_selected": "groq",
+  "runtime_disabled_reason": null,
+  "mode": "llm",
+  "provider": "groq",
+  "fallback_reason": null,
+  "retry_after_s": null,
+  "rounds": 2,
+  "tool_calls": 1,
+  "input_tokens": 3261,
+  "output_tokens": 352,
+  "estimated_cost_usd": 0.001326,
+  "latency_ms": 4982.2,
+  "referenced_ids": [
+    "E0001",
+    "E0005"
+  ],
+  "citations_removed": [],
+  "truncated": false,
+  "answer": "The system recorded **two distinct visits** by a blue Ford F150:\n\n| Visit | Zone | Start (local) | End (local) |\n|-------|------|---------------|-------------|\n| 1 | driveway | 2026‑12‑06 11:59:00 +05:30 | 2026‑12‑06 12:03:00 +05:30 |\n| 2 | garage | 2026‑12‑06 14:02:00 +05:30 | 2026‑12‑06 14:03:30 +05:30 |\n\nThese events are identified as E0001 and E0005 in the activity‑episode log. No other visits by a blue Ford F150 appear in the processed data window (11:55 – 16:06 local time).",
+  "python": "3.11.15"
+}
