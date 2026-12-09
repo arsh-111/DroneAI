@@ -1,0 +1,251 @@
+{
+  "split": "heldout",
+  "label": "Experiment A held-out run (frozen policy, see freeze.json)",
+  "policy_version": "policy-v1",
+  "policy_hash": "81aaf1171bb8c5d02d90a4774cbc50da0e9a13ca5ae59b76e97754f07ee5c572",
+  "tolerance_s": 30.0,
+  "environment": {
+    "python": "3.11.15",
+    "sqlite": "3.53.1",
+    "platform": "Windows-10-10.0.26300-SP0"
+  },
+  "truth_count": 8,
+  "stateful": {
+    "tp": 8,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "duplicates": 0,
+    "per_rule": {
+      "battery_low": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "fire_smoke": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "night_loitering": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "repeat_vehicle_visit": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "restricted_entry": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "telemetry_interruption": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "event_time_delay_s": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "processing_ms": [
+      2.09,
+      5.62,
+      5.07,
+      4.81,
+      1.96,
+      1.33,
+      2.21,
+      2.07
+    ],
+    "false_positives": [],
+    "missed": []
+  },
+  "stateless": {
+    "tp": 8,
+    "fp": 74,
+    "fn": 0,
+    "precision": 0.0976,
+    "recall": 1.0,
+    "f1": 0.1778,
+    "duplicates": 39,
+    "per_rule": {
+      "battery_low": {
+        "tp": 2,
+        "fp": 23,
+        "fn": 0,
+        "precision": 0.08,
+        "recall": 1.0,
+        "f1": 0.1481
+      },
+      "fire_smoke": {
+        "tp": 1,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.3333,
+        "recall": 1.0,
+        "f1": 0.5
+      },
+      "night_loitering": {
+        "tp": 2,
+        "fp": 17,
+        "fn": 0,
+        "precision": 0.1053,
+        "recall": 1.0,
+        "f1": 0.1905
+      },
+      "repeat_vehicle_visit": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "restricted_entry": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "telemetry_interruption": {
+        "tp": 1,
+        "fp": 32,
+        "fn": 0,
+        "precision": 0.0303,
+        "recall": 1.0,
+        "f1": 0.0588
+      }
+    },
+    "event_time_delay_s": [
+      0.0,
+      -30.0,
+      0.0,
+      0.0,
+      -30.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "processing_ms": [],
+    "false_positives": [
+      "H2 night_loitering main_gate 2026-12-01T23:10:00+05:30 H2-1201-231000",
+      "H2 night_loitering main_gate 2026-12-01T23:10:30+05:30 H2-1201-231030",
+      "H2 night_loitering main_gate 2026-12-01T23:11:00+05:30 H2-1201-231100",
+      "H2 night_loitering main_gate 2026-12-01T23:11:29+05:30 H2-1201-231129",
+      "H2 night_loitering main_gate 2026-12-02T01:30:00+05:30 H2-1202-013000",
+      "H2 night_loitering main_gate 2026-12-02T01:30:30+05:30 H2-1202-013030",
+      "H2 night_loitering main_gate 2026-12-02T01:31:30+05:30 H2-1202-013130",
+      "H3 night_loitering main_gate 2026-12-02T02:00:00+05:30 H3-1202-020000",
+      "H3 night_loitering main_gate 2026-12-02T02:00:30+05:30 H3-1202-020030",
+      "H3 night_loitering main_gate 2026-12-02T02:01:00+05:30 H3-1202-020100",
+      "H3 night_loitering main_gate 2026-12-02T02:02:30+05:30 H3-1202-020230",
+      "H3 night_loitering main_gate 2026-12-02T02:03:00+05:30 H3-1202-020300",
+      "H3 night_loitering main_gate 2026-12-02T02:03:30+05:30 H3-1202-020330",
+      "H5 fire_smoke warehouse 2026-12-02T10:05:30+05:30 H5-1202-100530",
+      "H5 fire_smoke warehouse 2026-12-02T10:06:00+05:30 H5-1202-100600",
+      "H6 night_loitering main_gate 2026-12-02T23:59:30+05:30 H6-1202-235930",
+      "H6 night_loitering main_gate 2026-12-03T00:00:00+05:30 H6-1203-000000",
+      "H6 night_loitering main_gate 2026-12-03T00:01:00+05:30 H6-1203-000100",
+      "H6 night_loitering main_gate 2026-12-03T00:01:30+05:30 H6-1203-000130",
+      "H7 battery_low - 2026-12-03T09:05:30+05:30",
+      "H7 battery_low - 2026-12-03T09:06:00+05:30",
+      "H7 battery_low - 2026-12-03T09:06:30+05:30",
+      "H7 battery_low - 2026-12-03T09:07:00+05:30",
+      "H7 battery_low - 2026-12-03T09:07:30+05:30",
+      "H7 battery_low - 2026-12-03T09:08:00+05:30",
+      "H7 battery_low - 2026-12-03T09:08:30+05:30",
+      "H7 battery_low - 2026-12-03T09:09:00+05:30",
+      "H7 battery_low - 2026-12-03T09:09:30+05:30",
+      "H7 battery_low - 2026-12-03T09:10:00+05:30",
+      "H7 battery_low - 2026-12-03T09:10:30+05:30",
+      "H7 battery_low - 2026-12-03T09:11:00+05:30",
+      "H7 battery_low - 2026-12-03T09:22:30+05:30",
+      "H7 battery_low - 2026-12-03T09:23:00+05:30",
+      "H7 battery_low - 2026-12-03T09:23:30+05:30",
+      "H7 battery_low - 2026-12-03T09:26:30+05:30",
+      "H7 battery_low - 2026-12-03T09:27:00+05:30",
+      "H7 battery_low - 2026-12-03T09:27:30+05:30",
+      "H7 battery_low - 2026-12-03T09:28:00+05:30",
+      "H7 battery_low - 2026-12-03T09:28:30+05:30",
+      "H7 battery_low - 2026-12-03T09:29:00+05:30",
+      "H7 battery_low - 2026-12-03T09:29:30+05:30",
+      "H7 battery_low - 2026-12-03T09:30:00+05:30",
+      "H7 telemetry_interruption - 2026-12-03T09:25:30+05:30 H7-1203-092530",
+      "H7 telemetry_interruption - 2026-12-03T09:26:00+05:30 H7-1203-092600",
+      "H7 telemetry_interruption - 2026-12-03T09:26:30+05:30",
+      "H8 telemetry_interruption - 2026-12-03T12:56:30+05:30 H8-1203-125630",
+      "H8 telemetry_interruption - 2026-12-03T12:57:00+05:30 H8-1203-125700",
+      "H8 telemetry_interruption - 2026-12-03T12:57:30+05:30 H8-1203-125730",
+      "H8 telemetry_interruption - 2026-12-03T12:58:00+05:30 H8-1203-125800",
+      "H8 telemetry_interruption - 2026-12-03T12:58:30+05:30 H8-1203-125830",
+      "H8 telemetry_interruption - 2026-12-03T12:59:00+05:30 H8-1203-125900",
+      "H8 telemetry_interruption - 2026-12-03T12:59:30+05:30 H8-1203-125930",
+      "H8 telemetry_interruption - 2026-12-03T13:00:00+05:30 H8-1203-130000",
+      "H8 telemetry_interruption - 2026-12-03T13:00:30+05:30 H8-1203-130030",
+      "H8 telemetry_interruption - 2026-12-03T13:01:00+05:30 H8-1203-130100",
+      "H8 telemetry_interruption - 2026-12-03T13:01:30+05:30 H8-1203-130130",
+      "H8 telemetry_interruption - 2026-12-03T13:02:00+05:30 H8-1203-130200",
+      "H8 telemetry_interruption - 2026-12-03T13:02:30+05:30 H8-1203-130230",
+      "H8 telemetry_interruption - 2026-12-03T13:03:00+05:30 H8-1203-130300",
+      "H8 telemetry_interruption - 2026-12-03T13:03:30+05:30 H8-1203-130330",
+      "H8 telemetry_interruption - 2026-12-03T13:04:00+05:30 H8-1203-130400",
+      "H8 telemetry_interruption - 2026-12-03T13:04:30+05:30 H8-1203-130430",
+      "H8 telemetry_interruption - 2026-12-03T13:05:00+05:30 H8-1203-130500",
+      "H8 telemetry_interruption - 2026-12-03T13:05:30+05:30 H8-1203-130530",
+      "H8 telemetry_interruption - 2026-12-03T13:06:00+05:30 H8-1203-130600",
+      "H8 telemetry_interruption - 2026-12-03T13:06:30+05:30 H8-1203-130630",
+      "H8 telemetry_interruption - 2026-12-03T13:07:00+05:30 H8-1203-130700",
+      "H8 telemetry_interruption - 2026-12-03T13:07:30+05:30 H8-1203-130730",
+      "H8 telemetry_interruption - 2026-12-03T13:08:00+05:30 H8-1203-130800",
+      "H8 telemetry_interruption - 2026-12-03T13:08:30+05:30 H8-1203-130830",
+      "H8 telemetry_interruption - 2026-12-03T13:09:00+05:30 H8-1203-130900",
+      "H8 telemetry_interruption - 2026-12-03T13:09:30+05:30 H8-1203-130930",
+      "H8 telemetry_interruption - 2026-12-03T13:10:00+05:30 H8-1203-131000",
+      "H8 telemetry_interruption - 2026-12-03T16:10:30+05:30"
+    ],
+    "missed": []
+  },
+  "distinct_vehicle_visit_abs_error": {
+    "stateful": 0,
+    "stateless": 0
+  },
+  "per_frame_step_ms": {
+    "n": 311,
+    "p50": 1.4,
+    "p95": 4.81,
+    "max": 338.0
+  }
+}
