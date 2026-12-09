@@ -40,6 +40,7 @@ class Pred:
     at: datetime
     ref: str | None = None
     processing_ms: float | None = None
+    zone: str | None = None  # part of the matching key; None for health rules (D-022)
 
 
 # ---- systems ------------------------------------------------------------------------------------
@@ -65,7 +66,7 @@ def run_stateful(
             if a.alert_id not in seen:
                 seen.add(a.alert_id)
                 ref = next((e.ref for e in reversed(a.evidence) if e.kind == "frame"), None)
-                preds.append(Pred(scenario_id, a.rule_id, a.event_time, ref, ms))
+                preds.append(Pred(scenario_id, a.rule_id, a.event_time, ref, ms, a.zone))
         if res.done:
             break
     return preds, repo, mid, step_ms
@@ -84,10 +85,10 @@ def stateless_predictions(
     obs = repo.observations(mid)
     flagged: set[tuple[str, str]] = set()  # at most one prediction per (rule, frame)
 
-    def add(rule: str, at: datetime, ref: str | None) -> None:
+    def add(rule: str, at: datetime, ref: str | None, zone: str | None) -> None:
         if ref is None or (rule, ref) not in flagged:
             flagged.add((rule, ref or ""))
-            out.append(Pred(scenario_id, rule, at, ref))
+            out.append(Pred(scenario_id, rule, at, ref, zone=zone))
 
     entries: list = []
     for o in obs:
@@ -100,19 +101,23 @@ def stateless_predictions(
             and is_night(o.captured_at, policy)
         ):
             add(
-                "night_loitering", o.captured_at, o.frame_id
+                "night_loitering", o.captured_at, o.frame_id, o.zone
             )  # each nighttime gate frame, no duration state
         if o.action == "enter" and o.zone in RESTRICTED_ZONES and text_zone:
-            add("restricted_entry", o.captured_at, o.frame_id)
+            add("restricted_entry", o.captured_at, o.frame_id, o.zone)
         if o.object_class == "fire_smoke":
-            add("fire_smoke", o.captured_at, o.frame_id)
+            add("fire_smoke", o.captured_at, o.frame_id, o.zone)
         if o.object_class == "vehicle" and o.action == "enter" and _sig(o.attributes, policy):
             day = o.captured_at.astimezone(tz).date()
             same = [e for e in entries if e[0] == (o.category, _sig(o.attributes, policy), day)]
             if (
                 len(same) + 1 >= policy.repeat_visit_min_episodes
             ):  # counts entry observations, no episodes
-                out.append(Pred(scenario_id, "repeat_vehicle_visit", o.captured_at, o.frame_id))
+                out.append(
+                    Pred(
+                        scenario_id, "repeat_vehicle_visit", o.captured_at, o.frame_id, zone=o.zone
+                    )
+                )
             entries.append(((o.category, _sig(o.attributes, policy), day), o))
 
     samples = repo.telemetry_until(mid, None, 1000)
@@ -153,15 +158,37 @@ def _frames(repo: Repository, mid: str):
 # ---- scoring -----------------------------------------------------------------------------------
 
 
+def _key(p: Pred) -> tuple:
+    return (p.scenario_id, p.rule_id, p.zone)
+
+
+def _ratio(a: int, b: int):
+    return round(a / b, 4) if b else "n/a"
+
+
+def _prf(tp: int, fp: int, fn: int) -> dict:
+    precision, recall = _ratio(tp, tp + fp), _ratio(tp, tp + fn)
+    f1 = (
+        round(2 * precision * recall / (precision + recall), 4)
+        if isinstance(precision, float) and isinstance(recall, float) and precision + recall > 0
+        else "n/a"
+    )
+    return {"tp": tp, "fp": fp, "fn": fn, "precision": precision, "recall": recall, "f1": f1}
+
+
 def score(preds: list[Pred], truths: list[Pred], tolerance_s: float = TOLERANCE_S) -> dict:
-    """One-to-one greedy matching by (scenario, rule) within the tolerance, earliest first."""
+    """One-to-one greedy matching by (scenario, rule, zone) within the tolerance, earliest first.
+
+    Zone is part of the key (D-022): an alert in the wrong zone is a FP plus a FN, not a TP.
+    Health rules carry zone None on both sides.
+    """
     matched: list[tuple[Pred, Pred]] = []
     used: set[int] = set()
     unmatched_preds: list[Pred] = []
-    for p in sorted(preds, key=lambda x: (x.scenario_id, x.rule_id, x.at)):
+    for p in sorted(preds, key=lambda x: (x.scenario_id, x.rule_id, str(x.zone), x.at)):
         best = None
         for i, t in enumerate(truths):
-            if i in used or (t.scenario_id, t.rule_id) != (p.scenario_id, p.rule_id):
+            if i in used or _key(t) != _key(p):
                 continue
             d = abs((p.at - t.at).total_seconds())
             if d <= tolerance_s and (best is None or d < best[1]):
@@ -171,39 +198,32 @@ def score(preds: list[Pred], truths: list[Pred], tolerance_s: float = TOLERANCE_
         else:
             used.add(best[0])
             matched.append((p, truths[best[0]]))
-    tp, fp, fn = len(matched), len(unmatched_preds), len(truths) - len(used)
-    truth_keys = {(t.scenario_id, t.rule_id) for t in truths}
-    duplicates = sum(1 for p in unmatched_preds if (p.scenario_id, p.rule_id) in truth_keys)
-
-    def ratio(a: int, b: int):
-        return round(a / b, 4) if b else "n/a"
-
-    precision, recall = ratio(tp, tp + fp), ratio(tp, tp + fn)
-    f1 = (
-        round(2 * precision * recall / (precision + recall), 4)
-        if isinstance(precision, float) and isinstance(recall, float) and precision + recall > 0
-        else "n/a"
-    )
+    missed = [t for i, t in enumerate(truths) if i not in used]
+    truth_keys = {_key(t) for t in truths}
+    duplicates = sum(1 for p in unmatched_preds if _key(p) in truth_keys)
+    rules = sorted({p.rule_id for p in preds} | {t.rule_id for t in truths})
+    per_rule = {
+        r: _prf(
+            sum(1 for p, _ in matched if p.rule_id == r),
+            sum(1 for p in unmatched_preds if p.rule_id == r),
+            sum(1 for t in missed if t.rule_id == r),
+        )
+        for r in rules
+    }
     return {
-        "tp": tp,
-        "fp": fp,
-        "fn": fn,
+        **_prf(len(matched), len(unmatched_preds), len(missed)),
         "duplicates": duplicates,
-        "precision": precision,
-        "recall": recall,
-        "f1": f1,
+        "per_rule": per_rule,
         "event_time_delay_s": [round((p.at - t.at).total_seconds(), 1) for p, t in matched],
         "processing_ms": [
             round(p.processing_ms, 2) for p, _ in matched if p.processing_ms is not None
         ],
         "false_positives": [
-            f"{p.scenario_id} {p.rule_id} {p.at.isoformat()} {p.ref or ''}".strip()
+            f"{p.scenario_id} {p.rule_id} {p.zone or '-'} {p.at.isoformat()} {p.ref or ''}".strip()
             for p in unmatched_preds
         ],
         "missed": [
-            f"{t.scenario_id} {t.rule_id} {t.at.isoformat()}"
-            for i, t in enumerate(truths)
-            if i not in used
+            f"{t.scenario_id} {t.rule_id} {t.zone or '-'} {t.at.isoformat()}" for t in missed
         ],
     }
 
@@ -211,7 +231,7 @@ def score(preds: list[Pred], truths: list[Pred], tolerance_s: float = TOLERANCE_
 def dev_truths() -> tuple[list[Pred], dict[str, int]]:
     exp = json.loads(DEV_EXPECTATIONS.read_text("utf-8"))
     truths = [
-        Pred(sid, a["rule_id"], datetime.fromisoformat(a["at"]), a.get("frame"))
+        Pred(sid, a["rule_id"], datetime.fromisoformat(a["at"]), a.get("frame"), zone=a.get("zone"))
         for sid, e in exp.items()
         if isinstance(e, dict) and "expected_alerts" in e
         for a in e["expected_alerts"]

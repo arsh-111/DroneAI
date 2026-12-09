@@ -96,3 +96,27 @@ All in **Microsoft Edge 158** (UA `Edg/158.0.0.0`) on the dev laptop unless note
 - **Groq label check (1 approved billed question, production image with `.env`, D2 full replay):** UI label `AI: Groq`; 2 rounds, 1 tool call; ledger 1,340 + 1,921 = **3,261 input / 142 + 174 = 316 output tokens**, est. $0.0013; server latency 2,271 ms (UI 2,389 ms); pending indicator shown. Same documented failure case as the Phase 3 smoke: correct count and times, cites visit events E0001/E0005, no identity-unverified caveat. Unscored (n = 1). Screenshot `artifacts/phase4/edge-prod-analyst-ai-groq-D2.jpg`.
 - **Not verified:** screen-reader pass and full keyboard-only walk-through (human), 1280×720 in Edge (Playwright covered 1440×900 and 390 px), hosted deployment.
 
+
+## Hosted deployment checks — https://droneai.onrender.com (2026-12-10)
+
+Deployed by the human (Render, Docker, free tier) from `master` `70f88df` (checks ran before the D-027 fixture commit was pushed; it changes only a test value). Checked by Claude with **curl from the dev laptop (India)**, not in Edge: the Edge extension was not connected. Single runs, small samples.
+
+| Check | Result |
+|---|---|
+| `GET /api/health` | **PASS** — 200, `status ok`, `reasoning_mode llm`, `reasoning_provider groq` |
+| Deep link `GET /incidents` | **PASS** — 200 `text/html`, SPA shell |
+| Missing static asset / unknown API path | **PASS** — real 404 `application/json`, not SPA HTML |
+| Cesium static files (`/cesiumStatic` Assets, Workers, Widgets) | **PASS** — 200 with correct content types |
+| `POST /api/v1/missions` with own Origin | **PASS** — 201 |
+| Session cookie flags | **PASS** — `HttpOnly; SameSite=lax; Secure; Path=/; Max-Age=7200` (`Secure` proves the app sees `https`, i.e. `FORWARDED_ALLOW_IPS=*` works) |
+| `POST …/replay/step` with own Origin | **PASS** — 200, revision 0 → 1 |
+| Same request ID repeated | **PASS** — 200, revision stays 1 (idempotent) |
+| Stale `expected_revision` | **PASS** — 409 `stale_revision` with current snapshot |
+| Foreign Origin | **PASS** — 403 `Origin not allowed` |
+| Another session reads the mission | **PASS** — 404 |
+| Timings (warm) | health 0.36–0.40 s; replay step 0.36 s; other POSTs 0.39–0.80 s (network round trip included) |
+| **Cold-start time** (first request after ≥ 15 min idle) | **UNVERIFIED** — service was already awake (first request 1.16 s) |
+| **3D loading or WebGL fallback** in a browser | **UNVERIFIED** — needs Edge |
+| **Mode label in the UI** (`AI: Groq`) | **UNVERIFIED** — health reports Groq; the UI label was not observed |
+
+Not distinguishable from outside: whether own-Origin POSTs pass via the same-origin rule (Host passed through unchanged) or via `SENTINEL_ALLOWED_ORIGINS`; either way they work.

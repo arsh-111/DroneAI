@@ -19,6 +19,26 @@ def test_scoring_one_to_one_with_tolerance_and_duplicates():
     assert score([], [])["precision"] == "n/a"
 
 
+def test_zone_is_part_of_the_matching_key():
+    truths = [Pred("D5", "restricted_entry", T, zone="warehouse"), Pred("D6", "battery_low", T)]
+    preds = [
+        Pred("D5", "restricted_entry", T, zone="garage"),  # right rule and time, wrong zone
+        Pred("D6", "battery_low", T),  # health rules: zone None on both sides
+    ]
+    s = score(preds, truths)
+    assert (s["tp"], s["fp"], s["fn"], s["duplicates"]) == (1, 1, 1, 0)
+    assert s["per_rule"]["restricted_entry"] == {
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": "n/a",
+    }
+    assert s["per_rule"]["battery_low"]["f1"] == 1.0
+    assert "D5 restricted_entry garage" in s["false_positives"][0]
+
+
 def test_dev_run_stateful_beats_stateless_on_identical_perception():
     r = evaluation.run("dev")
     assert r["stateful"]["fp"] == 0 and r["stateful"]["fn"] == 0

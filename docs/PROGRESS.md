@@ -89,7 +89,15 @@ Earlier figures in this file (~65 / ~105 / ~170 min) were my estimates, not meas
 
 **Phase 5 additions (human):** the human writes 6–8 fresh Experiment D questions (same categories) so deterministic intents are tested on questions they were not tuned on; Experiment D LLM results, if a scored run is approved, are Groq only and in a separate table from deterministic results.
 
-## Phase 5 — carried-forward items
+## Phase 5 — 2026-12-10
+
+**Branch:** `feat/phase-5-evaluation` from `b6f8598` (= origin/master after the human pushed; includes the D-027 fixture merge). Plan approved with conditions: scorer fix tested and dev re-run before the freeze; no held-out run before `freeze.json` is committed; LLM-scored Experiment D only after deterministic Tables 1 and 2, hard cap $1.00, prompt unchanged; Table 2 waits for the human's `analyst_questions_user.json`.
+
+**Hosted deployment (human deployed on Render; Claude checked with curl, not Edge):** all HTTP checks passed — health, deep link, real 404s, Cesium static files, mission create, replay step with Origin, idempotent repeat, stale 409, foreign-Origin 403, cross-session 404, cookie `HttpOnly; SameSite=lax; Secure`. **Unverified:** cold-start time, 3D loading or fallback in a browser, the UI mode label. Details: EVALUATION.md "Hosted deployment checks".
+
+**Step 1 — scorer fix (D-022):** matching key is now (scenario, rule, zone) within ±30 s; per-rule TP/FP/FN/P/R/F1 added; dev expectations gained `zone` (zone named in the firing frame's text; null for health rules). Dev re-run: identical totals and per-rule results before and after (`artifacts/evaluation/phase5_dev_run.json`).
+
+### Phase 5 — carried-forward items
 
 - Add zone to the scorer's matching key before the held-out freeze/run (D-022 finding 2).
 - Record the git commit hash of `sentinel/` next to the policy hash at the freeze (D-023: the policy hash covers configuration, not rule code).
