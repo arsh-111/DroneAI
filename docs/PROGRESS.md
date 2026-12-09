@@ -9,9 +9,9 @@ Method (human, Phase 1 review): phase time = wall clock between commits, includi
 | 0 | 30 | 80 | `7ea22eb` 10:49:20 → merge `79c016e` 12:09:30 |
 | 1 | 75 | 33 | `79c016e` 12:09:30 → merge `925f6b1` 12:42:18 |
 | 2 | 90 | 36 | `925f6b1` 12:42:18 → merge `1d791c7` 13:18:24 |
-| 3 | 75 | 61 (to report) | `1d791c7` 13:18:24 → `3a4e157` 14:19:08, includes human reviews; merge pending |
+| 3 | 75 | 143 | `1d791c7` 13:18:24 → merge `d1f875e` 15:40:57, includes human reviews and the Groq switch |
 | 4–7 | 450 | — | |
-| **Total** | **720** | **149 used through Phase 2** | 571 remaining vs 525 budgeted for Phases 3–7 (46 min ahead) |
+| **Total** | **720** | **292 used through Phase 3** | 428 remaining vs 450 budgeted for Phases 4–7 (22 min behind) |
 
 Earlier figures in this file (~65 / ~105 / ~170 min) were my estimates, not measurements, and overstated Phase 1; they are superseded by the commit spans above.
 
@@ -21,8 +21,10 @@ Earlier figures in this file (~65 / ~105 / ~170 min) were my estimates, not meas
 |---|---|---|---|
 | 0 Architecture | `feat/phase-0-architecture` (from `7ea22eb`) | **Done, merged** | `4003614`, merged `--no-ff` into `master` as `79c016e` (local only, not pushed) |
 | 1 Simulation | `feat/phase-1-simulation` (from `48d0b1b`) | **Done, merged** | `d66d02a`, merged `--no-ff` into `master` as `925f6b1` (local only, not pushed) |
-| 2 Memory & rules | `feat/phase-2-memory-rules` (from `925f6b1`) | Implemented, awaiting human review | not merged |
-| 3–7 | — | Not started | |
+| 2 Memory & rules | `feat/phase-2-memory-rules` (from `925f6b1`) | **Done, merged** | merged `--no-ff` into `master` as `1d791c7` (local only) |
+| 3 Analyst | `feat/phase-3-agent` (from `1d791c7`) | **Done, merged** | merged `--no-ff` into `master` as `d1f875e` (local only, not pushed) |
+| 4 Dashboard | `feat/phase-4-dashboard` (from `d1f875e`) | In progress (plan approved) | |
+| 5–7 | — | Not started | |
 
 ## Phase 0 — 2026-12-09
 
