@@ -12,6 +12,9 @@ services:
       UV_LINK_MODE: copy
       WATCHFILES_FORCE_POLLING: "true"
       SENTINEL_DATA_DIR: /app/data/runtime
+      # Dev never makes billed LLM calls unless explicitly enabled for an approved check:
+      #   SENTINEL_DEV_LLM_CAP=1.00 docker compose -f compose.dev.yaml up
+      LLM_SPEND_CAP_USD: ${SENTINEL_DEV_LLM_CAP:-0}
     env_file:
       - path: .env
         required: false

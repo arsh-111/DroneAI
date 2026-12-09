@@ -1,0 +1,132 @@
+// Small house primitives (shadcn-style, on Radix where behavior matters). Severity is never
+// color-only: every badge pairs an icon with a text label.
+import * as Dialog from '@radix-ui/react-dialog'
+import { AlertOctagon, AlertTriangle, Info, ShieldAlert, X } from 'lucide-react'
+import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { Severity } from '../../lib/api/client'
+
+export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
+
+type Variant = 'default' | 'primary' | 'ghost' | 'danger'
+export function Button({
+  variant = 'default',
+  className,
+  ...p
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
+  return (
+    <button
+      type="button"
+      {...p}
+      className={cx(
+        'inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-panel)] border px-2.5 py-1.5 text-[13px] font-medium disabled:cursor-not-allowed disabled:opacity-45',
+        variant === 'primary' && 'border-primary bg-primary/15 text-primary hover:bg-primary/25',
+        variant === 'default' && 'border-line bg-panel-2 text-text hover:border-muted',
+        variant === 'ghost' && 'border-transparent text-muted hover:text-text',
+        variant === 'danger' && 'border-sev-high/60 text-sev-high hover:bg-sev-high/10',
+        className,
+      )}
+    />
+  )
+}
+
+export function Panel({ title, actions, children, className }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <section className={cx('flex min-w-0 flex-col rounded-[var(--radius-panel)] border border-line bg-panel', className)}>
+      {(title || actions) && (
+        <header className="flex items-center gap-2 border-b border-line px-3 py-2">
+          {title && <h2 className="text-[13px] font-semibold tracking-wide text-text">{title}</h2>}
+          <div className="ml-auto flex items-center gap-2">{actions}</div>
+        </header>
+      )}
+      {children}
+    </section>
+  )
+}
+
+const SEV: Record<Severity, { cls: string; Icon: typeof Info }> = {
+  INFO: { cls: 'text-sev-info border-sev-info/50', Icon: Info },
+  MEDIUM: { cls: 'text-sev-warn border-sev-warn/50', Icon: AlertTriangle },
+  HIGH: { cls: 'text-sev-high border-sev-high/50', Icon: ShieldAlert },
+  CRITICAL: { cls: 'text-sev-high border-sev-high bg-sev-high/10', Icon: AlertOctagon },
+}
+
+export function SeverityBadge({ severity }: { severity: Severity }) {
+  const { cls, Icon } = SEV[severity]
+  return (
+    <span className={cx('inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] font-semibold', cls)}>
+      <Icon aria-hidden size={12} />
+      {severity}
+    </span>
+  )
+}
+
+export function Tag({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <span className={cx('inline-flex items-center gap-1 rounded border border-line bg-panel-2 px-1.5 py-0.5 text-[11px] text-muted', className)}>
+      {children}
+    </span>
+  )
+}
+
+export function Empty({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center justify-center gap-1 px-4 py-8 text-center text-muted">
+      <p className="text-[13px] font-medium text-text">{title}</p>
+      {children && <p className="text-xs">{children}</p>}
+    </div>
+  )
+}
+
+export function ErrorNote({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  const msg = error instanceof Error ? error.message : 'Request failed'
+  return (
+    <div role="alert" className="flex items-center gap-2 rounded border border-sev-high/50 bg-sev-high/10 px-3 py-2 text-xs text-sev-high">
+      <AlertTriangle aria-hidden size={14} />
+      <span>{msg}</span>
+      {onRetry && (
+        <Button variant="ghost" className="ml-auto !py-0.5 text-xs" onClick={onRetry}>
+          Retry
+        </Button>
+      )}
+    </div>
+  )
+}
+
+export function Skeleton({ className }: { className?: string }) {
+  return <div aria-hidden className={cx('animate-pulse rounded bg-panel-2', className)} />
+}
+
+/** Right-side drawer (full width on small screens). Radix handles focus trap, Esc and aria. */
+export function Drawer({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode }) {
+  return (
+    <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
+        <Dialog.Content className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border-l border-line bg-panel shadow-xl focus:outline-none">
+          <header className="flex items-center gap-2 border-b border-line px-4 py-3">
+            <Dialog.Title className="text-base font-semibold">{title}</Dialog.Title>
+            <Dialog.Description className="sr-only">Evidence detail</Dialog.Description>
+            <Dialog.Close asChild>
+              <Button variant="ghost" className="ml-auto" aria-label="Close">
+                <X size={16} aria-hidden />
+              </Button>
+            </Dialog.Close>
+          </header>
+          <div className="min-h-0 flex-1 overflow-y-auto p-4">{children}</div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
+}
+
+export function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="flex flex-col gap-1 text-xs text-muted">
+      {label}
+      {children}
+    </label>
+  )
+}
+
+export const inputCls =
+  'rounded-[var(--radius-panel)] border border-line bg-panel-2 px-2 py-1.5 text-[13px] text-text placeholder:text-muted/70'
