@@ -123,3 +123,48 @@ class AlertDetail(BaseModel):
 class SpatialResponse(BaseModel):
     scene: PropertyScene
     snapshot: SpatialSnapshot
+
+
+# ---- analyst (Phase 3) ---------------------------------------------------------------------------
+
+
+class AnalystQuery(BaseModel):
+    model_config = {"extra": "forbid"}
+    question: str = Field(min_length=1, max_length=500)
+    request_id: str = Field(pattern=REQUEST_ID)
+
+
+class EvidenceRef(BaseModel):
+    kind: str  # frame | event | alert | track | telemetry | ref
+    id: str
+    at: str | None  # property-local time
+    summary: str
+
+
+class AnalystResponse(BaseModel):
+    request_id: str
+    question: str
+    answer: str
+    mode: str  # llm | deterministic
+    provider: str | None  # anthropic | groq | None (deterministic); the model ID is never exposed
+    fallback_reason: str | None
+    retry_after_s: float | None
+    evidence: list[EvidenceRef]
+    citations_removed: list[str]
+    truncated: bool
+    rounds: int
+    tool_calls: int
+    input_tokens: int | None
+    output_tokens: int | None
+    latency_ms: float
+    mission_revision: int
+
+
+class SummaryResponse(BaseModel):
+    sentence: str
+    mode: str
+    provider: str | None
+    fallback_reason: str | None
+    evidence: list[EvidenceRef]
+    mission_revision: int
+    cached: bool

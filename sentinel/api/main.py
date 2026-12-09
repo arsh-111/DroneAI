@@ -14,9 +14,10 @@ from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from sentinel import __version__
+from sentinel.agent import LLMRuntime, build_runtime
 from sentinel.alerts import AlertSink, LocalLogSink
 from sentinel.api.dependencies import SessionLimits, SessionManager
-from sentinel.api.routes import missions, records, scenarios
+from sentinel.api.routes import analyst, missions, records, scenarios
 from sentinel.api.routes.missions import StaleRevision
 from sentinel.config import settings
 from sentinel.renderer import RenderCache
@@ -51,6 +52,7 @@ def create_app(
     data_dir: Path | None = None,
     limits: SessionLimits | None = None,
     sink: AlertSink | None = None,
+    llm: LLMRuntime | None = None,
 ) -> FastAPI:
     static_dir = (static_dir or settings.static_dir).resolve()
     data_dir = data_dir or settings.data_dir
@@ -67,6 +69,7 @@ def create_app(
     app.state.mission_locks = {}
     app.state.mission_locks_guard = threading.Lock()
     app.state.allowed_origins = settings.allowed_origins
+    app.state.llm = llm or build_runtime(settings, data_dir)
 
     @app.middleware("http")
     async def request_id(request: Request, call_next):
@@ -114,6 +117,7 @@ def create_app(
     app.include_router(scenarios.router)
     app.include_router(missions.router)
     app.include_router(records.router)
+    app.include_router(analyst.router)
 
     # Unknown /api paths must be JSON 404s, never the SPA shell.
     @app.api_route("/api/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])

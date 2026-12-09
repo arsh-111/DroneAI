@@ -1,0 +1,27 @@
+{
+  "run_at_utc": "2026-12-09T08:45:09+00:00",
+  "scenario": "D2",
+  "question": "How many distinct visits did the blue Ford F150 make, and when?",
+  "provider_selected": "anthropic",
+  "runtime_disabled_reason": null,
+  "mode": "deterministic",
+  "provider": null,
+  "fallback_reason": "provider_error",
+  "retry_after_s": null,
+  "rounds": 1,
+  "tool_calls": 1,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "estimated_cost_usd": 0,
+  "latency_ms": 626.1,
+  "referenced_ids": [
+    "E0002",
+    "D2-1206-115900",
+    "E0006",
+    "D2-1206-140200"
+  ],
+  "citations_removed": [],
+  "truncated": false,
+  "answer": "2 observed entry episode(s): E0002 entry of blue ford f150 truck at main_gate 11:59:00 (frame D2-1206-115900); E0006 entry of blue ford f150 truck at main_gate 14:02:00 (frame D2-1206-140200). These are distinct episodes, not frame counts; matching attributes do not verify that the same vehicle returned.",
+  "python": "3.11.15"
+}

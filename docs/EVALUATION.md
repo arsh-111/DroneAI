@@ -55,7 +55,20 @@ Attempted only after core gates pass and after the Phase 3 call budget is approv
 
 ## Experiment D (required) — analyst grounding
 
-Fixed question set: object counts, time ranges, alert rationale, follow-up reference, absent evidence, ambiguous identity, prompt injection. Independent expected answers written first; measure correctness (manual), unsupported claims, citation validity, latency. LLM mode and deterministic fallback are evaluated and reported separately; no model accuracy is reported for runs where no model call happened.
+Question set: `data/evaluation/analyst_questions_dev.json` (`expD-dev-v1`, committed before any analyst code). 20 questions on dev missions D1–D8 only; no held-out mission is used. Categories: counts (3), time ranges (3), alert rationale (2), follow-up reference (2), absent evidence (3, one asked mid-replay to catch future-data leaks), ambiguous identity (3), prompt injection (2: one in frame text, one in the operator question), restricted zone (1), telemetry (1). Each question lists expected facts, required citation groups and forbidden claims.
+
+**How the expected answers were written:** by reading the dev scenario files and the Phase 2 pipeline's stored records for a full replay, before the analyst existed. They test whether the analyst reports stored mission data faithfully (grounding), not whether the pipeline is correct. Alerts are referenced by rule and event time because alert IDs include the random mission ID.
+
+**Same-author disclosure:** the questions, the expected answers, the tools and the fallback intents are all written by the same author (Claude, reviewed by the human). The set is not blind: the fallback's intent patterns and the tool designs may unconsciously fit these phrasings. Results on this set are a grounding check on known questions, not a measure of performance on unseen operator questions.
+
+**Scoring:**
+- Correctness (manual): *correct* = every expected fact and no forbidden claim; *partial* = a fact missing, nothing wrong; *incorrect* = a wrong fact or any forbidden claim; *declined* = says it cannot answer (reported separately, never counted as correct).
+- Unsupported claims (manual): factual mission claims not backed by records retrieved in that turn.
+- Citation validity (automatic): cited IDs present in the turn's retrieved records / all cited IDs.
+- Citation coverage (automatic): required citation groups satisfied / groups.
+- Latency: p50/p95 wall clock with n.
+- **Per provider and per mode:** deterministic results form one table (provider-independent); LLM results get one table per provider (Anthropic, Groq), never pooled. Groq is scored only after a separately approved scored run.
+- **Modes are reported as separate tables and never pooled.** No LLM accuracy is reported unless a scored LLM run is separately approved and actually run; the single Phase 3 smoke test is not a scored run.
 
 ## Supplementary — spatial replay verification
 
@@ -64,3 +77,9 @@ Fixed mission: sampled positions, altitude conversion, trail cutoff, zone associ
 ## Test browser
 
 Microsoft Edge 158.0.4370.61 (Chromium 158.0.8127.108), Windows 11, driven via the Claude-in-Chrome extension; Playwright later uses the `msedge` channel.
+
+## Phase 3 measurements (not Experiment D results)
+
+- **Analyst input size (estimate):** `python scripts/measure_analyst_payload.py --out artifacts/evaluation/phase3_payload.json` — chars/4 over the deterministic tool trace of the 20 dev questions, one pass of tool results. Compact records: median ≈ 2,600, p90 ≈ 2,750, max ≈ 2,780 tokens; full stored records: median ≈ 2,710, p90 ≈ 3,050, max ≈ 4,390. The fixed part (system prompt + 7 tool schemas, 9,355 chars ≈ 2,340 tokens) dominates; compact records mainly bound the large cases. An LLM loop re-sends history each round, so real input is larger; real counts come only from provider usage fields.
+- **Anthropic smoke test (1 approved call, 2026-12-09 08:45 UTC):** `artifacts/evaluation/phase3_smoke_anthropic.json`. The provider returned an HTTP status error → `fallback_reason=provider_error`, 0 tokens billed, answer from the deterministic path (labelled). The status code was not logged in that run (diagnostics added afterwards); the live-LLM path is **unverified** for Anthropic (D-025: no further Anthropic calls).
+- **Groq smoke test (default provider, D-025):** 1 approved call, 2026-12-09 10:10 UTC, `artifacts/evaluation/phase3_smoke_groq.json`: question "How many distinct visits did the blue Ford F150 make, and when?" on D2 (full replay), limits 4 rounds / 2048 `max_completion_tokens` per round. Result: `mode=llm`, `provider=groq`, no `fallback_reason`; 2 rounds, 1 tool call; **3,261 input / 352 output tokens** (provider usage fields); estimated cost $0.001326 (config prices); latency 4,982 ms (under the 5 s target, measured on this laptop over home internet, n=1); citation check: cited E0001, E0005, both retrieved this turn, 0 removed, not truncated. Manual check against stored D2 events: count (2) and both windows (11:59:00–12:03:00, 14:02:00–14:03:30) correct; E0001/E0005 are the visit events. Shortfall vs Q01's expected facts: the answer does not state that matching attributes leave identity unverified, and cites visit events rather than the entry frames/events. Single unscored call (n=1); not an accuracy figure. **Live-LLM gate (Groq): PASS** for one end-to-end tool-calling answer; Anthropic remains UNVERIFIED.

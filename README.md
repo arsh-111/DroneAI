@@ -6,7 +6,10 @@ Status: Phase 1 (simulation, storage, sessions) — see `docs/PROGRESS.md`.
 
 ## Configuration
 
-Copy `.env.example` to `.env` (git-ignored). `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` are read server-side only and are optional: without them the app runs in deterministic (no-LLM) mode.
+Copy `.env.example` to `.env` (git-ignored). All values are read server-side only and are optional: without them the app runs in deterministic (no-LLM) mode, labelled `Deterministic (no LLM): <reason>`.
+
+- Live analyst (default provider Groq): `LLM_PROVIDER=groq`, `GROQ_API_KEY`, `GROQ_MODEL` (`openai/gpt-oss-120b` or `openai/gpt-oss-20b`) and `LLM_SPEND_CAP_USD` > 0. LLM mode is off while the cap is unset or 0. Also set a spend limit in the Groq console.
+- `LLM_PROVIDER=anthropic` with `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` is kept as an optional provider but is **unverified** (`docs/DECISIONS.md` D-025).
 
 ## Local development (one command)
 

@@ -17,7 +17,7 @@ def _replayed(repo, sid="D2"):
 def test_foreign_keys_and_schema_version(repo):
     assert repo.conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1
     assert (
-        repo.conn.execute("SELECT version FROM schema_version").fetchone()[0] == SCHEMA_VERSION == 2
+        repo.conn.execute("SELECT version FROM schema_version").fetchone()[0] == SCHEMA_VERSION == 3
     )
     with pytest.raises(sqlite3.IntegrityError):
         repo.conn.execute(
