@@ -134,13 +134,13 @@ def check_origin(request: Request) -> None:
 
 
 @contextmanager
-def mission_lock(request: Request, sid: str, mission_id: str):
-    """Serializes replay per mission; an overlapping request is refused, never queued."""
+def mission_lock(request: Request, sid: str, mission_id: str, purpose: str = "replay"):
+    """Serializes one purpose (replay | analyst) per mission; an overlap is refused, never queued."""
     registry: dict[str, threading.Lock] = request.app.state.mission_locks
     with request.app.state.mission_locks_guard:
-        lock = registry.setdefault(f"{sid}:{mission_id}", threading.Lock())
+        lock = registry.setdefault(f"{purpose}:{sid}:{mission_id}", threading.Lock())
     if not lock.acquire(blocking=False):
-        raise HTTPException(409, "A replay request for this mission is already in progress")
+        raise HTTPException(409, f"A {purpose} request for this mission is already in progress")
     try:
         yield
     finally:

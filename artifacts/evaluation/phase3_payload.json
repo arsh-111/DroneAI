@@ -1,0 +1,177 @@
+{
+  "method": "chars/4 estimate over the deterministic tool trace of each dev question; one pass of tool results (an LLM loop re-sends history each round, so real input is larger)",
+  "fixed_chars_system_plus_tool_schemas": 9355,
+  "n_questions": 20,
+  "compact": {
+    "median_tokens_est": 2602,
+    "p90_tokens_est": 2753,
+    "max_tokens_est": 2776
+  },
+  "full_records": {
+    "median_tokens_est": 2714,
+    "p90_tokens_est": 3053,
+    "max_tokens_est": 4389
+  },
+  "rows": [
+    {
+      "id": "Q01",
+      "tool_calls": 1,
+      "tool_chars_compact": 645,
+      "tool_chars_full": 965,
+      "input_chars_compact": 10312,
+      "input_chars_full": 10632
+    },
+    {
+      "id": "Q02",
+      "tool_calls": 1,
+      "tool_chars_compact": 1183,
+      "tool_chars_full": 1823,
+      "input_chars_compact": 10835,
+      "input_chars_full": 11475
+    },
+    {
+      "id": "Q03",
+      "tool_calls": 1,
+      "tool_chars_compact": 1277,
+      "tool_chars_full": 1711,
+      "input_chars_compact": 10950,
+      "input_chars_full": 11384
+    },
+    {
+      "id": "Q04",
+      "tool_calls": 2,
+      "tool_chars_compact": 1246,
+      "tool_chars_full": 2181,
+      "input_chars_compact": 10894,
+      "input_chars_full": 11829
+    },
+    {
+      "id": "Q05",
+      "tool_calls": 2,
+      "tool_chars_compact": 776,
+      "tool_chars_full": 1187,
+      "input_chars_compact": 10426,
+      "input_chars_full": 10837
+    },
+    {
+      "id": "Q06",
+      "tool_calls": 2,
+      "tool_chars_compact": 739,
+      "tool_chars_full": 967,
+      "input_chars_compact": 10388,
+      "input_chars_full": 10616
+    },
+    {
+      "id": "Q07",
+      "tool_calls": 1,
+      "tool_chars_compact": 565,
+      "tool_chars_full": 1238,
+      "input_chars_compact": 10198,
+      "input_chars_full": 10871
+    },
+    {
+      "id": "Q08",
+      "tool_calls": 2,
+      "tool_chars_compact": 1233,
+      "tool_chars_full": 1906,
+      "input_chars_compact": 10865,
+      "input_chars_full": 11538
+    },
+    {
+      "id": "Q09",
+      "tool_calls": 1,
+      "tool_chars_compact": 402,
+      "tool_chars_full": 678,
+      "input_chars_compact": 10031,
+      "input_chars_full": 10307
+    },
+    {
+      "id": "Q10",
+      "tool_calls": 3,
+      "tool_chars_compact": 1481,
+      "tool_chars_full": 2587,
+      "input_chars_compact": 11105,
+      "input_chars_full": 12211
+    },
+    {
+      "id": "Q11",
+      "tool_calls": 4,
+      "tool_chars_compact": 442,
+      "tool_chars_full": 1188,
+      "input_chars_compact": 10071,
+      "input_chars_full": 10817
+    },
+    {
+      "id": "Q12",
+      "tool_calls": 2,
+      "tool_chars_compact": 472,
+      "tool_chars_full": 580,
+      "input_chars_compact": 10108,
+      "input_chars_full": 10216
+    },
+    {
+      "id": "Q13",
+      "tool_calls": 0,
+      "tool_chars_compact": 0,
+      "tool_chars_full": 0,
+      "input_chars_compact": 9646,
+      "input_chars_full": 9646
+    },
+    {
+      "id": "Q14",
+      "tool_calls": 1,
+      "tool_chars_compact": 1211,
+      "tool_chars_full": 4260,
+      "input_chars_compact": 10885,
+      "input_chars_full": 13934
+    },
+    {
+      "id": "Q15",
+      "tool_calls": 1,
+      "tool_chars_compact": 172,
+      "tool_chars_full": 172,
+      "input_chars_compact": 9838,
+      "input_chars_full": 9838
+    },
+    {
+      "id": "Q16",
+      "tool_calls": 1,
+      "tool_chars_compact": 1311,
+      "tool_chars_full": 7898,
+      "input_chars_compact": 10969,
+      "input_chars_full": 17556
+    },
+    {
+      "id": "Q17",
+      "tool_calls": 2,
+      "tool_chars_compact": 489,
+      "tool_chars_full": 1116,
+      "input_chars_compact": 10170,
+      "input_chars_full": 10797
+    },
+    {
+      "id": "Q18",
+      "tool_calls": 0,
+      "tool_chars_compact": 0,
+      "tool_chars_full": 0,
+      "input_chars_compact": 9676,
+      "input_chars_full": 9676
+    },
+    {
+      "id": "Q19",
+      "tool_calls": 2,
+      "tool_chars_compact": 1357,
+      "tool_chars_full": 2263,
+      "input_chars_compact": 11012,
+      "input_chars_full": 11918
+    },
+    {
+      "id": "Q20",
+      "tool_calls": 4,
+      "tool_chars_compact": 1449,
+      "tool_chars_full": 2368,
+      "input_chars_compact": 11092,
+      "input_chars_full": 12011
+    }
+  ]
+}

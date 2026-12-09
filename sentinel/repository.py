@@ -21,7 +21,7 @@ from sentinel.schemas import (
     Track,
 )
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 MAX_PAGE_LIMIT = 100
 MAX_OFFSET = 10_000
 MAX_KEYWORD_LEN = 100
@@ -195,6 +195,26 @@ CREATE TABLE IF NOT EXISTS replay_requests (
     response_json TEXT NOT NULL,
     UNIQUE (mission_id, request_id)
 );
+CREATE TABLE IF NOT EXISTS analyst_turns (
+    seq INTEGER PRIMARY KEY,
+    mission_id TEXT NOT NULL REFERENCES missions(mission_id) ON DELETE CASCADE,
+    question TEXT NOT NULL,
+    answer TEXT NOT NULL,
+    mode TEXT NOT NULL,
+    provider TEXT,
+    referenced_ids TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS summaries (
+    mission_id TEXT NOT NULL REFERENCES missions(mission_id) ON DELETE CASCADE,
+    revision INTEGER NOT NULL,
+    response_json TEXT NOT NULL,
+    PRIMARY KEY (mission_id, revision)
+);
+-- Per-session LLM attempts; deliberately NOT cleared by mission reset (budget, not state).
+CREATE TABLE IF NOT EXISTS llm_budget (
+    kind TEXT PRIMARY KEY,
+    used INTEGER NOT NULL
+);
 """
 
 
@@ -293,7 +313,15 @@ class Repository:
 
     def reset_mission(self, mission_id: str) -> int:
         """Deletes only this mission's derived rows; other missions/sessions are untouched."""
-        derived = ("alerts", "events", "tracks", "observations", "health_incidents")
+        derived = (
+            "alerts",
+            "events",
+            "tracks",
+            "observations",
+            "health_incidents",
+            "analyst_turns",
+            "summaries",
+        )
         for table in (*derived, "frames", "rejected_inputs", "telemetry"):
             self.conn.execute(f"DELETE FROM {table} WHERE mission_id = ?", (mission_id,))  # noqa: S608
         self.conn.execute(
@@ -367,6 +395,141 @@ class Repository:
             q + " ORDER BY observed_at_utc DESC LIMIT ?", (*args, min(limit, 1000))
         ).fetchall()
         return [_telemetry(r) for r in reversed(rows)]
+
+    def telemetry_range(
+        self, mission_id: str, start: datetime | None, end: datetime | None, zone: str | None
+    ) -> list[Telemetry]:
+        """All accepted samples in [start, end] (bounded by the mission's size), oldest first."""
+        q, args = "SELECT * FROM telemetry WHERE mission_id = ?", [mission_id]
+        if start is not None:
+            q += " AND observed_at_utc >= ?"
+            args.append(utc_key(start))
+        if end is not None:
+            q += " AND observed_at_utc <= ?"
+            args.append(utc_key(end))
+        if zone is not None:
+            q += " AND zone = ?"
+            args.append(zone)
+        rows = self.conn.execute(q + " ORDER BY observed_at_utc LIMIT 5000", args).fetchall()
+        return [_telemetry(r) for r in rows]
+
+    def mission_statistics(
+        self, mission_id: str, start: datetime | None, end: datetime | None
+    ) -> dict:
+        """SQL aggregates over processed (non-late) data, optionally within [start, end]."""
+        lo = utc_key(start) if start else ""
+        hi = utc_key(end) if end else "9999"
+        f_where = "mission_id = ? AND status != 'late' AND captured_at_utc BETWEEN ? AND ?"
+        args = (mission_id, lo, hi)
+        frames = self.conn.execute(
+            f"SELECT COUNT(*), MIN(captured_at_utc), MAX(captured_at_utc) FROM frames WHERE {f_where}",  # noqa: S608
+            args,
+        ).fetchone()
+        with_obj = self.conn.execute(
+            f"SELECT COUNT(*) FROM frames WHERE {f_where} AND EXISTS (SELECT 1 FROM observations o"  # noqa: S608
+            " WHERE o.mission_id = frames.mission_id AND o.frame_id = frames.frame_id)",
+            args,
+        ).fetchone()[0]
+        obs = self.conn.execute(
+            "SELECT o.category, COUNT(*) FROM observations o JOIN frames f ON f.mission_id ="
+            " o.mission_id AND f.frame_id = o.frame_id WHERE f.mission_id = ? AND f.status != 'late'"
+            " AND f.captured_at_utc BETWEEN ? AND ? GROUP BY o.category ORDER BY o.category",
+            args,
+        ).fetchall()
+        events = self.conn.execute(
+            "SELECT kind, category, COUNT(*) FROM events WHERE mission_id = ?"
+            " AND started_at_utc BETWEEN ? AND ? GROUP BY kind, category ORDER BY kind, category",
+            args,
+        ).fetchall()
+        alerts = self.conn.execute(
+            "SELECT rule_id, severity, status, COUNT(*) FROM alerts WHERE mission_id = ?"
+            " AND event_time_utc BETWEEN ? AND ? GROUP BY rule_id, severity, status ORDER BY rule_id",
+            args,
+        ).fetchall()
+        late = self.conn.execute(
+            "SELECT COUNT(*) FROM frames WHERE mission_id = ? AND status = 'late'", (mission_id,)
+        ).fetchone()[0]
+        rejected = self.conn.execute(
+            "SELECT COUNT(*) FROM rejected_inputs WHERE mission_id = ?", (mission_id,)
+        ).fetchone()[0]
+        tel = self.conn.execute(
+            "SELECT COUNT(*) FROM telemetry WHERE mission_id = ? AND observed_at_utc BETWEEN ? AND ?",
+            args,
+        ).fetchone()[0]
+
+        def parse(v: str | None) -> datetime | None:
+            return datetime.strptime(v, "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=UTC) if v else None
+
+        return {
+            "frames_processed": frames[0],
+            "frames_with_objects": with_obj,
+            "frames_empty": frames[0] - with_obj,
+            "frames_late_quarantined": late,
+            "inputs_rejected": rejected,
+            "first_frame_at": parse(frames[1]),
+            "last_frame_at": parse(frames[2]),
+            "observations_by_object": {r[0]: r[1] for r in obs},
+            "episodes_by_kind_and_object": [
+                {"kind": r[0], "object": r[1], "count": r[2]} for r in events
+            ],
+            "alerts": [
+                {"rule": r[0], "severity": r[1], "status": r[2], "count": r[3]} for r in alerts
+            ],
+            "telemetry_samples": tel,
+        }
+
+    # -- analyst --------------------------------------------------------------------------------
+    def add_turn(
+        self,
+        mission_id: str,
+        question: str,
+        answer: str,
+        mode: str,
+        provider: str | None,
+        referenced_ids: list[str],
+        keep: int,
+    ) -> None:
+        self.conn.execute(
+            "INSERT INTO analyst_turns (mission_id, question, answer, mode, provider, referenced_ids)"
+            " VALUES (?,?,?,?,?,?)",
+            (mission_id, question, answer, mode, provider, json.dumps(referenced_ids)),
+        )
+        self.conn.execute(
+            "DELETE FROM analyst_turns WHERE mission_id = ? AND seq NOT IN"
+            " (SELECT seq FROM analyst_turns WHERE mission_id = ? ORDER BY seq DESC LIMIT ?)",
+            (mission_id, mission_id, keep),
+        )
+
+    def recent_turns(self, mission_id: str, limit: int) -> list[dict]:
+        rows = self.conn.execute(
+            "SELECT question, answer, mode, provider, referenced_ids FROM analyst_turns"
+            " WHERE mission_id = ? ORDER BY seq DESC LIMIT ?",
+            (mission_id, limit),
+        ).fetchall()
+        return [
+            {**dict(r), "referenced_ids": json.loads(r["referenced_ids"])} for r in reversed(rows)
+        ]
+
+    def cached_summary(self, mission_id: str, revision: int) -> str | None:
+        r = self.conn.execute(
+            "SELECT response_json FROM summaries WHERE mission_id = ? AND revision = ?",
+            (mission_id, revision),
+        ).fetchone()
+        return r[0] if r else None
+
+    def save_summary(self, mission_id: str, revision: int, response_json: str) -> None:
+        self.conn.execute(
+            "INSERT OR REPLACE INTO summaries (mission_id, revision, response_json) VALUES (?,?,?)",
+            (mission_id, revision, response_json),
+        )
+
+    def take_llm_budget(self, kind: str, limit: int) -> bool:
+        """Atomically consumes one LLM attempt of `kind`; False when the session budget is spent."""
+        self.conn.execute("INSERT OR IGNORE INTO llm_budget (kind, used) VALUES (?, 0)", (kind,))
+        cur = self.conn.execute(
+            "UPDATE llm_budget SET used = used + 1 WHERE kind = ? AND used < ?", (kind, limit)
+        )
+        return cur.rowcount == 1
 
     # -- frames ---------------------------------------------------------------------------------
     def get_frame(self, mission_id: str, frame_id: str) -> Frame | None:

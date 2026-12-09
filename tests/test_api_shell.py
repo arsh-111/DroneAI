@@ -57,7 +57,16 @@ def test_path_traversal_blocked(client: TestClient):
     assert "outside" not in r.text
 
 
-def test_settings_repr_hides_key():
-    s = Settings(anthropic_api_key="sk-ant-test-value", anthropic_model="m")
-    assert "sk-ant-test-value" not in repr(s)
-    assert s.llm_configured
+def test_settings_repr_hides_keys_and_llm_needs_a_cap():
+    s = Settings(
+        anthropic_api_key="sk-ant-test-value",
+        anthropic_model="m",
+        groq_api_key="gsk-test-value",
+        llm_provider="anthropic",
+        llm_spend_cap_usd=0.0,
+    )
+    assert "sk-ant-test-value" not in repr(s) and "gsk-test-value" not in repr(s)
+    assert not s.llm_configured  # no spend cap -> LLM mode off (D-024)
+    assert Settings(
+        anthropic_api_key="k", anthropic_model="m", llm_provider="anthropic", llm_spend_cap_usd=1.0
+    ).llm_configured

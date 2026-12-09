@@ -189,7 +189,7 @@ def test_spatial_inspection_time_never_leaks_future_alerts(client):
 def test_overlapping_replay_is_refused(app, client):
     mid, rev = _mission(client)
     sid = client.cookies["sid"]
-    lock = app.state.mission_locks.setdefault(f"{sid}:{mid}", __import__("threading").Lock())
+    lock = app.state.mission_locks.setdefault(f"replay:{sid}:{mid}", __import__("threading").Lock())
     lock.acquire()
     try:
         r = _step(client, mid, rev, "req-0001")

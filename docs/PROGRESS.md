@@ -68,8 +68,11 @@ Earlier figures in this file (~65 / ~105 / ~170 min) were my estimates, not meas
 
 **Step 1 (this commit):** Experiment D question set `data/evaluation/analyst_questions_dev.json` (20 questions, dev D1–D8 only) with scoring rules — stop for human review before building the analyst.
 
+**Addendum (approved):** Groq as optional second provider (`groq==1.7.0`, models `openai/gpt-oss-120b`, `openai/gpt-oss-20b`), `LLM_PROVIDER` selection, provider name in every response, no chaining, compact tool outputs for both providers. D-023 (repeat-visit overlap defect) fixed in `682c085`.
+
 ## Phase 5 — carried-forward items
 
 - Add zone to the scorer's matching key before the held-out freeze/run (D-022 finding 2).
+- Record the git commit hash of `sentinel/` next to the policy hash at the freeze (D-023: the policy hash covers configuration, not rule code).
 - Experiment D scored runs: deterministic run; an LLM run only with separate human approval.
 
