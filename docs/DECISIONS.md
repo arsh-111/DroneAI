@@ -1,0 +1,40 @@
+# Decision Log
+
+Format: context → alternatives → choice → consequences. Human = project owner.
+
+## D-001 Integration baseline and branching (Phase 0, human)
+`master` is the integration branch (treated as "main"). Each phase is developed on `feat/phase-N-*` from the latest approved `master`, then merged locally with `--no-ff` after human approval. Nothing is pushed without explicit approval. GitHub repo confirmed private by the human.
+
+## D-002 Hosting target: Render Docker web service (Phase 0, human)
+Alternatives: Railway (trial credits only), Fly.io, Hugging Face Docker Spaces. Choice: Render, one Docker image, single origin. Consequences: free tier sleeps when idle (cold start), ephemeral disk — acceptable for a resettable synthetic demo. Human creates the account before Phase 4; no deploy without approval.
+
+## D-003 Runtime API key handling and no-key mode (Phase 0, human)
+`ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL` are read only server-side in `sentinel/config.py` via python-dotenv (real env vars take precedence for hosting). The key field is excluded from `repr`; it is never returned, logged, printed, committed, or put in Vite env. `.env` is git-ignored (verified with `git check-ignore -v .env` → `.gitignore:2:.env`) and docker-ignored. `.env.example` has empty values. The deterministic path is a first-class mode and is used whenever the key is missing, invalid, rate-limited or times out; the UI labels the answering mode. No live API call in Phase 0. A per-session call budget and total spend cap will be proposed in the Phase 3 plan for approval.
+**Open:** `.env` currently contains `ANTHROPIC_API_KEY` only — **no `ANTHROPIC_MODEL` line**. Not guessed; human to add it before Phase 3.
+
+## D-004 Local Python environment under Windows App Control (Phase 0)
+Context: the human's Windows 11 machine has an Application Control policy that blocks uv's virtual-environment launcher (`.venv\Scripts\python.exe`, any location; os error 4551). The uv-managed CPython 3.11.15 interpreter itself runs. Alternatives: disable the policy (rejected — never bypass OS controls), use system Python 3.12 (rejected — stack is 3.11), skip local checks (rejected). Choice: `uv lock` for the reproducible lockfile; locally `uv pip install --target .pydeps` from `uv export` and run the managed 3.11 interpreter with `PYTHONPATH=.pydeps;.` (README). Docker/Linux uses the normal `uv sync --frozen`. Consequence: the local env is not a venv; `.pydeps/` is git-ignored. Note: one transient first-load block of `_ctypes.pyd` was observed, then it loaded normally.
+
+## D-005 Local frontend build tooling under App Control (Phase 0)
+Context: the same policy blocks rolldown's native binding (`rolldown-binding.win32-x64-msvc.node`, persistent across retries), so `vite build`, `vite dev` and `vitest` cannot run natively on this machine; ESLint and `tsc` (pure JS) run natively. Choice: run Vite/Vitest in a `node:24-slim` container (README commands); the production build already runs in the Dockerfile's Linux stage. The Vite proxy target is overridable via `SENTINEL_API_PROXY` for the containerized dev server. Alternative not taken without approval: adding rolldown's WASI fallback package as a dependency. Consequence: dev loop is slower; CI/Docker unaffected.
+
+## D-006 TypeScript 6.0 + ESLint instead of the template's TypeScript 7 + oxlint (Phase 0)
+Context: `create-vite` now scaffolds TypeScript 7 and oxlint. CLAUDE.md requires ESLint and strict `tsc`; typescript-eslint 8.75 supports `typescript >=4.8.4 <6.1.0`. Choice: pin `typescript ~6.0` (6.0.3), use ESLint 10 + typescript-eslint `strict` + react-hooks + react-refresh, `"strict": true` set explicitly. Consequence: revisit TS 7 once typescript-eslint supports it.
+
+## D-007 Test browser: Microsoft Edge (Phase 0, human)
+All browser work (Cesium spike, WebGL/network checks, UI checks, later Playwright with the `msedge` channel, screenshots) uses Microsoft Edge, where the Claude-in-Chrome extension is installed. Recorded version: **Microsoft Edge 158.0.4370.61** (Chromium 158.0.8127.108). If Edge is unreachable, visual checks are marked UNVERIFIED with manual steps.
+
+## D-008 Synthetic anchor and altitude datum (Phase 0, human)
+Anchor lon -20.0000, lat -30.0000 (open South Atlantic, labeled SYNTHETIC), ground ellipsoid height 50.0 m; ENU meters locally; `[lon, lat]` order; ellipsoid h = 50.0 + altitude_m. Replaces the proposed 12.0/45.0 so the scene cannot be mistaken for a real site.
+
+## D-009 Alert policies and timezone (Phase 0, human)
+CLAUDE.md §5 thresholds kept unchanged with the edge readings in `docs/ARCHITECTURE.md` §5. Property timezone Asia/Kolkata.
+
+## D-010 Cesium feasibility (Phase 0) — PASS in Edge
+Cesium 1.148.1, vite-plugin-static-copy 4.1.1 (needs `rename: { stripBase: 4 }`; v4 preserves directory structure by default), Vite 8.4.2. Token-free viewer (`baseLayer: false`, `EllipsoidTerrainProvider`, pickers off, `requestRenderMode`). Observed in Edge 158: WebGL2 context created, viewer init 169 ms, load event 1146 ms (local preview, warm Docker), extruded building + restricted polygon + drone point rendered at the synthetic anchor, all 29 resource requests to `localhost` only (no cesium.com / ion / tile hosts), no console errors (only a missing `favicon.ico`). Main chunk 4.2 MB (1.13 MB gzip) → lazy-load required. SVG fallback is still built first in Phase 4. Evidence: `artifacts/phase0/edge-cesium-spike.jpg`, spike source in `artifacts/phase0/cesium-spike-src/`.
+
+## D-011 Public FlytBase stack alignment (Phase 0)
+React + Vite + Cesium + TypeScript + Docker aligns with public evidence only: https://github.com/FlytBaseAILabs/flytbase-ahc-swe-qa-hackathon and https://cutshort.io/job/MEAN-MERN-Stack-Developer-Pune-Flytbase-2CDSlRoU . No claim about FlytBase's proprietary stack; no code reused.
+
+## D-012 Session isolation strategy (Phase 0)
+One SQLite file per viewer session (vs a shared DB with a session column). Simplest strong isolation; reset = drop the mission's rows in that file; bounded by session count/size limits. Consequence: cross-session analytics are out of scope.
