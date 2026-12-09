@@ -27,7 +27,7 @@ class Settings:
     anthropic_model: str = field(default=os.getenv("ANTHROPIC_MODEL", ""), repr=False)
     groq_api_key: str = field(default=os.getenv("GROQ_API_KEY", ""), repr=False)
     groq_model: str = field(default=os.getenv("GROQ_MODEL", ""), repr=False)
-    llm_provider: str = os.getenv("LLM_PROVIDER", "anthropic").strip().lower()
+    llm_provider: str = os.getenv("LLM_PROVIDER", "groq").strip().lower()
     # LLM mode is OFF unless an app-wide spend cap is configured (D-024).
     llm_spend_cap_usd: float = float(os.getenv("LLM_SPEND_CAP_USD", "0") or 0)
     # Extra browser origins allowed on mutating requests (comma-separated); same-origin always allowed.
