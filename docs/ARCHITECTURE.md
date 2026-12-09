@@ -69,9 +69,9 @@ All timestamps are ISO-8601 with an offset (naive values rejected), compared in 
 | `Alert` | alert_id (stable hash of mission/rule/episode key), rule_id, policy_version, severity, incident_key, event_time, processed_at, rationale, recommendation, evidence_ids, dispatch_status |
 | `SpatialSnapshot` | mission_id, revision, processed_watermark, inspection_time?, trail (accepted telemetry ≤ cursor, bounded), incident_refs [{alert_id, zone_id or null}] — no hidden labels, no future data |
 
-Enums: `Severity{INFO,MEDIUM,HIGH,CRITICAL}`, `FrameStatus{accepted,extraction_failed,rejected,late,duplicate}`, `TrackState{active,closed}`, `EventKind{presence,entry,exit,visit}`, `ExtractionMode{deterministic,llm,fallback}`, `DispatchStatus{pending,delivered,failed}`, `RuntimeMode{llm,deterministic}`.
+Enums: `Severity{INFO,MEDIUM,HIGH,CRITICAL}`, `FrameStatus{accepted,extraction_failed,late}` (stored frames; rejected inputs live in `rejected_inputs` with a reason, exact duplicates are counted but not stored), `TrackState{active,closed}`, `EventKind{presence,entry,exit,visit}`, `ExtractionMode{deterministic,llm,fallback}`, `DispatchStatus{pending,delivered,failed}`, `RuntimeMode{llm,deterministic}`.
 
-SQLite tables: `missions, frames, telemetry, observations, tracks, events, alerts, alert_evidence`. FKs on, parameterized SQL only, indexes on (mission_id, captured_at), (mission_id, category), (mission_id, zone), alert_evidence(alert_id).
+SQLite tables: `missions, frames, telemetry, rejected_inputs` (Phase 1) and `observations, tracks, events, alerts, alert_evidence` (Phase 2). Timestamps are stored twice: original ISO string with its offset, plus a fixed-width UTC key used for ordering and range queries. FKs on, parameterized SQL only, indexes on (mission_id, captured_at), (mission_id, category), (mission_id, zone), alert_evidence(alert_id).
 
 ## 3. API contract
 
@@ -133,3 +133,24 @@ Design tokens are in `frontend/src/index.css` (`@theme`): shell `#0B111B`, panel
 ## 7. Cesium integration (verified feasible in Phase 0)
 
 Cesium 1.148.1 + `vite-plugin-static-copy` 4.1.1 on Vite 8.4.2: copy `Workers`, `ThirdParty`, `Assets`, `Widgets` with `rename: { stripBase: 4 }` to `/cesiumStatic`, define `CESIUM_BASE_URL='/cesiumStatic'`. Viewer: `baseLayer: false`, `EllipsoidTerrainProvider`, geocoder/pickers/animation/timeline off, `requestRenderMode: true`. The main chunk is ~4.2 MB (1.13 MB gzip) → must be lazy-loaded (`import()`), with the SVG view usable first. Evidence: `artifacts/phase0/`.
+
+## 8. Replay, watermark and counters (Phase 1, D-016)
+
+**Input streams.** A scenario expands (seeded, deterministic) into one delivery-ordered stream of two kinds of record: `frame` and `telemetry`. Telemetry samples arrive every 30 s for the whole mission, also while the drone is docked and no frames arrive. Ordering: event time, telemetry before frames at equal time; late frames are delivered after newer inputs on purpose.
+
+**What a replay step counts.** One step unit = **one frame delivery**, whatever its outcome (accepted, late, duplicate, rejected). Telemetry samples delivered before that frame are consumed in the same step, but are **never** counted as frames. A batch is 1–20 frame deliveries; the whole step commits in one SQLite transaction together with `cursor` and `revision`.
+
+**State per mission.**
+
+| Field | Meaning |
+|---|---|
+| `cursor` | Number of delivered records (frames + telemetry) consumed, in delivery order. Replay position only, not a count of anything accepted. |
+| `revision` | Increments on every committed step or reset. Used for stale-response detection (Phase 2 `expected_revision`). |
+| `processed_watermark` | Latest `captured_at` among accepted (non-late) frames: the event-time frontier of online state. Late frames never move it. |
+| `telemetry_watermark` | Latest `observed_at` among accepted telemetry samples. |
+
+**Counters, always separate (DB, API, UI).** `frames_accepted`, `frames_late`, `frames_duplicate_ignored`, `frames_rejected`, `telemetry_accepted`, `telemetry_duplicate_ignored`, `telemetry_rejected`. There is no combined "processed" total.
+
+**Rules.** Invalid frame/telemetry → `rejected_inputs` with a field-level reason (input values are never echoed). Same `frame_id` with identical time+text → duplicate (idempotent); different content → rejected as a conflict. Frame older than `processed_watermark` → stored with status `late`, excluded from online state. A frame links to the nearest already-ingested sample within ±10 s; otherwise its telemetry is unknown (`null`), never zero. A sample with a missing field keeps that field `null`.
+
+**Sessions.** Opaque `sid` cookie (43-char URL-safe token; anything else is replaced, which also blocks path traversal) → one SQLite file `data/runtime/sessions/{sid}.db` with a hard 25 MB cap (`PRAGMA max_page_count`). At most 50 sessions; sessions idle > 2 h are deleted when a new session is created; sessions active within 2 h are never deleted; sessions survive a restart (rehydrated from disk). Mission ownership = the mission exists in the caller's own DB; anything else is 404.

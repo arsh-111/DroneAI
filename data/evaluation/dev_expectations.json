@@ -1,0 +1,57 @@
+{
+  "note": "Dev-set expectations for tests (never read by runtime code). Ingestion-level counts are checked in Phase 1; rule-level ones in Phase 2.",
+  "D2": {
+    "rules": {
+      "repeat_vehicle_visit": {
+        "count": 1,
+        "fire_frame": "D2-1206-140200",
+        "reason": "second sequential blue Ford F150 entry, same local day"
+      }
+    },
+    "must_not_alert": [
+      {
+        "rule_id": "repeat_vehicle_visit",
+        "frames": [
+          "D2-1206-160100"
+        ],
+        "reason": "two vans entering together overlap in time: different vehicles, not a repeat visit (D-015)"
+      }
+    ],
+    "vehicle_visits": 4
+  },
+  "D3": {
+    "rules": {
+      "night_loitering": {
+        "count": 1,
+        "fire_frame": "D3-1207-000240",
+        "reason": "observed span 100 s >= 90 s at 00:02:40 local"
+      }
+    }
+  },
+  "D4": {
+    "ingestion": {
+      "frames_accepted_min_text_empty": "D4-1207-100400",
+      "frames_late": [
+        "D4-1207-100200"
+      ],
+      "frames_duplicate_ignored": 1,
+      "frames_rejected": [
+        {
+          "ref": "D4-1207-100130",
+          "reason_contains": "conflicting"
+        },
+        {
+          "ref": "D4-1207-100330",
+          "reason_contains": "captured_at"
+        }
+      ],
+      "telemetry_rejected": 1,
+      "telemetry_unknown_frames": [
+        "D4-1207-100230",
+        "D4-1207-100300",
+        "D4-1207-100430",
+        "D4-1207-100500"
+      ]
+    }
+  }
+}

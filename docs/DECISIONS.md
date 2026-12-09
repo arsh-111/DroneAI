@@ -53,3 +53,14 @@ The first positive observation starts an episode (an observed entry counts as pr
 
 ## D-016 Telemetry is its own time-ordered stream; separate counters (human, 2026-12-09)
 Telemetry samples are ingested as their own events in event-time order (also while docked, when no frames arrive); a frame links to the nearest already-ingested sample within ±10 s. Frames and telemetry samples are counted separately everywhere (DB, API, later UI); the replay watermark is defined in `docs/ARCHITECTURE.md` §8.
+
+## D-017 Containerized dev loop and checks (Phase 1, human)
+`docker compose -f compose.dev.yaml up` runs the API (`ghcr.io/astral-sh/uv:python3.11-bookworm-slim`, `uv sync --frozen`, uvicorn `--reload`, polling watcher) on host port 8010 and Vite (node:24-slim) on 5173, proxying `/api` to `http://api:8000`. `scripts/check.sh` runs ruff, pytest, ESLint, tsc, Vitest and the production build inside those containers. Avoids the host's App Control blocks and matches the Linux image. The native `.pydeps` route stays as a fast fallback for pytest/ruff.
+
+## D-018 Phase 1 implementation choices
+- **tzdata dependency:** Windows has no system IANA database and slim images may not either; `tzdata` makes `Asia/Kolkata` resolve identically everywhere.
+- **Scenario format:** compact JSON specs (patrol windows, key frames, step-hold battery, telemetry gaps, delivery anomalies) expanded by a seeded simulator; filler frames chosen by `random.Random(seed)`. Byte-identical output per spec (tested).
+- **Atomicity:** a replay step is one `BEGIN IMMEDIATE` transaction including cursor/revision; Phase 2 adds derived records inside the same transaction.
+- **Search:** FTS5 is available in this SQLite build (checked by a test), but keyword search uses bounded, escaped `LIKE`; structured time/status queries use `ix_frames_time` / `ix_frames_status_time` (`EXPLAIN QUERY PLAN` tested). FTS5 is revisited only if Experiment B shows a need.
+- **Renderer:** plain boxes-and-labels schematic (approved cut a), 960×540 PNG, ~20–40 ms per frame; disk cache keyed by scenario/property version/renderer version/frame, bounded file count. The image label is ASCII "SIMULATED - NOT CAMERA FOOTAGE" because Pillow's bundled font lacks the em dash. The image route is deferred to Phase 2 (approved cut b).
+- **Ruff:** E501 ignored because `ruff format` owns line length (ruff's documented recommendation); two security findings carry reasoned `noqa` (fixed column mapping in SQL; seeded simulation RNG).

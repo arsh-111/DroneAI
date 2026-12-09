@@ -1,0 +1,110 @@
+{
+  "scenario_id": "D2",
+  "title": "Blue Ford F150 visits the garage twice; two white vans arrive together",
+  "split": "dev",
+  "property_id": "prop-1",
+  "property_version": 1,
+  "timezone": "Asia/Kolkata",
+  "seed": 202,
+  "cadence_s": 30,
+  "start": "2026-12-06T11:55:00+05:30",
+  "end": "2026-12-06T16:06:00+05:30",
+  "patrol_windows": [
+    [
+      "2026-12-06T11:55:00+05:30",
+      "2026-12-06T12:06:00+05:30"
+    ],
+    [
+      "2026-12-06T14:00:00+05:30",
+      "2026-12-06T14:08:00+05:30"
+    ],
+    [
+      "2026-12-06T16:00:00+05:30",
+      "2026-12-06T16:06:00+05:30"
+    ]
+  ],
+  "battery": [
+    [
+      "2026-12-06T11:55:00+05:30",
+      90
+    ]
+  ],
+  "telemetry_missing": [],
+  "filler": [
+    "Driveway clear, no activity.",
+    "Perimeter fence intact; no people or vehicles visible.",
+    "Garage area quiet.",
+    "Dock pad clear.",
+    "No activity along the perimeter."
+  ],
+  "frames": [
+    {
+      "at": "2026-12-06T11:59:00+05:30",
+      "text": "A blue Ford F150 enters through the main gate."
+    },
+    {
+      "at": "2026-12-06T11:59:30+05:30",
+      "text": "Blue Ford F150 driving up the driveway."
+    },
+    {
+      "at": "2026-12-06T12:00:00+05:30",
+      "text": "Blue Ford F150 parked near the garage."
+    },
+    {
+      "at": "2026-12-06T12:00:30+05:30",
+      "text": "Blue Ford F150 parked near the garage."
+    },
+    {
+      "at": "2026-12-06T12:01:00+05:30",
+      "text": "Blue Ford F150 near the garage; a man in a red jacket steps out."
+    },
+    {
+      "at": "2026-12-06T12:01:30+05:30",
+      "text": "Man in a red jacket talking on the phone beside the blue Ford F150 near the garage."
+    },
+    {
+      "at": "2026-12-06T12:02:00+05:30",
+      "text": "Blue Ford F150 near the garage, man back inside."
+    },
+    {
+      "at": "2026-12-06T12:02:30+05:30",
+      "text": "Blue Ford F150 heading down the driveway."
+    },
+    {
+      "at": "2026-12-06T12:03:00+05:30",
+      "text": "Blue Ford F150 exits through the main gate."
+    },
+    {
+      "at": "2026-12-06T14:02:00+05:30",
+      "text": "A blue Ford F150 drives in through the main gate."
+    },
+    {
+      "at": "2026-12-06T14:02:30+05:30",
+      "text": "Blue Ford F150 parked near the garage."
+    },
+    {
+      "at": "2026-12-06T14:03:00+05:30",
+      "text": "Blue Ford F150 parked near the garage."
+    },
+    {
+      "at": "2026-12-06T14:03:30+05:30",
+      "text": "Blue Ford F150 leaves through the main gate."
+    },
+    {
+      "at": "2026-12-06T16:01:00+05:30",
+      "text": "Two white Ford Transit vans drive in through the main gate together."
+    },
+    {
+      "at": "2026-12-06T16:01:30+05:30",
+      "text": "Two white Ford Transit vans on the driveway."
+    },
+    {
+      "at": "2026-12-06T16:02:00+05:30",
+      "text": "Two white Ford Transit vans parked near the garage."
+    },
+    {
+      "at": "2026-12-06T16:02:30+05:30",
+      "text": "Both white Ford Transit vans exit through the main gate."
+    }
+  ]
+}

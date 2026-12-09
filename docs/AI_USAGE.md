@@ -68,3 +68,14 @@ Proceed with the Phase 0 scaffold and docs on feat/phase-0-architecture, commit 
 **Human corrections to the AI plan:** moved the synthetic anchor from 12.0/45.0 to -20.0/-30.0; mandated Edge (not Chrome) for all browser work; required the deterministic mode to be first-class; required held-out label sign-off before freezing.
 
 **AI implementation tasks (Phase 0):** scaffold (FastAPI health/errors/SPA hosting, React/Vite/TS shell, Vite proxy, lockfiles, ignore rules, Dockerfile), backend + frontend tests, Docker smoke test, Cesium feasibility spike in Edge, docs. Environment issues found and handled without bypassing OS policy: Windows App Control blocks venv launchers and rolldown's native binding (D-004, D-005); the Vite template's TS 7 + oxlint replaced with TS 6.0 + ESLint for typescript-eslint compatibility (D-006). Found `.env` lacks `ANTHROPIC_MODEL` — reported, not guessed.
+
+## Session 1 (cont.) — 2026-12-09 — Phase 1
+
+**Human decisions (summarized, no secrets):**
+- Approved Phase 0 merge (`--no-ff`, local only). Will save `ANTHROPIC_MODEL` in `.env` themselves; never print or commit it.
+- Phase 1 cuts: plain renderer, image route moved to Phase 2, four dev scenarios now; containerized dev loop; session limits 50 / 2 h / 25 MB; docs commits only on phase branches, never directly on `master` (correction after commit `48d0b1b`).
+- Held-out set: added H7 (battery recovery/relapse + telemetry gap) and H8 (daytime gate presence + different local day). Reviewed H1–H8 and signed off with no changes. Accepted all judgment calls, including two explicit policy interpretations: exit reports are not presence (D-014), simultaneous similar vehicles are not a repeat visit (D-015); required telemetry as a separate stream with separate counters and a defined watermark (D-016).
+
+**AI work:** drafted held-out scenarios + labels before any rule code and caught its own label ambiguity (exit frame vs presence) before review; cross-checked labels with a scratch script; froze the set with SHA-256 after sign-off; implemented schemas, spatial contract, simulator, per-session SQLite, ingestion, renderer, sessions/ownership, scenarios route, dev loop, tests.
+
+**AI corrections found by its own checks:** tzdata missing on Windows (added dependency); watermark query crashed on empty missions and was O(n) per frame (replaced with an indexed single-row query); isolation test flagged a docstring that mentioned the labels folder (reworded, test kept strict); renderer label used an em dash the bundled font cannot draw (ASCII hyphen).
