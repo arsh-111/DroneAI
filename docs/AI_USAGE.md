@@ -96,3 +96,9 @@ Proceed with the Phase 0 scaffold and docs on feat/phase-0-architecture, commit 
 **AI work:** question set and scoring rules; D-023 fix and tests; tools, providers, loop, fallback, routes, ledger, 51 new tests; payload measurement script; one approved Anthropic smoke test.
 
 **AI corrections found by its own checks:** the identity intent missed "in the red jacket" (pattern only allowed "in a"); frame IDs inside event records were not indexed as typed evidence; a test helper reused a stale replay revision and hung (bounded and fixed); `uv add` created a `.venv` that App Control blocks, which broke later `uv lock` runs (the empty venv was removed). The smoke test's provider error was mapped correctly but its status code was not logged; diagnostics were added after the run.
+
+## Session 1 (cont.) — 2026-12-09 — Phase 4
+- **Human decisions:** Groq smoke result accepted with the Q01 gaps recorded as a failure case; no prompt tuning against dev questions without disclosure. Plan approved with: dependency list incl. openapi-typescript/@playwright/test and drift check; Render approach (push and deploy each need a separate yes; human creates the Render account and sets env vars); exactly one billed Groq question in Edge; default mission D3 with one-click D2; Cesium hard cap 45 min after the SVG view; checkpoint note after the Frame Explorer; cut order applied early past 120 min.
+- **Claude:** built the console, tests, Playwright harness and Docker smoke; ran the Edge checks and the single Groq question; verified Render facts from its docs (web-fetch).
+- **Found by testing, fixed:** stale view after reset (Playwright), 404 refetch after reset, lost "link not found" notice (Vitest), inaccessible nav labels at 390 px (screenshot review), doubled restricted label (Edge).
+
