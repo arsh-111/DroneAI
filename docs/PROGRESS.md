@@ -9,7 +9,7 @@ Method (human, Phase 1 review): phase time = wall clock between commits, includi
 | 0 | 30 | 80 | `7ea22eb` 10:49:20 → merge `79c016e` 12:09:30 |
 | 1 | 75 | 33 | `79c016e` 12:09:30 → merge `925f6b1` 12:42:18 |
 | 2 | 90 | 36 | `925f6b1` 12:42:18 → merge `1d791c7` 13:18:24 |
-| 3 | 75 | in progress | from `1d791c7` 13:18:24 (includes human review of the plan and question set) |
+| 3 | 75 | 61 (to report) | `1d791c7` 13:18:24 → `3a4e157` 14:19:08, includes human reviews; merge pending |
 | 4–7 | 450 | — | |
 | **Total** | **720** | **149 used through Phase 2** | 571 remaining vs 525 budgeted for Phases 3–7 (46 min ahead) |
 
@@ -69,6 +69,8 @@ Earlier figures in this file (~65 / ~105 / ~170 min) were my estimates, not meas
 **Step 1 (this commit):** Experiment D question set `data/evaluation/analyst_questions_dev.json` (20 questions, dev D1–D8 only) with scoring rules — stop for human review before building the analyst.
 
 **Addendum (approved):** Groq as optional second provider (`groq==1.7.0`, models `openai/gpt-oss-120b`, `openai/gpt-oss-20b`), `LLM_PROVIDER` selection, provider name in every response, no chaining, compact tool outputs for both providers. D-023 (repeat-visit overlap defect) fixed in `682c085`.
+
+**Built (commits `dac33bd`, `682c085`, `4b3faf5`, `3a4e157`):** Experiment D question set; D-023 fix; 7 read-only tools; Anthropic + Groq adapters; bounded loop, citation check, deterministic fallback, caps, ledger; analyst and summary routes. **Checks:** `bash scripts/check.sh` (containers) ruff clean, pytest 175 passed, ESLint, tsc, Vitest 2/2, Vite build pass. **Smoke test (Anthropic, 1 call):** `provider_error`, 0 tokens — live LLM path unverified. **Open:** `.env` lacks `LLM_PROVIDER` and `LLM_SPEND_CAP_USD` (smoke run set the approved values in its own process env only); Groq smoke test not run (awaiting approval); Docker image not rebuilt this phase.
 
 ## Phase 5 — carried-forward items
 
