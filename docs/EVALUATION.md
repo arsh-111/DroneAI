@@ -45,6 +45,63 @@ Frozen held-out set: v1, see `docs/HELDOUT_REVIEW.md` and `data/evaluation/MANIF
 - **Matching:** one-to-one by mission, rule, zone/episode, with event-time tolerance of one frame interval (30 s). Unmatched predictions (incl. duplicates) = FP; unmatched truths = FN.
 - **Metrics:** precision, recall, F1, duplicate alerts, absolute distinct-visit count error, time-to-alert split into event-time threshold delay and processing delay. Undefined metrics (0/0) are reported as `n/a` with raw counts. Small-sample caveat stated.
 
+### Scorer as frozen (accurate description; see erratum D-029)
+
+The code frozen in `sentinel/` tree `cbe3e27` is authoritative. Predictions are processed earliest first (sorted by scenario, rule, zone, time); each takes the **closest unused expected alert** with the same (scenario, rule_id, zone) whose inclusive `fire_window` contains the prediction time (dev: within ±30 s of the expected time). Distance is measured to the window centre (= the label's firing frame). `freeze.json` describes this loosely as "greedy, closest to window centre first"; the frozen file is not edited.
+
+### Experiment A results — held-out, single run (2026-12-10)
+
+**Run:** once, from freeze commit `02591c1` (clean tree, guard passed), policy hash `81aaf117…c572`. Raw output committed unedited as `9909ad4` (`artifacts/evaluation/expA_heldout_raw.json`) before any analysis. Analysis: `python scripts/expA_report.py` → `expA_heldout_report.{json,md}`; it replays the frozen pipeline only to extract alert evidence and refuses if the replayed predictions differ from the raw output (they did not). 8 scenarios, 311 frames, **8 expected alerts**. Python 3.11.15, SQLite 3.53.1, Windows 11, dev laptop, in-memory SQLite.
+
+| System | Rule | TP | FP | FN | Precision | Recall | F1 |
+|---|---|---:|---:|---:|---|---|---|
+| stateful | battery_low | 2 | 0 | 0 | 1.0000 | 1.0000 | 1.0000 |
+| stateful | fire_smoke | 1 | 0 | 0 | 1.0000 | 1.0000 | 1.0000 |
+| stateful | night_loitering | 2 | 0 | 0 | 1.0000 | 1.0000 | 1.0000 |
+| stateful | repeat_vehicle_visit | 1 | 0 | 0 | 1.0000 | 1.0000 | 1.0000 |
+| stateful | restricted_entry | 1 | 0 | 0 | 1.0000 | 1.0000 | 1.0000 |
+| stateful | telemetry_interruption | 1 | 0 | 0 | 1.0000 | 1.0000 | 1.0000 |
+| **stateful** | **all** | **8** | **0** | **0** | **1.0000** | **1.0000** | **1.0000** |
+| stateless | battery_low | 2 | 23 | 0 | 0.0800 | 1.0000 | 0.1481 |
+| stateless | fire_smoke | 1 | 2 | 0 | 0.3333 | 1.0000 | 0.5000 |
+| stateless | night_loitering | 2 | 17 | 0 | 0.1053 | 1.0000 | 0.1905 |
+| stateless | repeat_vehicle_visit | 1 | 0 | 0 | 1.0000 | 1.0000 | 1.0000 |
+| stateless | restricted_entry | 1 | 0 | 0 | 1.0000 | 1.0000 | 1.0000 |
+| stateless | telemetry_interruption | 1 | 32 | 0 | 0.0303 | 1.0000 | 0.0588 |
+| **stateless** | **all** | **8** | **74** | **0** | **0.0976** | **1.0000** | **0.1778** |
+
+| Metric | Stateful | Stateless |
+|---|---|---|
+| Duplicate alerts (FP with the same scenario/rule/zone as an expected alert) | 0 | 39 |
+| FP with no expected alert of that rule in the scenario | 0 | 35 (H3 6, H8 29) |
+| Wrong-zone FP (scenario/rule expected, other zone) | 0 | 0 |
+| Distinct vehicle-visit count, absolute error (sum over scenarios) | 0 | 0 |
+| Event-time delay vs label firing frame (matched alerts) | 0 s for all 8 | 0 s ×6, −30 s ×2 |
+| Processing delay of the alerting step (frame in → alert committed) | 1.33–5.62 ms (n = 8) | n/a (offline batch, not measured) |
+| Per-frame step over the run | p50 1.40 / p95 4.81 / max 338 ms (n = 311) | — |
+
+**Reading the numbers.**
+- Stateful reproduces all 8 expected alerts with no false positives, no duplicates and no misses, at the label's firing frame. With 8 expected alerts across 6 rules (1–2 per rule), these are **consistency checks on predeclared synthetic semantics, not accuracy estimates**; one error would move a rule's F1 by 0.33–0.5. Not a blind test: the same author wrote the labels and the parser (see disclosure above).
+- Stateless matches every expected alert (recall 1.0) but precision is 0.098: no duration state (every nighttime gate frame flags loitering, incl. the 89 s H2 episode and the gap-split H3 episodes), no incident state (every low-battery sample and every event inside a telemetry gap flags), no episode for smoke. It does not lose on repeat visits or restricted entry here (both 1/0/0), and distinct-visit error is 0 for both: H1/H4 entries were sequential or explicitly simultaneous in ways the per-observation count happened to get right on this set.
+- The stateless −30 s delays are not "faster alerts": the per-frame flagger fires on the first frame inside the label window, before the 90 s threshold is confirmed.
+- **Harness limitation (D-030), stateless only:** 29 of the 32 stateless `telemetry_interruption` FPs (all H8) are an artifact of the evaluation harness, not of the baseline's logic. The baseline reads telemetry via `Repository.telemetry_until(mid, None, 1000)`, which returns at most the **latest 1,000** samples; H8 has 1,391, so 391 samples (12:55–16:10) were invisible to it and every H8 frame from 12:56:30 to 13:10:00 plus the 16:10:30 sample looked like a gap. Direct SQL over the full telemetry gives **0** baseline interruption predictions for H8 and none of the hidden samples is ≤ 15 % battery. Analytic figure without the artifact (not a run, not official): stateless FP 45, telemetry_interruption P = 0.25, overall P = 0.151, F1 = 0.262. The official frozen result stays as recorded; fixing the harness would change the frozen tree and make any re-run exploratory. The stateful system is unaffected (it ingests telemetry directly). Dev runs are unaffected (every dev mission has < 1,000 samples).
+
+**Evidence overlap (stateful, object alerts only).** All 5 object alerts cite every label evidence frame (coverage 1.0) and the label's firing frame (H1 repeat visit 2/2, H2 loitering 4/4, H5 restricted entry 1/1, H5 smoke 1/1, H6 loitering 4/4). The 3 health alerts (H7 battery_low ×2, telemetry_interruption) are marked **"evidence type differs"**: the alerts cite telemetry samples while the labels list frames; not scored on overlap (D-022 finding 1). Counts and matching are unaffected because matching ignores evidence.
+
+**Detect-on-resume path (telemetry gap seen only when telemetry resumes, recorded already resolved):** **held-out coverage is zero.** H7's gap contains frames, so the interruption opens at a frame (09:25:00) and resolves on the next sample. The path is exercised only on **dev D4** (two interruptions, 85 s and 90 s, detected on recovery; both matched in the dev run) via the integration test `test_dev_scenario_alerts_match_expectations_exactly[D4]`. There is no isolated unit test for it; `test_telemetry_gap_60_vs_61_then_recovery` covers the frame-detected path. Labelled dev evidence.
+
+**Failure cases.**
+- *Stateful:* none on held-out (0 FP, 0 FN, 0 wrong-zone). Failure cases for the report therefore come from dev/known limits: D7 ambiguous association (above), the Phase 3 Groq smoke Q01 gaps, and the untested-on-held-out detect-on-resume path.
+- *Stateless (all 74 FPs are listed in `expA_heldout_report.json`):*
+  - H2 night_loitering main_gate ×7 — includes the **89 s must-not-alert episode** (frames `H2-1201-231000` … `H2-1201-231129`) and extra frames of the 90 s episode (`H2-1202-013000`, `-013030`, `-013130`, outside or after the matched frame).
+  - H3 night_loitering main_gate ×6 — the **gap-split must-not-alert** case (`H3-1202-020000` … `H3-1202-020330`); no loitering expected in H3.
+  - H6 night_loitering main_gate ×4 — midnight episode frames `H6-1202-235930`, `H6-1203-000000`, `-000100`, `-000130` beyond the one match.
+  - H5 fire_smoke warehouse ×2 — later smoke frames `H5-1202-100530`, `-100600` of the same episode.
+  - H7 battery_low ×23 — every low sample 09:05:30–09:11:00 and 09:22:30–09:30:00 (incl. the gap edges); H7 telemetry_interruption ×3 — frames `H7-1203-092530`, `-092600` and the resume sample 09:26:30.
+  - H8 telemetry_interruption ×29 — harness artifact above (frames `H8-1203-125630` … `H8-1203-131000`, sample 16:10:30).
+  - must-not-alert frames hit (exact listed frames): `H2-1201-231000`, `H2-1201-231129`, `H3-1202-020000`, `H3-1202-020330`.
+  - Misses: none. Wrong-zone: none.
+
 ## Experiment B (required) — indexing and scaling
 
 100 / 1,000 / 10,000 generated text frames (no rendering), separate from demo sessions. Indexed vs unindexed equivalent queries, result sets checked identical. Report ingestion throughput, DB size, time and object query p50/p95 over repeated runs (warm and cold), `EXPLAIN QUERY PLAN`, hardware and versions.
