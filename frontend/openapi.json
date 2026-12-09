@@ -1,0 +1,2753 @@
+{
+ "components": {
+  "schemas": {
+   "Alert": {
+    "additionalProperties": false,
+    "properties": {
+     "alert_id": {
+      "title": "Alert Id",
+      "type": "string"
+     },
+     "dispatch_status": {
+      "$ref": "#/components/schemas/DispatchStatus"
+     },
+     "event_time": {
+      "format": "date-time",
+      "title": "Event Time",
+      "type": "string"
+     },
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/Evidence"
+      },
+      "title": "Evidence",
+      "type": "array"
+     },
+     "incident_key": {
+      "title": "Incident Key",
+      "type": "string"
+     },
+     "mission_id": {
+      "title": "Mission Id",
+      "type": "string"
+     },
+     "policy_version": {
+      "title": "Policy Version",
+      "type": "string"
+     },
+     "processed_at": {
+      "format": "date-time",
+      "title": "Processed At",
+      "type": "string"
+     },
+     "rationale": {
+      "title": "Rationale",
+      "type": "string"
+     },
+     "recommendation": {
+      "title": "Recommendation",
+      "type": "string"
+     },
+     "rule_id": {
+      "title": "Rule Id",
+      "type": "string"
+     },
+     "severity": {
+      "$ref": "#/components/schemas/Severity"
+     },
+     "status": {
+      "$ref": "#/components/schemas/AlertStatus"
+     },
+     "zone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Zone"
+     }
+    },
+    "required": [
+     "alert_id",
+     "mission_id",
+     "rule_id",
+     "policy_version",
+     "severity",
+     "incident_key",
+     "zone",
+     "event_time",
+     "processed_at",
+     "status",
+     "rationale",
+     "recommendation",
+     "evidence",
+     "dispatch_status"
+    ],
+    "title": "Alert",
+    "type": "object"
+   },
+   "AlertDetail": {
+    "properties": {
+     "alert": {
+      "$ref": "#/components/schemas/Alert"
+     },
+     "dispatches": {
+      "items": {
+       "$ref": "#/components/schemas/DispatchRecord"
+      },
+      "title": "Dispatches",
+      "type": "array"
+     }
+    },
+    "required": [
+     "alert",
+     "dispatches"
+    ],
+    "title": "AlertDetail",
+    "type": "object"
+   },
+   "AlertPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/Alert"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "limit": {
+      "title": "Limit",
+      "type": "integer"
+     },
+     "offset": {
+      "title": "Offset",
+      "type": "integer"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total",
+     "limit",
+     "offset"
+    ],
+    "title": "AlertPage",
+    "type": "object"
+   },
+   "AlertStatus": {
+    "enum": [
+     "open",
+     "resolved"
+    ],
+    "title": "AlertStatus",
+    "type": "string"
+   },
+   "AnalystQuery": {
+    "additionalProperties": false,
+    "properties": {
+     "question": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Question",
+      "type": "string"
+     },
+     "request_id": {
+      "pattern": "^[A-Za-z0-9_-]{8,64}$",
+      "title": "Request Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "question",
+     "request_id"
+    ],
+    "title": "AnalystQuery",
+    "type": "object"
+   },
+   "AnalystResponse": {
+    "properties": {
+     "answer": {
+      "title": "Answer",
+      "type": "string"
+     },
+     "citations_removed": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Citations Removed",
+      "type": "array"
+     },
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceRef"
+      },
+      "title": "Evidence",
+      "type": "array"
+     },
+     "fallback_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fallback Reason"
+     },
+     "input_tokens": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Input Tokens"
+     },
+     "latency_ms": {
+      "title": "Latency Ms",
+      "type": "number"
+     },
+     "mission_revision": {
+      "title": "Mission Revision",
+      "type": "integer"
+     },
+     "mode": {
+      "title": "Mode",
+      "type": "string"
+     },
+     "output_tokens": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Output Tokens"
+     },
+     "provider": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Provider"
+     },
+     "question": {
+      "title": "Question",
+      "type": "string"
+     },
+     "request_id": {
+      "title": "Request Id",
+      "type": "string"
+     },
+     "retry_after_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Retry After S"
+     },
+     "rounds": {
+      "title": "Rounds",
+      "type": "integer"
+     },
+     "tool_calls": {
+      "title": "Tool Calls",
+      "type": "integer"
+     },
+     "truncated": {
+      "title": "Truncated",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "request_id",
+     "question",
+     "answer",
+     "mode",
+     "provider",
+     "fallback_reason",
+     "retry_after_s",
+     "evidence",
+     "citations_removed",
+     "truncated",
+     "rounds",
+     "tool_calls",
+     "input_tokens",
+     "output_tokens",
+     "latency_ms",
+     "mission_revision"
+    ],
+    "title": "AnalystResponse",
+    "type": "object"
+   },
+   "Anchor": {
+    "additionalProperties": false,
+    "properties": {
+     "ground_ellipsoid_h_m": {
+      "title": "Ground Ellipsoid H M",
+      "type": "number"
+     },
+     "lat": {
+      "title": "Lat",
+      "type": "number"
+     },
+     "lon": {
+      "title": "Lon",
+      "type": "number"
+     }
+    },
+    "required": [
+     "lon",
+     "lat",
+     "ground_ellipsoid_h_m"
+    ],
+    "title": "Anchor",
+    "type": "object"
+   },
+   "Building": {
+    "additionalProperties": false,
+    "properties": {
+     "building_id": {
+      "title": "Building Id",
+      "type": "string"
+     },
+     "footprint_enu": {
+      "items": {
+       "maxItems": 2,
+       "minItems": 2,
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "title": "Footprint Enu",
+      "type": "array"
+     },
+     "height_m": {
+      "title": "Height M",
+      "type": "number"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "building_id",
+     "name",
+     "footprint_enu",
+     "height_m"
+    ],
+    "title": "Building",
+    "type": "object"
+   },
+   "DispatchRecord": {
+    "properties": {
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "error"
+    ],
+    "title": "DispatchRecord",
+    "type": "object"
+   },
+   "DispatchStatus": {
+    "enum": [
+     "pending",
+     "delivered",
+     "failed"
+    ],
+    "title": "DispatchStatus",
+    "type": "string"
+   },
+   "DroneState": {
+    "enum": [
+     "docked",
+     "patrolling",
+     "returning",
+     "unknown"
+    ],
+    "title": "DroneState",
+    "type": "string"
+   },
+   "Event": {
+    "additionalProperties": false,
+    "properties": {
+     "attributes": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Attributes",
+      "type": "object"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
+     "ended_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ended At"
+     },
+     "event_id": {
+      "title": "Event Id",
+      "type": "string"
+     },
+     "frame_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Frame Id"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/EventKind"
+     },
+     "last_seen": {
+      "format": "date-time",
+      "title": "Last Seen",
+      "type": "string"
+     },
+     "mission_id": {
+      "title": "Mission Id",
+      "type": "string"
+     },
+     "object_class": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ObjectClass"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "observed_span_s": {
+      "title": "Observed Span S",
+      "type": "number"
+     },
+     "provenance": {
+      "title": "Provenance",
+      "type": "string"
+     },
+     "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "track_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Track Id"
+     },
+     "zone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Zone"
+     }
+    },
+    "required": [
+     "event_id",
+     "mission_id",
+     "kind",
+     "track_id",
+     "object_class",
+     "category",
+     "attributes",
+     "zone",
+     "started_at",
+     "ended_at",
+     "last_seen",
+     "status",
+     "provenance",
+     "frame_id",
+     "observed_span_s"
+    ],
+    "title": "Event",
+    "type": "object"
+   },
+   "EventKind": {
+    "enum": [
+     "presence",
+     "entry",
+     "exit",
+     "visit"
+    ],
+    "title": "EventKind",
+    "type": "string"
+   },
+   "EventPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/Event"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "limit": {
+      "title": "Limit",
+      "type": "integer"
+     },
+     "offset": {
+      "title": "Offset",
+      "type": "integer"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total",
+     "limit",
+     "offset"
+    ],
+    "title": "EventPage",
+    "type": "object"
+   },
+   "Evidence": {
+    "additionalProperties": false,
+    "properties": {
+     "at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "At"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "ref": {
+      "title": "Ref",
+      "type": "string"
+     },
+     "summary": {
+      "title": "Summary",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "ref",
+     "at",
+     "summary"
+    ],
+    "title": "Evidence",
+    "type": "object"
+   },
+   "EvidenceRef": {
+    "properties": {
+     "at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "At"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "summary": {
+      "title": "Summary",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "id",
+     "at",
+     "summary"
+    ],
+    "title": "EvidenceRef",
+    "type": "object"
+   },
+   "ExtractionMode": {
+    "enum": [
+     "deterministic",
+     "llm",
+     "fallback"
+    ],
+    "title": "ExtractionMode",
+    "type": "string"
+   },
+   "Frame": {
+    "additionalProperties": false,
+    "properties": {
+     "captured_at": {
+      "format": "date-time",
+      "title": "Captured At",
+      "type": "string"
+     },
+     "frame_id": {
+      "title": "Frame Id",
+      "type": "string"
+     },
+     "mission_id": {
+      "title": "Mission Id",
+      "type": "string"
+     },
+     "raw_description": {
+      "title": "Raw Description",
+      "type": "string"
+     },
+     "status": {
+      "$ref": "#/components/schemas/FrameStatus"
+     },
+     "status_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status Reason"
+     },
+     "telemetry": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Telemetry"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "mission_id",
+     "frame_id",
+     "captured_at",
+     "raw_description",
+     "status"
+    ],
+    "title": "Frame",
+    "type": "object"
+   },
+   "FrameDetail": {
+    "properties": {
+     "frame": {
+      "$ref": "#/components/schemas/Frame"
+     },
+     "image_label": {
+      "title": "Image Label",
+      "type": "string"
+     },
+     "image_url": {
+      "title": "Image Url",
+      "type": "string"
+     },
+     "observations": {
+      "items": {
+       "$ref": "#/components/schemas/Observation"
+      },
+      "title": "Observations",
+      "type": "array"
+     }
+    },
+    "required": [
+     "frame",
+     "observations",
+     "image_url",
+     "image_label"
+    ],
+    "title": "FrameDetail",
+    "type": "object"
+   },
+   "FramePage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/Frame"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "limit": {
+      "title": "Limit",
+      "type": "integer"
+     },
+     "offset": {
+      "title": "Offset",
+      "type": "integer"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total",
+     "limit",
+     "offset"
+    ],
+    "title": "FramePage",
+    "type": "object"
+   },
+   "FrameStatus": {
+    "enum": [
+     "accepted",
+     "extraction_failed",
+     "late"
+    ],
+    "title": "FrameStatus",
+    "type": "string"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "Health": {
+    "properties": {
+     "reasoning_mode": {
+      "title": "Reasoning Mode",
+      "type": "string"
+     },
+     "reasoning_provider": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reasoning Provider"
+     },
+     "reasoning_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reasoning Reason"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "version": {
+      "title": "Version",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "version",
+     "reasoning_mode",
+     "reasoning_provider",
+     "reasoning_reason"
+    ],
+    "title": "Health",
+    "type": "object"
+   },
+   "Mission": {
+    "additionalProperties": false,
+    "properties": {
+     "cursor": {
+      "title": "Cursor",
+      "type": "integer"
+     },
+     "display_timezone": {
+      "title": "Display Timezone",
+      "type": "string"
+     },
+     "ended_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ended At"
+     },
+     "mission_id": {
+      "title": "Mission Id",
+      "type": "string"
+     },
+     "policy_version": {
+      "title": "Policy Version",
+      "type": "string"
+     },
+     "property_id": {
+      "title": "Property Id",
+      "type": "string"
+     },
+     "property_version": {
+      "title": "Property Version",
+      "type": "integer"
+     },
+     "revision": {
+      "title": "Revision",
+      "type": "integer"
+     },
+     "scenario_id": {
+      "title": "Scenario Id",
+      "type": "string"
+     },
+     "simulated": {
+      "default": true,
+      "title": "Simulated",
+      "type": "boolean"
+     },
+     "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "mission_id",
+     "scenario_id",
+     "property_id",
+     "property_version",
+     "display_timezone",
+     "started_at",
+     "ended_at",
+     "policy_version",
+     "revision",
+     "cursor"
+    ],
+    "title": "Mission",
+    "type": "object"
+   },
+   "MissionCounters": {
+    "additionalProperties": false,
+    "description": "Frames and telemetry are always counted separately (D-016).",
+    "properties": {
+     "frames_accepted": {
+      "title": "Frames Accepted",
+      "type": "integer"
+     },
+     "frames_duplicate_ignored": {
+      "title": "Frames Duplicate Ignored",
+      "type": "integer"
+     },
+     "frames_late": {
+      "title": "Frames Late",
+      "type": "integer"
+     },
+     "frames_rejected": {
+      "title": "Frames Rejected",
+      "type": "integer"
+     },
+     "processed_watermark": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Processed Watermark"
+     },
+     "telemetry_accepted": {
+      "title": "Telemetry Accepted",
+      "type": "integer"
+     },
+     "telemetry_duplicate_ignored": {
+      "title": "Telemetry Duplicate Ignored",
+      "type": "integer"
+     },
+     "telemetry_rejected": {
+      "title": "Telemetry Rejected",
+      "type": "integer"
+     },
+     "telemetry_watermark": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Telemetry Watermark"
+     }
+    },
+    "required": [
+     "frames_accepted",
+     "frames_late",
+     "frames_duplicate_ignored",
+     "frames_rejected",
+     "telemetry_accepted",
+     "telemetry_duplicate_ignored",
+     "telemetry_rejected",
+     "processed_watermark",
+     "telemetry_watermark"
+    ],
+    "title": "MissionCounters",
+    "type": "object"
+   },
+   "MissionCreate": {
+    "properties": {
+     "scenario_id": {
+      "pattern": "^[A-Z][0-9]{1,2}$",
+      "title": "Scenario Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "scenario_id"
+    ],
+    "title": "MissionCreate",
+    "type": "object"
+   },
+   "MissionSnapshot": {
+    "properties": {
+     "alerts_open": {
+      "title": "Alerts Open",
+      "type": "integer"
+     },
+     "alerts_total": {
+      "title": "Alerts Total",
+      "type": "integer"
+     },
+     "counters": {
+      "$ref": "#/components/schemas/MissionCounters"
+     },
+     "deliveries_consumed": {
+      "title": "Deliveries Consumed",
+      "type": "integer"
+     },
+     "deliveries_total": {
+      "title": "Deliveries Total",
+      "type": "integer"
+     },
+     "done": {
+      "title": "Done",
+      "type": "boolean"
+     },
+     "events_total": {
+      "title": "Events Total",
+      "type": "integer"
+     },
+     "frames_total": {
+      "title": "Frames Total",
+      "type": "integer"
+     },
+     "latest_frame_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Latest Frame Id"
+     },
+     "latest_telemetry": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Telemetry"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "mission": {
+      "$ref": "#/components/schemas/Mission"
+     }
+    },
+    "required": [
+     "mission",
+     "counters",
+     "latest_telemetry",
+     "latest_frame_id",
+     "deliveries_consumed",
+     "deliveries_total",
+     "frames_total",
+     "done",
+     "events_total",
+     "alerts_total",
+     "alerts_open"
+    ],
+    "title": "MissionSnapshot",
+    "type": "object"
+   },
+   "ObjectClass": {
+    "enum": [
+     "person",
+     "vehicle",
+     "animal",
+     "package",
+     "fire_smoke"
+    ],
+    "title": "ObjectClass",
+    "type": "string"
+   },
+   "Observation": {
+    "additionalProperties": false,
+    "properties": {
+     "action": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Action"
+     },
+     "attributes": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Attributes",
+      "type": "object"
+     },
+     "captured_at": {
+      "format": "date-time",
+      "title": "Captured At",
+      "type": "string"
+     },
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "evidence_text": {
+      "title": "Evidence Text",
+      "type": "string"
+     },
+     "extraction_mode": {
+      "$ref": "#/components/schemas/ExtractionMode"
+     },
+     "frame_id": {
+      "title": "Frame Id",
+      "type": "string"
+     },
+     "mission_id": {
+      "title": "Mission Id",
+      "type": "string"
+     },
+     "object_class": {
+      "$ref": "#/components/schemas/ObjectClass"
+     },
+     "observation_id": {
+      "title": "Observation Id",
+      "type": "string"
+     },
+     "track_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Track Id"
+     },
+     "uncertainty": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Uncertainty"
+     },
+     "zone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Zone"
+     },
+     "zone_source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Zone Source"
+     }
+    },
+    "required": [
+     "observation_id",
+     "mission_id",
+     "frame_id",
+     "captured_at",
+     "object_class",
+     "category",
+     "attributes",
+     "action",
+     "zone",
+     "zone_source",
+     "evidence_text",
+     "extraction_mode"
+    ],
+    "title": "Observation",
+    "type": "object"
+   },
+   "PropertyScene": {
+    "additionalProperties": false,
+    "properties": {
+     "anchor": {
+      "$ref": "#/components/schemas/Anchor"
+     },
+     "buildings": {
+      "items": {
+       "$ref": "#/components/schemas/Building"
+      },
+      "title": "Buildings",
+      "type": "array"
+     },
+     "dock_enu": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Dock Enu",
+      "type": "array"
+     },
+     "property_id": {
+      "title": "Property Id",
+      "type": "string"
+     },
+     "synthetic": {
+      "default": true,
+      "title": "Synthetic",
+      "type": "boolean"
+     },
+     "version": {
+      "title": "Version",
+      "type": "integer"
+     },
+     "zones": {
+      "items": {
+       "$ref": "#/components/schemas/Zone"
+      },
+      "title": "Zones",
+      "type": "array"
+     }
+    },
+    "required": [
+     "property_id",
+     "version",
+     "anchor",
+     "buildings",
+     "zones",
+     "dock_enu"
+    ],
+    "title": "PropertyScene",
+    "type": "object"
+   },
+   "ReplayResetRequest": {
+    "properties": {
+     "expected_revision": {
+      "minimum": 0.0,
+      "title": "Expected Revision",
+      "type": "integer"
+     },
+     "request_id": {
+      "pattern": "^[A-Za-z0-9_-]{8,64}$",
+      "title": "Request Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "request_id",
+     "expected_revision"
+    ],
+    "title": "ReplayResetRequest",
+    "type": "object"
+   },
+   "ReplayResponse": {
+    "properties": {
+     "action": {
+      "title": "Action",
+      "type": "string"
+     },
+     "request_id": {
+      "title": "Request Id",
+      "type": "string"
+     },
+     "snapshot": {
+      "$ref": "#/components/schemas/MissionSnapshot"
+     },
+     "step": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/StepSummary"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "request_id",
+     "action",
+     "step",
+     "snapshot"
+    ],
+    "title": "ReplayResponse",
+    "type": "object"
+   },
+   "ReplayStepRequest": {
+    "properties": {
+     "expected_revision": {
+      "minimum": 0.0,
+      "title": "Expected Revision",
+      "type": "integer"
+     },
+     "frames": {
+      "default": 1,
+      "maximum": 20.0,
+      "minimum": 1.0,
+      "title": "Frames",
+      "type": "integer"
+     },
+     "request_id": {
+      "pattern": "^[A-Za-z0-9_-]{8,64}$",
+      "title": "Request Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "request_id",
+     "expected_revision"
+    ],
+    "title": "ReplayStepRequest",
+    "type": "object"
+   },
+   "ScenarioList": {
+    "properties": {
+     "scenarios": {
+      "items": {
+       "$ref": "#/components/schemas/ScenarioSummary"
+      },
+      "title": "Scenarios",
+      "type": "array"
+     }
+    },
+    "required": [
+     "scenarios"
+    ],
+    "title": "ScenarioList",
+    "type": "object"
+   },
+   "ScenarioSummary": {
+    "properties": {
+     "end": {
+      "format": "date-time",
+      "title": "End",
+      "type": "string"
+     },
+     "frame_count": {
+      "title": "Frame Count",
+      "type": "integer"
+     },
+     "scenario_id": {
+      "title": "Scenario Id",
+      "type": "string"
+     },
+     "start": {
+      "format": "date-time",
+      "title": "Start",
+      "type": "string"
+     },
+     "telemetry_count": {
+      "title": "Telemetry Count",
+      "type": "integer"
+     },
+     "timezone": {
+      "title": "Timezone",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "scenario_id",
+     "title",
+     "timezone",
+     "start",
+     "end",
+     "frame_count",
+     "telemetry_count"
+    ],
+    "title": "ScenarioSummary",
+    "type": "object"
+   },
+   "Severity": {
+    "enum": [
+     "INFO",
+     "MEDIUM",
+     "HIGH",
+     "CRITICAL"
+    ],
+    "title": "Severity",
+    "type": "string"
+   },
+   "SpatialResponse": {
+    "properties": {
+     "scene": {
+      "$ref": "#/components/schemas/PropertyScene"
+     },
+     "snapshot": {
+      "$ref": "#/components/schemas/SpatialSnapshot"
+     }
+    },
+    "required": [
+     "scene",
+     "snapshot"
+    ],
+    "title": "SpatialResponse",
+    "type": "object"
+   },
+   "SpatialSnapshot": {
+    "additionalProperties": false,
+    "properties": {
+     "incident_refs": {
+      "items": {
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "type": "object"
+      },
+      "title": "Incident Refs",
+      "type": "array"
+     },
+     "inspection_time": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Inspection Time"
+     },
+     "mission_id": {
+      "title": "Mission Id",
+      "type": "string"
+     },
+     "processed_watermark": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Processed Watermark"
+     },
+     "revision": {
+      "title": "Revision",
+      "type": "integer"
+     },
+     "trail": {
+      "items": {
+       "$ref": "#/components/schemas/Telemetry"
+      },
+      "title": "Trail",
+      "type": "array"
+     }
+    },
+    "required": [
+     "mission_id",
+     "revision",
+     "processed_watermark",
+     "inspection_time",
+     "trail",
+     "incident_refs"
+    ],
+    "title": "SpatialSnapshot",
+    "type": "object"
+   },
+   "StepSummary": {
+    "properties": {
+     "frames_processed": {
+      "title": "Frames Processed",
+      "type": "integer"
+     },
+     "statuses": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "title": "Statuses",
+      "type": "object"
+     },
+     "telemetry_processed": {
+      "title": "Telemetry Processed",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "frames_processed",
+     "telemetry_processed",
+     "statuses"
+    ],
+    "title": "StepSummary",
+    "type": "object"
+   },
+   "SummaryResponse": {
+    "properties": {
+     "cached": {
+      "title": "Cached",
+      "type": "boolean"
+     },
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceRef"
+      },
+      "title": "Evidence",
+      "type": "array"
+     },
+     "fallback_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fallback Reason"
+     },
+     "mission_revision": {
+      "title": "Mission Revision",
+      "type": "integer"
+     },
+     "mode": {
+      "title": "Mode",
+      "type": "string"
+     },
+     "provider": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Provider"
+     },
+     "sentence": {
+      "title": "Sentence",
+      "type": "string"
+     }
+    },
+    "required": [
+     "sentence",
+     "mode",
+     "provider",
+     "fallback_reason",
+     "evidence",
+     "mission_revision",
+     "cached"
+    ],
+    "title": "SummaryResponse",
+    "type": "object"
+   },
+   "Telemetry": {
+    "additionalProperties": false,
+    "properties": {
+     "altitude_m": {
+      "anyOf": [
+       {
+        "maximum": 500.0,
+        "minimum": -10.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Altitude M"
+     },
+     "battery_percent": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Battery Percent"
+     },
+     "drone_state": {
+      "$ref": "#/components/schemas/DroneState",
+      "default": "unknown"
+     },
+     "heading_deg": {
+      "anyOf": [
+       {
+        "exclusiveMaximum": 360.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Heading Deg"
+     },
+     "lat": {
+      "anyOf": [
+       {
+        "maximum": 90.0,
+        "minimum": -90.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lat"
+     },
+     "lon": {
+      "anyOf": [
+       {
+        "maximum": 180.0,
+        "minimum": -180.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lon"
+     },
+     "observed_at": {
+      "format": "date-time",
+      "title": "Observed At",
+      "type": "string"
+     },
+     "sample_id": {
+      "title": "Sample Id",
+      "type": "integer"
+     },
+     "zone": {
+      "anyOf": [
+       {
+        "pattern": "^[a-z_]{1,32}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Zone"
+     }
+    },
+    "required": [
+     "observed_at",
+     "sample_id"
+    ],
+    "title": "Telemetry",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   },
+   "Zone": {
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "polygon_enu": {
+      "items": {
+       "maxItems": 2,
+       "minItems": 2,
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "title": "Polygon Enu",
+      "type": "array"
+     },
+     "restricted": {
+      "title": "Restricted",
+      "type": "boolean"
+     },
+     "zone_id": {
+      "title": "Zone Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "zone_id",
+     "name",
+     "restricted",
+     "polygon_enu"
+    ],
+    "title": "Zone",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "title": "SentinelAI API",
+  "version": "0.0.1"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/api/health": {
+   "get": {
+    "operationId": "health_api_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Health"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Health"
+   }
+  },
+  "/api/v1/missions": {
+   "post": {
+    "operationId": "post_mission_api_v1_missions_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MissionCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MissionSnapshot"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Mission"
+   }
+  },
+  "/api/v1/missions/{mission_id}": {
+   "get": {
+    "operationId": "get_mission_api_v1_missions__mission_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "mission_id",
+      "required": true,
+      "schema": {
+       "title": "Mission Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MissionSnapshot"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Mission"
+   }
+  },
+  "/api/v1/missions/{mission_id}/alerts": {
+   "get": {
+    "operationId": "list_alerts_api_v1_missions__mission_id__alerts_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "mission_id",
+      "required": true,
+      "schema": {
+       "title": "Mission Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "severity",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/Severity"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Severity"
+      }
+     },
+     {
+      "in": "query",
+      "name": "rule_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^[a-z_]{1,32}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Rule Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "zone",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^[a-z_]{1,32}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Zone"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^(open|resolved)$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "in": "query",
+      "name": "start",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date-time",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Start"
+      }
+     },
+     {
+      "in": "query",
+      "name": "end",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date-time",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "End"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "maximum": 10000,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AlertPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Alerts"
+   }
+  },
+  "/api/v1/missions/{mission_id}/alerts/{alert_id}": {
+   "get": {
+    "operationId": "get_alert_api_v1_missions__mission_id__alerts__alert_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "mission_id",
+      "required": true,
+      "schema": {
+       "title": "Mission Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "alert_id",
+      "required": true,
+      "schema": {
+       "title": "Alert Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AlertDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Alert"
+   }
+  },
+  "/api/v1/missions/{mission_id}/analyst/query": {
+   "post": {
+    "operationId": "analyst_query_api_v1_missions__mission_id__analyst_query_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "mission_id",
+      "required": true,
+      "schema": {
+       "title": "Mission Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnalystQuery"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnalystResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Analyst Query"
+   }
+  },
+  "/api/v1/missions/{mission_id}/events": {
+   "get": {
+    "operationId": "list_events_api_v1_missions__mission_id__events_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "mission_id",
+      "required": true,
+      "schema": {
+       "title": "Mission Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "kind",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/EventKind"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Kind"
+      }
+     },
+     {
+      "in": "query",
+      "name": "zone",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^[a-z_]{1,32}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Zone"
+      }
+     },
+     {
+      "in": "query",
+      "name": "object_type",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^[a-z_]{1,32}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Object Type"
+      }
+     },
+     {
+      "in": "query",
+      "name": "start",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date-time",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Start"
+      }
+     },
+     {
+      "in": "query",
+      "name": "end",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date-time",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "End"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "maximum": 10000,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EventPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Events"
+   }
+  },
+  "/api/v1/missions/{mission_id}/frames": {
+   "get": {
+    "operationId": "list_frames_api_v1_missions__mission_id__frames_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "mission_id",
+      "required": true,
+      "schema": {
+       "title": "Mission Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "start",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date-time",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Start"
+      }
+     },
+     {
+      "in": "query",
+      "name": "end",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date-time",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "End"
+      }
+     },
+     {
+      "in": "query",
+      "name": "object_type",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^[a-z_]{1,32}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Object Type"
+      }
+     },
+     {
+      "in": "query",
+      "name": "zone",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^[a-z_]{1,32}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Zone"
+      }
+     },
+     {
+      "in": "query",
+      "name": "keyword",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 100,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Keyword"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/FrameStatus"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "maximum": 10000,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FramePage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Frames"
+   }
+  },
+  "/api/v1/missions/{mission_id}/frames/{frame_id}": {
+   "get": {
+    "operationId": "get_frame_api_v1_missions__mission_id__frames__frame_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "mission_id",
+      "required": true,
+      "schema": {
+       "title": "Mission Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "frame_id",
+      "required": true,
+      "schema": {
+       "title": "Frame Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FrameDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Frame"
+   }
+  },
+  "/api/v1/missions/{mission_id}/frames/{frame_id}/image": {
+   "get": {
+    "operationId": "get_frame_image_api_v1_missions__mission_id__frames__frame_id__image_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "mission_id",
+      "required": true,
+      "schema": {
+       "title": "Mission Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "frame_id",
+      "required": true,
+      "schema": {
+       "title": "Frame Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/png": {}
+      },
+      "description": "Simulated schematic, not camera footage"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Frame Image"
+   }
+  },
+  "/api/v1/missions/{mission_id}/replay/reset": {
+   "post": {
+    "operationId": "replay_reset_api_v1_missions__mission_id__replay_reset_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "mission_id",
+      "required": true,
+      "schema": {
+       "title": "Mission Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReplayResetRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReplayResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Replay Reset"
+   }
+  },
+  "/api/v1/missions/{mission_id}/replay/step": {
+   "post": {
+    "operationId": "replay_step_api_v1_missions__mission_id__replay_step_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "mission_id",
+      "required": true,
+      "schema": {
+       "title": "Mission Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReplayStepRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReplayResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Replay Step"
+   }
+  },
+  "/api/v1/missions/{mission_id}/spatial": {
+   "get": {
+    "description": "Committed data only. `at` (inspection cursor) is clamped to the processed watermark: no future data.",
+    "operationId": "get_spatial_api_v1_missions__mission_id__spatial_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "mission_id",
+      "required": true,
+      "schema": {
+       "title": "Mission Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "at",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date-time",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "At"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SpatialResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Spatial"
+   }
+  },
+  "/api/v1/missions/{mission_id}/summary": {
+   "get": {
+    "description": "Cached per mission revision; reset clears the cache (and bumps the revision).",
+    "operationId": "mission_summary_api_v1_missions__mission_id__summary_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "mission_id",
+      "required": true,
+      "schema": {
+       "title": "Mission Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SummaryResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Mission Summary"
+   }
+  },
+  "/api/v1/scenarios": {
+   "get": {
+    "operationId": "get_scenarios_api_v1_scenarios_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ScenarioList"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Scenarios"
+   }
+  }
+ }
+}

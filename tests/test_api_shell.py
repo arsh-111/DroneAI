@@ -19,8 +19,14 @@ def client(tmp_path: Path) -> TestClient:
 def test_health_is_sanitized(client: TestClient):
     r = client.get("/api/health")
     assert r.status_code == 200
-    assert set(r.json()) == {"status", "version"}
-    assert r.json()["status"] == "ok"
+    body = r.json()
+    assert set(body) == {
+        "status", "version", "reasoning_mode", "reasoning_provider", "reasoning_reason"
+    }  # fmt: skip
+    assert body["status"] == "ok"
+    # Offline test runtime: deterministic, with a static reason; never a model ID or key.
+    assert body["reasoning_mode"] == "deterministic" and body["reasoning_provider"] is None
+    assert body["reasoning_reason"]
     assert r.headers["X-Request-ID"]
 
 

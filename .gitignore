@@ -29,3 +29,7 @@ artifacts/tmp/
 Thumbs.db
 # local deps dir (Windows App Control blocks venv launchers; see docs/DECISIONS.md D-004)
 .pydeps/
+
+# Playwright run state
+artifacts/**/playwright/.last-run.json
+artifacts/**/playwright/*/

@@ -133,7 +133,10 @@ Left rail: SentinelAI · Overview · Incidents · Frame Explorer · AI Analyst. 
 
 Design tokens are in `frontend/src/index.css` (`@theme`): shell `#0B111B`, panel `#121C2A`, panel-2 `#182435`, line `#27364A`, text `#E5EDF7`, muted `#9BAEC4`, primary `#60A5FA`; severity colors are always paired with icon + label.
 
-## 7. Cesium integration (verified feasible in Phase 0)
+### Console implementation (Phase 4)
+`frontend/src/`: `app/` (shell, router), `components/ui/` (house primitives on Radix), `features/{mission,incidents,explorer,analyst,spatial}/`, `lib/api/` (typed client + generated `schema.d.ts`), `stores/ui.ts` (Zustand UI state). Views → routes: Overview → `GET /missions/{id}`, `POST replay/step|reset`, `GET /frames?limit=1&offset=i`, `GET /frames/{fid}` + image, `GET /alerts?status=open`, `GET /spatial?at=`; Incidents → `GET /alerts`, `GET /alerts/{aid}`; Frame Explorer → `GET /frames` (filters, pagination), `GET /events`; Analyst → `POST /analyst/query`, `GET /summary` (on demand). Replay/reset protocol and state boundaries: D-026.
+
+## 7. Cesium integration (verified feasible in Phase 0; built in Phase 4)
 
 Cesium 1.148.1 + `vite-plugin-static-copy` 4.1.1 on Vite 8.4.2: copy `Workers`, `ThirdParty`, `Assets`, `Widgets` with `rename: { stripBase: 4 }` to `/cesiumStatic`, define `CESIUM_BASE_URL='/cesiumStatic'`. Viewer: `baseLayer: false`, `EllipsoidTerrainProvider`, geocoder/pickers/animation/timeline off, `requestRenderMode: true`. The main chunk is ~4.2 MB (1.13 MB gzip) → must be lazy-loaded (`import()`), with the SVG view usable first. Evidence: `artifacts/phase0/`.
 

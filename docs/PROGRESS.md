@@ -9,9 +9,10 @@ Method (human, Phase 1 review): phase time = wall clock between commits, includi
 | 0 | 30 | 80 | `7ea22eb` 10:49:20 → merge `79c016e` 12:09:30 |
 | 1 | 75 | 33 | `79c016e` 12:09:30 → merge `925f6b1` 12:42:18 |
 | 2 | 90 | 36 | `925f6b1` 12:42:18 → merge `1d791c7` 13:18:24 |
-| 3 | 75 | 61 (to report) | `1d791c7` 13:18:24 → `3a4e157` 14:19:08, includes human reviews; merge pending |
-| 4–7 | 450 | — | |
-| **Total** | **720** | **149 used through Phase 2** | 571 remaining vs 525 budgeted for Phases 3–7 (46 min ahead) |
+| 3 | 75 | 143 | `1d791c7` 13:18:24 → merge `d1f875e` 15:40:57, includes human reviews and the Groq switch |
+| 4 | 120 | 67 (to report) | `d1f875e` 15:40:57 → `5574e41` 16:48:04; merge pending |
+| 5–7 | 330 | — | |
+| **Total** | **720** | **359 used through Phase 4 (to report)** | 361 remaining vs 330 budgeted for Phases 5–7 (31 min ahead) |
 
 Earlier figures in this file (~65 / ~105 / ~170 min) were my estimates, not measurements, and overstated Phase 1; they are superseded by the commit spans above.
 
@@ -21,8 +22,10 @@ Earlier figures in this file (~65 / ~105 / ~170 min) were my estimates, not meas
 |---|---|---|---|
 | 0 Architecture | `feat/phase-0-architecture` (from `7ea22eb`) | **Done, merged** | `4003614`, merged `--no-ff` into `master` as `79c016e` (local only, not pushed) |
 | 1 Simulation | `feat/phase-1-simulation` (from `48d0b1b`) | **Done, merged** | `d66d02a`, merged `--no-ff` into `master` as `925f6b1` (local only, not pushed) |
-| 2 Memory & rules | `feat/phase-2-memory-rules` (from `925f6b1`) | Implemented, awaiting human review | not merged |
-| 3–7 | — | Not started | |
+| 2 Memory & rules | `feat/phase-2-memory-rules` (from `925f6b1`) | **Done, merged** | merged `--no-ff` into `master` as `1d791c7` (local only) |
+| 3 Analyst | `feat/phase-3-agent` (from `1d791c7`) | **Done, merged** | merged `--no-ff` into `master` as `d1f875e` (local only, not pushed) |
+| 4 Dashboard | `feat/phase-4-dashboard` (from `d1f875e`) | Implemented, awaiting human review | not merged, not pushed |
+| 5–7 | — | Not started | |
 
 ## Phase 0 — 2026-12-09
 
@@ -60,7 +63,19 @@ Earlier figures in this file (~65 / ~105 / ~170 min) were my estimates, not meas
 
 **Human review:** approved 2026-12-09; merged to `master` (`1d791c7`).
 
-## Phase 3 — 2026-12-09 (in progress)
+## Phase 4 — 2026-12-09
+
+**Branch:** `feat/phase-4-dashboard` from `d1f875e`. **Plan approved** with answers: deps incl. openapi-typescript + @playwright/test + drift check; Render approach (push/deploy each need a separate yes); one billed Groq question in Edge; default mission D3 with one-click D2.
+
+**Built:** React console over the existing routes: shell (rail, top strip with mission picker, SIMULATION / REPLAY, mission clock, drone state, API status, reasoning-mode label), Overview (counters, simulated frame viewport, replay toolbar with play/step/batch/speed/scrubber/reset, inspection cursor separate from the watermark, open-incident panel), Incidents (filters, table, detail drawer with evidence, sink status, View on map), Frame Explorer (keyword/object/zone/time filters, pagination, lazy thumbnails, Episodes tab), AI Analyst (mode label per answer, three-dot pending, cancel, retry, citations that open real frames/alerts, on-demand summary), SVG property view, lazy token-free Cesium 3D with automatic SVG fallback. Typed DTOs generated from OpenAPI. Small backend change: `/api/health` reports the startup reasoning mode (provider name only).
+
+**Checks (actual):** `bash scripts/check.sh` (containers): ruff clean, pytest 175 passed, ESLint 0 errors (2 fast-refresh warnings), tsc strict, Vitest 20 passed (7 files), Vite build, OpenAPI drift check pass. Playwright (headless Chromium in `mcr.microsoft.com/playwright:v1.65.2-noble`, NOT Edge): 1 flow test passed (34.7 s). Docker image builds and passes smoke on `PORT=9000`. Edge 158 checks on dev and production builds (see EVALUATION).
+
+**Bugs found and fixed this phase:** reset left mounted views on the pre-reset snapshot (`removeQueries` detached observers; found by Playwright); reset refetched a not-yet-ingested frame (404); the "link not found" notice vanished after the URL rewrite; nav labels lost accessible names below 640 px; doubled "(restricted)" label.
+
+**Cuts:** Recharts (approved first cut); replay-timeline alert markers (alerts are listed in the panel and on the map instead). Nothing else cut; elapsed stayed under 120 min.
+
+## Phase 3 — 2026-12-09
 
 **Branch:** `feat/phase-3-agent` from `1d791c7`. `.env` now has both `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL` (checked by name only).
 

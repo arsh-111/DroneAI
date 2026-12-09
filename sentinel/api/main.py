@@ -28,6 +28,11 @@ log = logging.getLogger("sentinel.api")
 class Health(BaseModel):
     status: str
     version: str
+    # Startup reasoning mode for the console label (D-025): provider name only, never the model ID.
+    # Per-answer mode can still fall back (busy, rate_limited, ...); each answer carries its own.
+    reasoning_mode: str  # llm | deterministic
+    reasoning_provider: str | None
+    reasoning_reason: str | None
 
 
 class ErrorBody(BaseModel):
@@ -112,7 +117,14 @@ def create_app(
 
     @app.get("/api/health", response_model=Health)
     def health() -> Health:
-        return Health(status="ok", version=__version__)
+        rt = app.state.llm
+        return Health(
+            status="ok",
+            version=__version__,
+            reasoning_mode="llm" if rt.provider else "deterministic",
+            reasoning_provider=rt.provider_name,
+            reasoning_reason=rt.disabled_reason,
+        )
 
     app.include_router(scenarios.router)
     app.include_router(missions.router)
@@ -120,7 +132,11 @@ def create_app(
     app.include_router(analyst.router)
 
     # Unknown /api paths must be JSON 404s, never the SPA shell.
-    @app.api_route("/api/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
+    @app.api_route(
+        "/api/{rest:path}",
+        methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+        include_in_schema=False,
+    )
     def api_not_found(rest: str):
         raise StarletteHTTPException(404, "Unknown API route")
 

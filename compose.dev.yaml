@@ -12,6 +12,9 @@ services:
       UV_LINK_MODE: copy
       WATCHFILES_FORCE_POLLING: "true"
       SENTINEL_DATA_DIR: /app/data/runtime
+      # Dev never makes billed LLM calls unless explicitly enabled for an approved check:
+      #   SENTINEL_DEV_LLM_CAP=1.00 docker compose -f compose.dev.yaml up
+      LLM_SPEND_CAP_USD: ${SENTINEL_DEV_LLM_CAP:-0}
     env_file:
       - path: .env
         required: false
@@ -32,6 +35,22 @@ services:
       - node-modules:/app/frontend/node_modules
     ports: ["5173:5173"]
     depends_on: [api]
+  # Browser smoke (headless Chromium, NOT Edge). Shares the web container's network so the page
+  # origin stays http://localhost:5173 (no extra allowed origins). Run:
+  #   docker compose -f compose.dev.yaml run --rm e2e
+  e2e:
+    image: mcr.microsoft.com/playwright:v1.65.2-noble  # must match @playwright/test in package-lock
+    working_dir: /app/frontend
+    command: npx playwright test
+    network_mode: "service:web"
+    environment:
+      CI: "1"
+    volumes:
+      - ./frontend:/app/frontend
+      - node-modules:/app/frontend/node_modules
+      - ./artifacts:/app/artifacts
+    depends_on: [web]
+    profiles: [e2e]
 volumes:
   venv:
   uv-cache:

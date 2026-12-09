@@ -2,7 +2,7 @@
 
 Stateful, evidence-grounded security analyst over **simulated** drone frame descriptions and telemetry. React/TypeScript console + FastAPI + SQLite, one Docker image. All data is synthetic; this is not certified surveillance or a flight controller.
 
-Status: Phase 1 (simulation, storage, sessions) — see `docs/PROGRESS.md`.
+Status: Phase 4 (operations console) — see `docs/PROGRESS.md`.
 
 ## Configuration
 
@@ -19,6 +19,14 @@ Requirements: Docker with Compose v2+. Works the same on Windows with Applicatio
 docker compose -f compose.dev.yaml up      # UI http://localhost:5173  (API http://localhost:8010)
 scripts/check.sh                            # ruff, pytest, ESLint, tsc, Vitest, build — all in containers
 ```
+
+Browser smoke (headless Chromium in the Playwright image, against the running dev stack; dev is LLM-off by default):
+
+```bash
+docker compose -f compose.dev.yaml --profile e2e run --rm --no-deps e2e
+```
+
+To enable the live analyst in dev for an approved check: `SENTINEL_DEV_LLM_CAP=1.00 docker compose -f compose.dev.yaml up`.
 
 ## Local development without containers
 
