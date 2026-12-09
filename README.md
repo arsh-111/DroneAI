@@ -1,0 +1,57 @@
+# SentinelAI — Docked Drone Security Analyst (prototype)
+
+Stateful, evidence-grounded security analyst over **simulated** drone frame descriptions and telemetry. React/TypeScript console + FastAPI + SQLite, one Docker image. All data is synthetic; this is not certified surveillance or a flight controller.
+
+Status: Phase 0 scaffold (see `docs/PROGRESS.md`).
+
+## Configuration
+
+Copy `.env.example` to `.env` (git-ignored). `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` are read server-side only and are optional: without them the app runs in deterministic (no-LLM) mode.
+
+## Local development
+
+Requirements: uv ≥ 0.11, Python 3.11 (`uv python install 3.11`), Node 24 LTS, npm 11, Docker.
+
+```bash
+# backend (standard)
+uv sync
+uv run uvicorn sentinel.api.main:app --reload --port 8000
+uv run pytest && uv run ruff check .
+
+# frontend (standard)
+cd frontend && npm ci
+npm run dev            # http://localhost:5173, proxies /api -> 127.0.0.1:8000
+npm run lint && npm run typecheck && npm test && npm run build
+```
+
+### Windows with Application Control (this project's dev machine)
+
+A Windows Application Control policy blocks uv venv launchers and rolldown's native binding (see `docs/DECISIONS.md` D-004/D-005). Equivalent commands that respect the policy:
+
+```bash
+PY="$(uv python find 3.11 --no-project)"
+uv export --frozen --no-hashes --no-emit-project > "$TEMP/req.txt"
+uv pip install --python "$PY" --target .pydeps -r "$TEMP/req.txt"
+PYTHONPATH=".pydeps;." "$PY" -m pytest
+PYTHONPATH=".pydeps;." "$PY" -m ruff check .
+PYTHONPATH=".pydeps;." "$PY" -m uvicorn sentinel.api.main:app --port 8000
+
+# lint + typecheck run natively; vitest / vite build run in a Linux container:
+cd frontend && npm ci && npm run lint && npm run typecheck
+docker run --rm -v "$PWD:/src:ro" node:24-slim sh -c \
+  'mkdir /w && cd /src && tar cf - --exclude=node_modules --exclude=dist . | tar xf - -C /w && cd /w && npm ci && npx vitest run && npm run build'
+```
+
+For a containerized dev server, set `SENTINEL_API_PROXY` to the backend URL reachable from the container.
+
+## One-image run
+
+```bash
+docker build -t sentinelai .
+docker run --rm -p 8000:8000 --env-file .env sentinelai   # omit --env-file for no-key mode
+# http://localhost:8000  (health: /api/health; platform PORT env is respected)
+```
+
+## Docs
+
+`docs/FEATURE_SPEC.md` · `docs/ARCHITECTURE.md` · `docs/EVALUATION.md` · `docs/DECISIONS.md` · `docs/AI_USAGE.md` · `docs/PROGRESS.md`

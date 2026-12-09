@@ -1,0 +1,31 @@
+# secrets
+.env
+.env.*
+!.env.example
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+# node / build
+node_modules/
+frontend/dist/
+dist/
+# runtime data
+*.db
+*.sqlite
+*.sqlite3
+data/runtime/
+artifacts/tmp/
+# confidential assignment brief (never commit)
+*brief*
+*Brief*
+*.pdf
+# editor / os
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# local deps dir (Windows App Control blocks venv launchers; see docs/DECISIONS.md D-004)
+.pydeps/

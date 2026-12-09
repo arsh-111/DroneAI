@@ -1,0 +1,44 @@
+@import 'tailwindcss';
+
+/* Design tokens (CLAUDE.md §7). Severity colors are always paired with icon + label. */
+@theme {
+  --color-shell: #0b111b;
+  --color-panel: #121c2a;
+  --color-panel-2: #182435;
+  --color-line: #27364a;
+  --color-text: #e5edf7;
+  --color-muted: #9baec4;
+  --color-primary: #60a5fa;
+  --color-sev-info: #60a5fa;
+  --color-sev-warn: #f5b74a;
+  --color-sev-high: #f87171;
+  --color-sev-ok: #6fbf8e;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --radius-panel: 8px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--color-shell);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

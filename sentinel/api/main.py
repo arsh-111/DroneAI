@@ -1,0 +1,99 @@
+"""FastAPI app: /api routes, typed error envelope, and same-origin SPA hosting."""
+
+from __future__ import annotations
+
+import logging
+import uuid
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from sentinel import __version__
+from sentinel.config import settings
+
+log = logging.getLogger("sentinel.api")
+
+
+class Health(BaseModel):
+    status: str
+    version: str
+
+
+class ErrorBody(BaseModel):
+    code: str
+    message: str
+    request_id: str
+
+
+class ErrorResponse(BaseModel):
+    error: ErrorBody
+
+
+def _error(status: int, code: str, message: str, request: Request) -> JSONResponse:
+    body = ErrorResponse(
+        error=ErrorBody(code=code, message=message, request_id=request.state.request_id)
+    )
+    return JSONResponse(body.model_dump(), status_code=status)
+
+
+def create_app(static_dir: Path | None = None) -> FastAPI:
+    static_dir = (static_dir or settings.static_dir).resolve()
+    app = FastAPI(
+        title="SentinelAI API",
+        version=__version__,
+        docs_url="/api/docs",
+        redoc_url=None,
+        openapi_url="/api/openapi.json",
+    )
+
+    @app.middleware("http")
+    async def request_id(request: Request, call_next):
+        request.state.request_id = uuid.uuid4().hex
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = request.state.request_id
+        return response
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, exc: StarletteHTTPException):
+        code = {404: "not_found", 405: "method_not_allowed"}.get(exc.status_code, "http_error")
+        return _error(exc.status_code, code, str(exc.detail), request)
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request: Request, exc: RequestValidationError):
+        return _error(422, "validation_error", "Request validation failed", request)
+
+    @app.exception_handler(Exception)
+    async def unhandled(request: Request, exc: Exception):
+        log.exception("unhandled error request_id=%s", request.state.request_id)
+        return _error(500, "internal_error", "Internal server error", request)
+
+    @app.get("/api/health", response_model=Health)
+    def health() -> Health:
+        return Health(status="ok", version=__version__)
+
+    # Unknown /api paths must be JSON 404s, never the SPA shell.
+    @app.api_route("/api/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
+    def api_not_found(rest: str):
+        raise StarletteHTTPException(404, "Unknown API route")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str):
+        index = static_dir / "index.html"
+        if not index.is_file():
+            raise StarletteHTTPException(404, "Frontend build not found")
+        target = (static_dir / path).resolve()
+        if path and target.is_relative_to(static_dir) and target.is_file():
+            return FileResponse(target)
+        # A missing file-like path (has an extension) is a real 404, not the SPA shell.
+        if "." in Path(path).name:
+            raise StarletteHTTPException(404, "Static asset not found")
+        return FileResponse(index)
+
+    return app
+
+
+app = create_app()

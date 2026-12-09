@@ -1,0 +1,70 @@
+# AI-Assisted Workflow Log
+
+Tool: Claude Code (Claude Opus 5.5) in VS Code on Windows 11. The human owns architecture decisions, approves each phase plan and merge. Secrets are never recorded here.
+
+## Session 1 — 2026-12-09 — Phase 0
+
+### Human's first prompt (verbatim)
+
+```text
+Read CLAUDE.md fully, then docs/PROGRESS.md if it exists. Inspect the repository tree, current branch, git status, and the installed versions of git, Python, uv, Node, npm and Docker.
+
+We are starting Phase 0 (Requirements, design and initialization). Follow Section 0 of CLAUDE.md exactly:
+
+1. Do NOT write or modify any files yet.
+2. Present the Phase 0 Plan using the Phase Plan template from Section 0. It must cover:
+   - the 2-3 requirement feature spec
+   - the Mermaid architecture
+   - the initial data contracts and API contracts
+   - the alert policies and thresholds
+   - the dev/held-out fixture split and the evaluation protocol
+   - the spatial coordinate and altitude contract
+   - the 10-minute Cesium/Vite/WebGL feasibility check (what you will test and how)
+   - the exact scaffold you will create: React/Vite/TS shell, FastAPI /api/health, Vite proxy, lockfiles, ignore rules, Docker skeleton
+   - the git baseline and branch strategy (the repo may have no commits yet; tell me what you need from me)
+3. List every open question that needs my decision (hosting choice, whether I have an ANTHROPIC_API_KEY to use at runtime, threshold changes, stacked branches vs. merging each phase to main).
+4. Stop and wait for my approval. Do not start implementation until I say "approved".
+
+After I approve, implement only Phase 0, then give me the Phase Report from Section 0 and stop. Never continue into Phase 1 without my approval.
+
+For docs/AI_USAGE.md: record this prompt as my actual first prompt.
+```
+
+**AI output:** repo/tool inspection (Python 3.11 missing, no `gh`), Phase 0 plan with 9 open questions. No files written.
+
+### Human's approval and design decisions (verbatim, no secrets present)
+
+```text
+approved, with these answers:
+
+1. Hosting: Render (Docker web service). I will create the account before Phase 4.
+
+2. Runtime AI: I have put ANTHROPIC_API_KEY and ANTHROPIC_MODEL in the project's .env file.
+   - Read them from .env on the server side only (via config.py). Check only that they are present; never print, log, echo, commit or paste the key value anywhere, including docs, test output and the Phase Report.
+   - Make sure .env is in .gitignore BEFORE the baseline commit, and confirm with `git check-ignore .env`. Provide .env.example with empty values.
+   - Build the deterministic (no-LLM) path as a first-class mode, not an afterthought. It must work fully when the key is missing, invalid, rate-limited or the call times out, and the UI must label which mode answered.
+   - Because a key exists, the live-LLM gate (Phase 3) and Experiment C can be attempted. Do not make a live API call in Phase 0. Propose a conservative per-session call budget and a total spend cap in the Phase 3 plan and ask me to approve it.
+   - If the .env file is missing or the model name looks wrong, tell me; do not guess.
+
+3. Keep CLAUDE.md §5 numbers and your edge-case readings in section 5. Asia/Kolkata is fine.
+
+4. Merge each approved phase into master locally with --no-ff; the next phase branches from there. Do not push anything.
+
+5. Yes, run `uv python install 3.11`. Keep the 3.11 stack and Dockerfile.
+
+6. I will review the held-out labels in Phase 1 before they are frozen. Wait for my sign-off.
+
+7. The GitHub repo is private (confirmed). Still, do not push anything without my approval.
+
+8. Browser: Claude-in-Chrome is installed in Microsoft Edge, not Chrome. Use Microsoft Edge for ALL browser work: the Cesium feasibility spike, the WebGL check, the network-log check, shell/UI checks, and later the Playwright/e2e and screenshot work (use the Edge channel, e.g. msedge, where a browser must be launched). Record "Microsoft Edge <version>" as the test browser in docs. If Edge cannot be reached, mark the visual checks UNVERIFIED and give me manual steps; do not claim a pass.
+
+9. Treat master as main.
+
+Change before building: use the anchor lon -20.0000, lat -30.0000 (open South Atlantic, labeled SYNTHETIC) instead of 12.0/45.0. Keep ground ellipsoid height 50.0 m.
+
+Proceed with the Phase 0 scaffold and docs on feat/phase-0-architecture, commit locally, record my first prompt verbatim in docs/AI_USAGE.md (redact any secrets), update docs/DECISIONS.md with the Edge browser and API-key decisions, then give me the Phase Report and stop.
+```
+
+**Human corrections to the AI plan:** moved the synthetic anchor from 12.0/45.0 to -20.0/-30.0; mandated Edge (not Chrome) for all browser work; required the deterministic mode to be first-class; required held-out label sign-off before freezing.
+
+**AI implementation tasks (Phase 0):** scaffold (FastAPI health/errors/SPA hosting, React/Vite/TS shell, Vite proxy, lockfiles, ignore rules, Dockerfile), backend + frontend tests, Docker smoke test, Cesium feasibility spike in Edge, docs. Environment issues found and handled without bypassing OS policy: Windows App Control blocks venv launchers and rolldown's native binding (D-004, D-005); the Vite template's TS 7 + oxlint replaced with TS 6.0 + ESLint for typescript-eslint compatibility (D-006). Found `.env` lacks `ANTHROPIC_MODEL` — reported, not guessed.
