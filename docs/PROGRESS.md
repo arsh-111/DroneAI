@@ -1,9 +1,17 @@
 # Progress
 
+## Time budget (focused minutes)
+
+| Phase | Budget | Actual | Note |
+|---|---:|---:|---|
+| 0 | 30 | ~65 | +35: Windows App Control investigation (~20), Cesium static-copy fix, docs |
+| 1–7 | 690 | — | |
+| **Total** | **720** | **~65 used** | **~655 remaining** (35 over budget so far; to be absorbed by trimming P2/polish, not P0) |
+
 | Phase | Branch | Status | Notes |
 |---|---|---|---|
-| 0 Architecture | `feat/phase-0-architecture` (from `7ea22eb`) | Implemented, awaiting human review | Committed locally, not merged, not pushed |
-| 1 Simulation | — | Not started | Needs approval of Phase 0 merge + Phase 1 plan |
+| 0 Architecture | `feat/phase-0-architecture` (from `7ea22eb`) | **Done, merged** | `4003614`, merged `--no-ff` into `master` as `79c016e` (local only, not pushed) |
+| 1 Simulation | `feat/phase-1-simulation` (planned, from `79c016e`) | Plan awaiting approval | |
 | 2–7 | — | Not started | |
 
 ## Phase 0 — 2026-12-09
@@ -14,4 +22,6 @@
 
 **Blockers / caveats:** Windows App Control blocks venv launchers and rolldown native binding (workarounds D-004/D-005). `.env` has no `ANTHROPIC_MODEL` (needed before Phase 3). Native-Windows `vite dev` not possible on this machine.
 
-**Next gate:** human review of Phase 0 → approve `--no-ff` merge to `master` → Phase 1 plan (schemas, storage, simulation, renderer; held-out labels drafted for human sign-off).
+**Human review:** approved 2026-12-09; merged to `master` (`79c016e`). Human reported adding `ANTHROPIC_MODEL` to `.env`, but the saved file still contains only `ANTHROPIC_API_KEY` (checked by key name only) — open item before Phase 3.
+
+**Pre-Phase-1 environment check:** Pillow 13.0.0 installs and runs natively under App Control with the managed Python 3.11 (FreeType + WebP available; 960×540 render+save 68–87 ms warm, 1.2 s first cold load). Docker Compose v5.3.1 available.
