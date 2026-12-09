@@ -10,9 +10,9 @@ Method (human, Phase 1 review): phase time = wall clock between commits, includi
 | 1 | 75 | 33 | `79c016e` 12:09:30 → merge `925f6b1` 12:42:18 |
 | 2 | 90 | 36 | `925f6b1` 12:42:18 → merge `1d791c7` 13:18:24 |
 | 3 | 75 | 143 | `1d791c7` 13:18:24 → merge `d1f875e` 15:40:57, includes human reviews and the Groq switch |
-| 4 | 120 | 66 (to report) | `d1f875e` 15:40:57 → docs commit ~16:47, includes the Groq smoke review wait; merge pending |
+| 4 | 120 | 67 (to report) | `d1f875e` 15:40:57 → `5574e41` 16:48:04; merge pending |
 | 5–7 | 330 | — | |
-| **Total** | **720** | **292 used through Phase 3** | 428 remaining vs 450 budgeted for Phases 4–7 (22 min behind) |
+| **Total** | **720** | **359 used through Phase 4 (to report)** | 361 remaining vs 330 budgeted for Phases 5–7 (31 min ahead) |
 
 Earlier figures in this file (~65 / ~105 / ~170 min) were my estimates, not measurements, and overstated Phase 1; they are superseded by the commit spans above.
 
