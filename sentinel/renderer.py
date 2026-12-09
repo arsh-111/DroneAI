@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import io
 import textwrap
+import threading
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -120,7 +121,9 @@ class RenderCache:
             return p.read_bytes()
         data = render_frame(frame, timezone)
         p.parent.mkdir(parents=True, exist_ok=True)
-        tmp = p.with_suffix(".tmp")
+        tmp = p.with_suffix(
+            f".{threading.get_ident()}.tmp"
+        )  # concurrent renders never share a temp file
         tmp.write_bytes(data)
         tmp.replace(p)
         self._evict()

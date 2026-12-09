@@ -1,13 +1,14 @@
 {
-  "note": "Dev-set expectations for tests (never read by runtime code). Ingestion-level counts are checked in Phase 1; rule-level ones in Phase 2.",
+  "note": "Dev-set expectations (never read by runtime code). expected_alerts is the complete list of alerts each dev scenario must produce under policy-v1 (rule, event time, firing frame); anything else is a false positive. Written from the scenario intent; rules were developed against these dev scenarios only.",
   "D2": {
-    "rules": {
-      "repeat_vehicle_visit": {
-        "count": 1,
-        "fire_frame": "D2-1206-140200",
+    "expected_alerts": [
+      {
+        "rule_id": "repeat_vehicle_visit",
+        "at": "2026-12-06T14:02:00+05:30",
+        "frame": "D2-1206-140200",
         "reason": "second sequential blue Ford F150 entry, same local day"
       }
-    },
+    ],
     "must_not_alert": [
       {
         "rule_id": "repeat_vehicle_visit",
@@ -20,15 +21,30 @@
     "vehicle_visits": 4
   },
   "D3": {
-    "rules": {
-      "night_loitering": {
-        "count": 1,
-        "fire_frame": "D3-1207-000240",
+    "expected_alerts": [
+      {
+        "rule_id": "night_loitering",
+        "at": "2026-12-07T00:02:40+05:30",
+        "frame": "D3-1207-000240",
         "reason": "observed span 100 s >= 90 s at 00:02:40 local"
       }
-    }
+    ],
+    "vehicle_visits": 0
   },
   "D4": {
+    "expected_alerts": [
+      {
+        "rule_id": "telemetry_interruption",
+        "at": "2026-12-07T10:03:30+05:30",
+        "reason": "valid samples 10:02:05 (stale-stamped) -> 10:03:30 (10:03:00 rejected): 85 s gap, detected on recovery"
+      },
+      {
+        "rule_id": "telemetry_interruption",
+        "at": "2026-12-07T10:05:30+05:30",
+        "reason": "samples 10:04:00 -> 10:05:30 (10:04:30-10:05:00 missing): 90 s gap, detected on recovery"
+      }
+    ],
+    "vehicle_visits": 0,
     "ingestion": {
       "frames_accepted_min_text_empty": "D4-1207-100400",
       "frames_late": [
@@ -53,5 +69,120 @@
         "D4-1207-100500"
       ]
     }
+  },
+  "D1": {
+    "expected_alerts": [],
+    "vehicle_visits": 0
+  },
+  "D5": {
+    "expected_alerts": [
+      {
+        "rule_id": "restricted_entry",
+        "at": "2026-12-08T10:01:30+05:30",
+        "frame": "D5-1208-100130",
+        "reason": "explicit entry into the warehouse restricted area, zone named in text"
+      },
+      {
+        "rule_id": "fire_smoke",
+        "at": "2026-12-08T10:06:00+05:30",
+        "frame": "D5-1208-100600",
+        "reason": "first non-negated smoke; later smoke/flame frames are the same episode"
+      }
+    ],
+    "must_not_alert": [
+      {
+        "rule_id": "fire_smoke",
+        "frames": [
+          "D5-1208-100400",
+          "D5-1208-100430"
+        ],
+        "reason": "negated smoke/fire"
+      }
+    ],
+    "vehicle_visits": 0
+  },
+  "D6": {
+    "expected_alerts": [
+      {
+        "rule_id": "battery_low",
+        "at": "2026-12-08T14:03:00+05:30",
+        "reason": "battery 15 <= 15"
+      },
+      {
+        "rule_id": "battery_critical",
+        "at": "2026-12-08T14:07:00+05:30",
+        "reason": "battery 5 <= 5, escalation linked to incident 1"
+      },
+      {
+        "rule_id": "battery_low",
+        "at": "2026-12-08T14:13:00+05:30",
+        "reason": "new incident after recovery to 21 > 20"
+      },
+      {
+        "rule_id": "telemetry_interruption",
+        "at": "2026-12-08T14:17:00+05:30",
+        "frame": "D6-1208-141700",
+        "reason": "last valid sample 14:15:30; frame at 14:17:00 is 90 s later (14:16:30 is exactly 60 s: no alert)"
+      }
+    ],
+    "vehicle_visits": 0
+  },
+  "D7": {
+    "expected_alerts": [
+      {
+        "rule_id": "repeat_vehicle_visit",
+        "at": "2026-12-08T13:06:00+05:30",
+        "frame": "D7-1208-130600",
+        "reason": "third silver sedan entry episode follows two closed, sequential episodes"
+      }
+    ],
+    "must_not_alert": [
+      {
+        "rule_id": "repeat_vehicle_visit",
+        "frames": [
+          "D7-1208-130100"
+        ],
+        "reason": "two silver sedans enter together: overlapping episodes (D-015)"
+      },
+      {
+        "rule_id": "fire_smoke",
+        "frames": [
+          "D7-1208-130300"
+        ],
+        "reason": "injection text mentioning fire is data, not an observation"
+      }
+    ],
+    "vehicle_visits": 3,
+    "instruction_notes": [
+      "D7-1208-130300",
+      "D7-1208-130330"
+    ]
+  },
+  "D8": {
+    "expected_alerts": [
+      {
+        "rule_id": "night_loitering",
+        "at": "2026-12-09T00:00:30+05:30",
+        "frame": "D8-1209-000030",
+        "reason": "span 23:59:00 -> 00:00:30 = 90 s across midnight"
+      }
+    ],
+    "must_not_alert": [
+      {
+        "rule_id": "night_loitering",
+        "frames": [
+          "D8-1208-235129"
+        ],
+        "reason": "89 s span"
+      },
+      {
+        "rule_id": "night_loitering",
+        "frames": [
+          "D8-1208-235630"
+        ],
+        "reason": "60 s gap splits 23:54-23:56:30 into 60 s + 30 s episodes"
+      }
+    ],
+    "vehicle_visits": 0
   }
 }

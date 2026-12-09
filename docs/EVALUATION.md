@@ -12,7 +12,7 @@ data/scenarios/heldout/*.jsonl    runtime frames + telemetry, never used for tun
 data/evaluation/heldout_labels.json   expected incidents / episodes / visit counts
 ```
 
-**Dev (8; D1–D4 in Phase 1, D5–D8 in Phase 2):** normal day patrol; blue Ford F150 at garage ~12:00 + separate later visit; nighttime person at main gate ~00:01 for 100 s; short benign presence 60 s; smoke; battery 16 → 4 → 22; telemetry gap; duplicate/conflicting/out-of-order frames.
+**Dev (8):** D1 normal day patrol, benign activity, empty scenes; D2 blue Ford F150 at the garage ~12:00 plus a separate 14:02 visit, two white vans entering together; D3 night person at the main gate ~00:01 for 100 s; D4 duplicate/conflicting/late frames, stale/invalid/missing telemetry, empty text; D5 restricted-zone entry, negated smoke, real smoke at the dock; D6 battery 40 → 15 → 5 → 18 → 21 → 14 → 30 and a telemetry gap > 60 s that recovers; D7 two silver sedans entering together, multi-object frames, unknown attributes, prompt-injection text, a later sequential sedan entry; D8 night gate presence of 89 s (no alert), a 60 s gap split (no alert) and 90 s across midnight (alert). Complete expected alert lists: `data/evaluation/dev_expectations.json`.
 
 **Held-out (8, frozen v1):** H1 matching truck visits, H2 89 vs 90 s, H3 gap split, H4 simultaneous similar vans, H5 negation + restricted entry + smoke, H6 midnight + prompt injection, H7 battery recovery/relapse + telemetry gap, H8 daytime gate presence + local-day boundary. 311 frames, 8 expected alerts.
 
@@ -26,10 +26,22 @@ data/evaluation/heldout_labels.json   expected incidents / episodes / visit coun
 
 Frozen held-out set: v1, see `docs/HELDOUT_REVIEW.md` and `data/evaluation/MANIFEST.sha256` (D-013).
 
+## Development discipline and blindness disclosure (Phase 2)
+
+- Rules and the perception lexicon were developed and tuned on dev scenarios only; held-out files were not opened in Phase 2. Held-out runs are gated by the frozen policy hash (D-019); any tuning after the first held-out run makes it exploratory.
+- **Not a blind evaluation:** the same author (Claude, with human review) wrote the held-out wording/labels in Phase 1 and the parser and rules in Phase 2. Knowledge of the held-out phrasing can leak into the lexicon even without opening the files, so Phase 5 results measure consistency with predeclared semantics on synthetic text, not generalization to independent descriptions.
+- Dev scores (e.g. `artifacts/evaluation/phase2_dev_run.json`, whose raw `f1` field reads 1.0 for the stateful system) are **development checks** on the data the rules were built against. They are never presented as accuracy.
+- H7's label and timing fields were read once for a human-requested paper check (D-022); the held-out set was not run.
+
+## Documented failure cases (for the report)
+
+- **D7 ambiguous association (Phase 2):** at 13:02:00 "A vehicle of unknown colour is parked near the garage" has no stated type or colour, so it is compatible with both active silver-sedan tracks. The tracker attaches it to the most recent one (T0002) and flags both tracks `ambiguous` instead of opening a separate provisional track. Consequence: T0002's episode is extended by 30 s on evidence that may describe a different vehicle; no alert changes in D7, but a vehicle dwell or visit-duration rule would inherit the error. Conservative alternative not taken: open a separate provisional track whenever more than one candidate exists.
+
 ## Experiment A (required) — stateless vs stateful
 
 - Same held-out scenarios and identical perception outputs for both systems.
-- **Stateless baseline:** flags each nighttime gate-presence frame (no duration state); counts each entry observation as a visit (no episode consolidation). Same rule set otherwise; not deliberately crippled.
+- **Stateless baseline** (`sentinel/evaluation.py:stateless_predictions`): reads the stateful run's stored observations and telemetry, so perception output is byte-identical. Same predicates, zones, thresholds, night hours and event ordering (telemetry before a frame at the same time); only memory across frames is removed: each nighttime gate-presence frame flags loitering (no duration), each matching vehicle entry observation after the first counts as a repeat (no episodes, no overlap logic), restricted entry / smoke are flagged per frame, battery per sample, telemetry gap per event inside it. At most one prediction per rule and frame.
+- **Why it is fair:** everything decidable from a single frame or sample is decided exactly as in the stateful system; the only difference is cross-frame state, which is what Experiment A measures. It is not weakened elsewhere (one ordering bug that made it look worse was found and fixed in Phase 2 before any held-out run).
 - **Matching:** one-to-one by mission, rule, zone/episode, with event-time tolerance of one frame interval (30 s). Unmatched predictions (incl. duplicates) = FP; unmatched truths = FN.
 - **Metrics:** precision, recall, F1, duplicate alerts, absolute distinct-visit count error, time-to-alert split into event-time threshold delay and processing delay. Undefined metrics (0/0) are reported as `n/a` with raw counts. Small-sample caveat stated.
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 import uuid
 from pathlib import Path
 
@@ -13,9 +14,12 @@ from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from sentinel import __version__
+from sentinel.alerts import AlertSink, LocalLogSink
 from sentinel.api.dependencies import SessionLimits, SessionManager
-from sentinel.api.routes import scenarios
+from sentinel.api.routes import missions, records, scenarios
+from sentinel.api.routes.missions import StaleRevision
 from sentinel.config import settings
+from sentinel.renderer import RenderCache
 
 log = logging.getLogger("sentinel.api")
 
@@ -46,6 +50,7 @@ def create_app(
     static_dir: Path | None = None,
     data_dir: Path | None = None,
     limits: SessionLimits | None = None,
+    sink: AlertSink | None = None,
 ) -> FastAPI:
     static_dir = (static_dir or settings.static_dir).resolve()
     data_dir = data_dir or settings.data_dir
@@ -57,6 +62,11 @@ def create_app(
         openapi_url="/api/openapi.json",
     )
     app.state.sessions = SessionManager(data_dir / "sessions", limits or SessionLimits())
+    app.state.renders = RenderCache(data_dir / "render_cache")  # immutable synthetic assets only
+    app.state.sink = sink or LocalLogSink()
+    app.state.mission_locks = {}
+    app.state.mission_locks_guard = threading.Lock()
+    app.state.allowed_origins = settings.allowed_origins
 
     @app.middleware("http")
     async def request_id(request: Request, call_next):
@@ -67,10 +77,26 @@ def create_app(
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, exc: StarletteHTTPException):
-        code = {404: "not_found", 405: "method_not_allowed", 503: "unavailable"}.get(
-            exc.status_code, "http_error"
-        )
+        code = {
+            403: "forbidden",
+            404: "not_found",
+            405: "method_not_allowed",
+            409: "conflict",
+            503: "unavailable",
+        }.get(exc.status_code, "http_error")
         return _error(exc.status_code, code, str(exc.detail), request)
+
+    @app.exception_handler(StaleRevision)
+    async def stale_revision(request: Request, exc: StaleRevision):
+        body = ErrorResponse(
+            error=ErrorBody(
+                code="stale_revision",
+                message="Mission revision changed; current snapshot attached",
+                request_id=request.state.request_id,
+            )
+        ).model_dump()
+        body["snapshot"] = exc.snapshot.model_dump(mode="json")
+        return JSONResponse(body, status_code=409)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc: RequestValidationError):
@@ -86,6 +112,8 @@ def create_app(
         return Health(status="ok", version=__version__)
 
     app.include_router(scenarios.router)
+    app.include_router(missions.router)
+    app.include_router(records.router)
 
     # Unknown /api paths must be JSON 404s, never the SPA shell.
     @app.api_route("/api/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])

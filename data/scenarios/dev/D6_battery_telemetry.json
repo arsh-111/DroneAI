@@ -1,0 +1,75 @@
+{
+  "scenario_id": "D6",
+  "title": "Battery low, critical, recovery, relapse; telemetry gap over 60 s that recovers",
+  "split": "dev",
+  "property_id": "prop-1",
+  "property_version": 1,
+  "timezone": "Asia/Kolkata",
+  "seed": 206,
+  "cadence_s": 30,
+  "start": "2026-12-08T14:00:00+05:30",
+  "end": "2026-12-08T14:20:00+05:30",
+  "patrol_windows": [
+    [
+      "2026-12-08T14:00:00+05:30",
+      "2026-12-08T14:20:00+05:30"
+    ]
+  ],
+  "battery": [
+    [
+      "2026-12-08T14:00:00+05:30",
+      40
+    ],
+    [
+      "2026-12-08T14:03:00+05:30",
+      15
+    ],
+    [
+      "2026-12-08T14:05:00+05:30",
+      9
+    ],
+    [
+      "2026-12-08T14:07:00+05:30",
+      5
+    ],
+    [
+      "2026-12-08T14:09:00+05:30",
+      18
+    ],
+    [
+      "2026-12-08T14:10:00+05:30",
+      21
+    ],
+    [
+      "2026-12-08T14:13:00+05:30",
+      14
+    ],
+    [
+      "2026-12-08T14:15:00+05:30",
+      30
+    ]
+  ],
+  "telemetry_missing": [
+    [
+      "2026-12-08T14:16:00+05:30",
+      "2026-12-08T14:17:30+05:30"
+    ]
+  ],
+  "filler": [
+    "Driveway clear, no activity.",
+    "Perimeter fence intact; no people or vehicles visible.",
+    "Garage area quiet.",
+    "Dock pad clear.",
+    "No activity along the perimeter."
+  ],
+  "frames": [
+    {
+      "at": "2026-12-08T14:08:00+05:30",
+      "text": "Drone holding over the driveway; no people or vehicles visible."
+    },
+    {
+      "at": "2026-12-08T14:17:00+05:30",
+      "text": "Perimeter quiet; no activity."
+    }
+  ]
+}

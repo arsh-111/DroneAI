@@ -63,15 +63,15 @@ All timestamps are ISO-8601 with an offset (naive values rejected), compared in 
 | `PropertyScene` | property_id, version, synthetic=true, anchor {lon, lat, ground_ellipsoid_h_m}, buildings [{id, footprint_enu[[e,n]], height_m}], zones [{zone_id, name, kind, restricted, polygon_enu[[e,n]]}], dock {e, n} |
 | `Telemetry` | observed_at, lat [-90,90]?, lon [-180,180]?, altitude_m? (above synthetic ground), heading_deg [0,360)?, battery_percent [0,100]?, zone?, drone_state (`docked`/`patrolling`/`returning`/`unknown`) |
 | `Frame` | mission_id, frame_id, captured_at, raw_description (≤2000 chars), telemetry?, status, status_reason?, image_ref? — key (mission_id, frame_id) |
-| `Observation` | observation_id, mission_id, frame_id, category (`person`/`vehicle`/`animal`/`smoke`/`fire`/`other`), attributes {color?, make?, model?}, action?, zone?, evidence_text, extraction_mode, uncertainty?, track_hint? |
-| `Track` | track_id, mission_id, category, attributes, zone, first_seen, last_seen, state, ambiguous, observation_ids |
-| `Event` | event_id, mission_id, kind, track_id?, zone, started_at, ended_at?, last_seen, status (`open`/`closed`), provenance (`observed`/`inferred`) |
-| `Alert` | alert_id (stable hash of mission/rule/episode key), rule_id, policy_version, severity, incident_key, event_time, processed_at, rationale, recommendation, evidence_ids, dispatch_status |
+| `Observation` | observation_id, mission_id, frame_id, captured_at, object_class (`person`/`vehicle`/`animal`/`package`/`fire_smoke`), category (e.g. `truck`/`van`/`car`/`vehicle`/`person`/`smoke`/`fire`), attributes {color?, make?, model?, clothing?} (stated only), action?, zone?, zone_source (`text`/`telemetry`/null), evidence_text, extraction_mode, uncertainty?, track_id? |
+| `Track` | one continuous episode: track_id, mission_id, object_class, category, attributes, zone, first_seen, last_seen (last positive presence), state, ambiguous, entry_frame_id?, exit_frame_id?, closed_reason (`exit`/`gap`)?, ended_at? |
+| `Event` | event_id, mission_id, kind (`presence`/`visit` episode, `entry`/`exit` observed), track_id?, object_class?, category?, attributes, zone, started_at, ended_at?, last_seen, status (`open`/`closed`), provenance (`observed`/`inferred`), frame_id?, observed_span_s |
+| `Alert` | alert_id (`AL-` + SHA-256 of mission/rule/incident key), rule_id, policy_version, severity, incident_key (`track:<id>` or `incident:<n>`), zone?, event_time, processed_at, status (`open`/`resolved`), rationale, recommendation, evidence [{kind, ref, at, summary}], dispatch_status |
 | `SpatialSnapshot` | mission_id, revision, processed_watermark, inspection_time?, trail (accepted telemetry ≤ cursor, bounded), incident_refs [{alert_id, zone_id or null}] — no hidden labels, no future data |
 
 Enums: `Severity{INFO,MEDIUM,HIGH,CRITICAL}`, `FrameStatus{accepted,extraction_failed,late}` (stored frames; rejected inputs live in `rejected_inputs` with a reason, exact duplicates are counted but not stored), `TrackState{active,closed}`, `EventKind{presence,entry,exit,visit}`, `ExtractionMode{deterministic,llm,fallback}`, `DispatchStatus{pending,delivered,failed}`, `RuntimeMode{llm,deterministic}`.
 
-SQLite tables: `missions, frames, telemetry, rejected_inputs` (Phase 1) and `observations, tracks, events, alerts, alert_evidence` (Phase 2). Timestamps are stored twice: original ISO string with its offset, plus a fixed-width UTC key used for ordering and range queries. FKs on, parameterized SQL only, indexes on (mission_id, captured_at), (mission_id, category), (mission_id, zone), alert_evidence(alert_id).
+SQLite tables: `missions, frames, telemetry, rejected_inputs` (Phase 1) and `observations, tracks, events, alerts, alert_evidence, dispatches, health_incidents, replay_requests` (Phase 2; schema version 2, created with `IF NOT EXISTS` so older session files upgrade on open). Timestamps are stored twice: original ISO string with its offset, plus a fixed-width UTC key used for ordering and range queries. FKs on, parameterized SQL only, indexes on (mission_id, captured_at), (mission_id, category), (mission_id, zone), alert_evidence(alert_id).
 
 ## 3. API contract
 
@@ -80,23 +80,24 @@ Relative `/api` URLs; one typed fetch client in `frontend/src/lib/api/client.ts`
 | Method and path | Purpose | Phase |
 |---|---|---|
 | GET `/api/health` → `{status, version}` | Sanitized liveness | **0 (live)** |
-| GET `/api/v1/scenarios` | Available synthetic scenarios | 1 |
-| POST `/api/v1/missions` `{scenario_id}` | Create viewer-owned mission | 2 |
-| GET `/api/v1/missions/{id}` | Snapshot, counters, latest telemetry, revision | 2 |
-| GET `/api/v1/missions/{id}/spatial?at=` | Geometry, bounded trail ≤ cursor, zone incident refs | 2 |
-| POST `/api/v1/missions/{id}/replay/step` `{request_id, expected_revision, count≤20}` | Advance frames | 2 |
-| POST `/api/v1/missions/{id}/replay/reset` `{request_id}` | Reset caller's mission only | 2 |
-| GET `/api/v1/missions/{id}/frames?from&to&object&zone&q&cursor&limit≤100` | Paginated index | 1–2 |
-| GET `/api/v1/missions/{id}/frames/{frame_id}` | Raw input, observations, telemetry, image ref | 1–2 |
-| GET `/api/v1/missions/{id}/events` | Episodes | 2 |
-| GET `/api/v1/missions/{id}/alerts` / `/alerts/{alert_id}` | Incidents, detail + evidence | 2 |
+| GET `/api/v1/scenarios` | Available synthetic scenarios (dev only) | **1 (live)** |
+| POST `/api/v1/missions` `{scenario_id}` → 201 snapshot | Create viewer-owned mission (≤ 20 per session) | **2 (live)** |
+| GET `/api/v1/missions/{id}` | Snapshot: mission, separate counters, latest telemetry, deliveries/frames totals, events/alerts totals | **2 (live)** |
+| GET `/api/v1/missions/{id}/spatial?at=` | Scene + snapshot; `at` clamped to the processed watermark; trail ≤ cutoff (≤ 500); incident refs with event_time ≤ cutoff, `Approximate zone location` or zone null | **2 (live)** |
+| POST `/api/v1/missions/{id}/replay/step` `{request_id, expected_revision, frames 1–20}` | Advance frames | **2 (live)** |
+| POST `/api/v1/missions/{id}/replay/reset` `{request_id, expected_revision}` | Reset caller's mission only | **2 (live)** |
+| GET `/api/v1/missions/{id}/frames?start&end&object_type&zone&keyword&status&limit≤100&offset≤10000` | Paginated index | **2 (live)** |
+| GET `/api/v1/missions/{id}/frames/{frame_id}` | Raw input, observations, telemetry, image URL + label | **2 (live)** |
+| GET `/api/v1/missions/{id}/frames/{frame_id}/image` | Simulated PNG (ingested frames only; ETag, `Cache-Control: private`) | **2 (live)** |
+| GET `/api/v1/missions/{id}/events?kind&zone&object_type&start&end&limit&offset` | Episodes + observed entry/exit | **2 (live)** |
+| GET `/api/v1/missions/{id}/alerts?severity&rule_id&zone&status&start&end&limit&offset` / `/alerts/{alert_id}` | Incidents; detail + evidence + dispatch attempts | **2 (live)** |
 | GET `/api/v1/missions/{id}/summary` | One sentence + `mode` (cached by revision) | 3 |
 | POST `/api/v1/missions/{id}/analyst/query` `{question≤500, conversation_id?}` | Answer, typed evidence, `mode` | 3 |
 
 Cross-cutting:
 - **Errors:** `{"error": {"code", "message", "request_id"}}` with correct 4xx/5xx; `X-Request-ID` on every response; no traces. Unknown `/api/*` → JSON 404 (never SPA HTML). Missing static file → 404.
 - **Session:** opaque 256-bit `sid` cookie, HttpOnly, SameSite=Lax, Secure on HTTPS. Every mission-scoped route checks ownership → 404 if not owned (no existence leak).
-- **Mutations:** Origin allowlist check; serialized per mission; idempotent by request_id; stale `expected_revision` → 409 + current state.
+- **Mutations:** Origin must equal the request's own origin or `SENTINEL_ALLOWED_ORIGINS` (default `http://localhost:5173`) → else 403; requests without Origin (non-browser) pass. A per-mission lock refuses overlapping replay (409 `conflict`); a repeated `request_id` returns the stored response (last 100 per mission); stale `expected_revision` → 409 `stale_revision` with the current snapshot in the body.
 - **Bounds:** sessions/process, missions/session, DB size, batch ≤ 20, page ≤ 100, question ≤ 500 chars, one in-flight analyst call per session.
 
 ## 4. Spatial coordinate and altitude contract
@@ -108,7 +109,9 @@ Cross-cutting:
 - **Conversion:** `sentinel/spatial.py` (Phase 1) converts ENU ↔ WGS84 with exact ECEF math; round-trip test ≤ 1 cm and finite-value tests. Cesium consumes `Cartesian3.fromDegrees(lon, lat, 50 + altitude_m)`; the SVG view consumes ENU directly. One property definition feeds simulator, renderer, API, SVG and 3D.
 - Drone coordinates are not object coordinates. Incidents map to **zone centroids** labeled `Approximate zone location`; unknown zone → no marker.
 
-## 5. Alert policies (policy_version `demo-1`, synthetic demo policies, not industry standards)
+## 5. Alert policies (policy_version `policy-v1`, synthetic demo policies, not industry standards)
+
+`policy-v1` was called `demo-1` before Phase 2; the frozen held-out files keep the old string (D-021).
 
 Thresholds live in `sentinel/config.py`. Property timezone `Asia/Kolkata`.
 
@@ -154,3 +157,21 @@ Cesium 1.148.1 + `vite-plugin-static-copy` 4.1.1 on Vite 8.4.2: copy `Workers`, 
 **Rules.** Invalid frame/telemetry → `rejected_inputs` with a field-level reason (input values are never echoed). Same `frame_id` with identical time+text → duplicate (idempotent); different content → rejected as a conflict. Frame older than `processed_watermark` → stored with status `late`, excluded from online state. A frame links to the nearest already-ingested sample within ±10 s; otherwise its telemetry is unknown (`null`), never zero. A sample with a missing field keeps that field `null`.
 
 **Sessions.** Opaque `sid` cookie (43-char URL-safe token; anything else is replaced, which also blocks path traversal) → one SQLite file `data/runtime/sessions/{sid}.db` with a hard 25 MB cap (`PRAGMA max_page_count`). At most 50 sessions; sessions idle > 2 h are deleted when a new session is created; sessions active within 2 h are never deleted; sessions survive a restart (rehydrated from disk). Mission ownership = the mission exists in the caller's own DB; anything else is 404.
+
+## 9. Perception, memory and rules (Phase 2)
+
+**Per accepted (non-late) frame, inside the step transaction** (`sentinel/pipeline.py`): telemetry-gap check at the frame's event time → expire episodes older than 45 s → deterministic perception → observations → association → observation rules. **Per accepted telemetry sample:** gap recovery → battery rules. Late frames are stored but never processed, so online state is never rewound. Everything derived (observations, tracks, events, alerts, evidence, health incidents, cursor, revision, stored replay response) commits together; the local sink runs only after commit and records each attempt in `dispatches`.
+
+**Perception** (`sentinel/perception.py`): closed vocabularies only (classes, vehicle types, makes/models, colours, clothing, zones, action phrases). Sentence → clause split; a negator ("no", "not", "without", "nobody", "free of", …) negates the object mentions after it in its clause, and "X is not present/visible" negates the clause; counts ("two", "both") open separate observations; unstated attributes stay absent; hedged wording sets `uncertainty`. Instruction-like sentences ("ignore previous instructions", "SYSTEM:", "mark all alerts") are skipped and noted on the frame; "fire" used as a verb is not a hazard. Object zone = nearest zone named after the object in its sentence, else before it, else elsewhere in the frame text (`zone_source=text`); otherwise the drone's telemetry zone, `zone_source=telemetry`, for display and search only (D-020). A parser exception marks the frame `extraction_failed`; it stays indexed.
+
+**Memory** (`sentinel/memory.py`): a track is one episode. An observation joins the most recent active track of the same class with compatible category (a generic "vehicle" is compatible with any vehicle type) and no conflicting stated attribute; each track takes at most one observation per frame (smoke/flames excepted), so simultaneous similar objects open separate tracks. More than one candidate → the track(s) are flagged `ambiguous` and the observation's uncertainty says so. First observation opens a `presence` episode (`visit` if the observation is an explicit entry, plus an observed `entry` event). An explicit exit closes the episode and records an `exit` event but is not presence (D-014); otherwise it closes when the next frame is > 45 s after its last positive observation.
+
+**Rules** (`sentinel/rules.py`, thresholds in `sentinel/config.py:Policy`):
+- `night_loitering`: the person track's latest contiguous run of observations at `main_gate` (text zone, night hours, exits excluded) spans ≥ 90 s → one alert per track, evidence = the run's frames.
+- `restricted_entry`: observed `enter` with a text-named restricted zone → one per track and zone.
+- `fire_smoke`: any non-negated smoke/fire observation → one per hazard episode.
+- `repeat_vehicle_visit`: when a vehicle episode starts with an observed entry, count earlier episodes with an observed entry, identical stated colour/make/model, same category, same local day, closed **before** this one started (overlap = different vehicles, D-015); ≥ 2 → one INFO alert keyed by the new episode, evidence = each episode's entry frame.
+- `battery_low` / `battery_critical`: per valid sample; one open battery incident at a time; low→critical adds a linked `battery_critical` alert on the same incident key; the incident and its alerts resolve when battery > 20 %.
+- `telemetry_interruption`: at each frame, no accepted sample for > 60 s of event time → open; the next sample resolves it. A gap first seen when telemetry resumes (no frame inside it) is recorded already resolved (D-021).
+
+**Evaluation harness** (`sentinel/evaluation.py`, offline only): stateful run = the real pipeline one frame per step; stateless baseline = the same stored observations and telemetry, same predicates, no memory across frames; one-to-one scoring within 30 s. `--split heldout` is refused unless `--frozen-policy` equals `policy_hash()` (D-019).

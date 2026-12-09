@@ -20,6 +20,8 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
 COPY sentinel/ ./sentinel/
+# Runtime inputs only: dev scenarios. Held-out scenarios and all labels stay out of the image.
+COPY data/scenarios/dev/ ./data/scenarios/dev/
 COPY --from=web /web/dist ./static
 RUN useradd --create-home --uid 10001 app && mkdir -p /app/data/runtime && chown -R app /app/data
 USER app
