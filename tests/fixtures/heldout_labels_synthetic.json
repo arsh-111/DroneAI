@@ -1,0 +1,46 @@
+{
+  "label_version": 1,
+  "status": "synthetic test fixture: made up for loader tests, not derived from the real labels",
+  "policy_version": "demo-1",
+  "timezone": "Asia/Kolkata",
+  "frame_id_format": "{scenario}-{MMDD}-{HHMMSS}",
+  "matching": {
+    "key": ["scenario", "rule_id", "zone"],
+    "fire_tolerance_s": 30,
+    "unmatched_prediction": "false positive",
+    "unmatched_expected": "false negative"
+  },
+  "scenarios": {
+    "X1": {
+      "expected_alerts": [
+        {
+          "evidence_frames": ["X1-0101-100000", "X1-0101-100030"],
+          "fire_frame": "X1-0101-100030",
+          "fire_window": ["2027-01-01T10:00:00+05:30", "2027-01-01T10:01:00+05:30"],
+          "rule_id": "restricted_entry",
+          "severity": "HIGH",
+          "zone": "warehouse"
+        },
+        {
+          "evidence_frames": [],
+          "fire_frame": "X1-0101-110000",
+          "fire_window": ["2027-01-01T10:59:30", "2027-01-01T11:00:30"],
+          "incident": "made-up",
+          "note": "naive times use the label timezone",
+          "rule_id": "battery_low",
+          "severity": "HIGH",
+          "zone": null
+        }
+      ],
+      "expected_counts": {"alerts": 2, "person_episodes": 1, "vehicle_visits": 0},
+      "expected_episodes": [],
+      "must_not_alert": [{"frames": ["X1-0101-100100"], "reason": "made up", "rule_id": "fire_smoke"}]
+    },
+    "X2": {
+      "expected_alerts": [],
+      "expected_counts": {"alerts": 0, "person_episodes": 0, "vehicle_tracks": 2, "vehicle_visits": 3},
+      "expected_episodes": []
+    }
+  },
+  "episode_semantics": "made up"
+}

@@ -13,9 +13,11 @@ Usage: python -m sentinel.evaluation --split dev [--out artifacts/evaluation/dev
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import platform
 import sqlite3
+import subprocess
 import sys
 import time
 from dataclasses import dataclass
@@ -30,6 +32,11 @@ from sentinel.rules import RESTRICTED_ZONES, is_night
 from sentinel.simulator import list_scenarios
 
 DEV_EXPECTATIONS = ROOT / "data" / "evaluation" / "dev_expectations.json"
+HELDOUT_LABELS = ROOT / "data" / "evaluation" / "heldout_labels.json"
+MANIFEST = ROOT / "data" / "evaluation" / "MANIFEST.sha256"
+FREEZE = ROOT / "artifacts" / "evaluation" / "freeze.json"
+HEALTH_RULES = frozenset({"battery_low", "battery_critical", "telemetry_interruption"})
+LABEL_POLICY_ALIASES = {"demo-1", POLICY.version}  # D-021: frozen labels say demo-1 = policy-v1
 TOLERANCE_S = 30.0  # one frame interval (predeclared, EVALUATION.md)
 
 
@@ -41,6 +48,7 @@ class Pred:
     ref: str | None = None
     processing_ms: float | None = None
     zone: str | None = None  # part of the matching key; None for health rules (D-022)
+    window: tuple[datetime, datetime] | None = None  # held-out labels: inclusive fire window
 
 
 # ---- systems ------------------------------------------------------------------------------------
@@ -177,7 +185,9 @@ def _prf(tp: int, fp: int, fn: int) -> dict:
 
 
 def score(preds: list[Pred], truths: list[Pred], tolerance_s: float = TOLERANCE_S) -> dict:
-    """One-to-one greedy matching by (scenario, rule, zone) within the tolerance, earliest first.
+    """One-to-one greedy matching by (scenario, rule, zone), earliest first.
+
+    A truth with a `window` matches predictions inside it (inclusive); otherwise within the tolerance.
 
     Zone is part of the key (D-022): an alert in the wrong zone is a FP plus a FN, not a TP.
     Health rules carry zone None on both sides.
@@ -191,7 +201,8 @@ def score(preds: list[Pred], truths: list[Pred], tolerance_s: float = TOLERANCE_
             if i in used or _key(t) != _key(p):
                 continue
             d = abs((p.at - t.at).total_seconds())
-            if d <= tolerance_s and (best is None or d < best[1]):
+            ok = t.window[0] <= p.at <= t.window[1] if t.window else d <= tolerance_s
+            if ok and (best is None or d < best[1]):
                 best = (i, d)
         if best is None:
             unmatched_preds.append(p)
@@ -244,15 +255,104 @@ def dev_truths() -> tuple[list[Pred], dict[str, int]]:
     return truths, visits
 
 
+class LabelError(ValueError):
+    """Held-out labels failed validation. Messages never contain label values."""
+
+
+def _label_time(text: str, tz: ZoneInfo) -> datetime:
+    t = datetime.fromisoformat(text)
+    return t if t.tzinfo else t.replace(tzinfo=tz)
+
+
+def load_heldout_truths(
+    path: Path = HELDOUT_LABELS, scenario_ids: set[str] | None = None
+) -> tuple[list[Pred], dict[str, int]]:
+    """Labels -> truths. Written from key names and types only (D-028); no label values were read."""
+    lab = json.loads(path.read_text("utf-8"))
+    if lab.get("policy_version") not in LABEL_POLICY_ALIASES:
+        raise LabelError("label policy_version is not policy-v1 or its demo-1 alias")
+    key = set(lab["matching"]["key"])
+    if not {"rule_id", "zone"} <= key:
+        raise LabelError("label matching key does not include rule_id and zone")
+    if scenario_ids is not None and set(lab["scenarios"]) != scenario_ids:
+        raise LabelError("label scenarios differ from the scenario files")
+    tz = ZoneInfo(lab["timezone"])
+    truths: list[Pred] = []
+    visits: dict[str, int] = {}
+    for sid, sc in lab["scenarios"].items():
+        visits[sid] = sc["expected_counts"]["vehicle_visits"]
+        for a in sc["expected_alerts"]:
+            if a["rule_id"] not in HEALTH_RULES and a["zone"] is None:
+                raise LabelError("an object-rule alert has no zone")
+            start, end = (_label_time(x, tz) for x in a["fire_window"])
+            if not start <= end:
+                raise LabelError("a fire window ends before it starts")
+            truths.append(
+                Pred(
+                    sid,
+                    a["rule_id"],
+                    start + (end - start) / 2,
+                    a["fire_frame"],
+                    None,
+                    a["zone"],
+                    (start, end),
+                )
+            )
+    return truths, visits
+
+
+def _git(*args: str) -> str:
+    return subprocess.run(  # noqa: S603 - offline tool; fixed git subcommands, no user input
+        ["git", *args],  # noqa: S607 - git from PATH, as in scripts/check.sh
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+
+
+def manifest_ok(manifest: Path = MANIFEST) -> bool:
+    for line in manifest.read_text("utf-8").splitlines():
+        if line.strip():
+            digest, name = line.split(maxsplit=1)
+            f = ROOT / name.lstrip("*")
+            if not f.is_file() or hashlib.sha256(f.read_bytes()).hexdigest() != digest:
+                return False
+    return True
+
+
+def heldout_refusal(frozen_policy: str | None, freeze_path: Path = FREEZE) -> str | None:
+    """Why a held-out run must not start, or None. Order: cheapest and most basic first."""
+    if not freeze_path.is_file():
+        return "freeze.json does not exist"
+    rel = freeze_path.relative_to(ROOT).as_posix()
+    try:
+        _git("ls-files", "--error-unmatch", rel)
+    except subprocess.CalledProcessError:
+        return "freeze.json is not committed"
+    if _git("status", "--porcelain"):
+        return "working tree is not clean"
+    freeze = json.loads(freeze_path.read_text("utf-8"))
+    if _git("rev-parse", "HEAD:sentinel") != freeze.get("sentinel_tree"):
+        return "sentinel/ tree hash differs from freeze.json"
+    if policy_hash() != freeze.get("policy_hash") or frozen_policy != freeze.get("policy_hash"):
+        return "policy hash differs from freeze.json or --frozen-policy"
+    if not manifest_ok():
+        return "label MANIFEST.sha256 check failed"
+    return None
+
+
 def run(split: str) -> dict:
-    if split != "dev":
-        raise ValueError("only the dev split is wired in Phase 2")
-    truths, visits = dev_truths()
+    specs = list_scenarios(split)
+    if split == "dev":
+        truths, visits = dev_truths()
+    else:
+        truths, visits = load_heldout_truths(scenario_ids={s.scenario_id for s in specs})
     stateful: list[Pred] = []
     stateless: list[Pred] = []
     visit_err = {"stateful": 0, "stateless": 0}
     step_ms: list[float] = []
-    for spec in list_scenarios(split):
+    for spec in specs:
         sid = spec.scenario_id
         p, repo, mid, ms = run_stateful(sid, split)
         step_ms += ms
@@ -269,7 +369,11 @@ def run(split: str) -> dict:
     step_ms.sort()
     return {
         "split": split,
-        "label": "development run on dev scenarios (not Experiment A; held-out is run in Phase 5)",
+        "label": (
+            "development run on dev scenarios (not Experiment A)"
+            if split == "dev"
+            else "Experiment A held-out run (frozen policy, see freeze.json)"
+        ),
         "policy_version": POLICY.version,
         "policy_hash": policy_hash(),
         "tolerance_s": TOLERANCE_S,
@@ -306,8 +410,10 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
             return 2
-        print("held-out label loading is implemented in Phase 5", file=sys.stderr)
-        return 3
+        why = heldout_refusal(args.frozen_policy)
+        if why:
+            print(f"refused: {why}", file=sys.stderr)
+            return 2
     result = run(args.split)
     text = json.dumps(result, indent=2, default=str)
     if args.out:
