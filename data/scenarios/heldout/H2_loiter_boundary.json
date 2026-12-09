@@ -1,0 +1,37 @@
+{
+  "scenario_id": "H2",
+  "title": "Nighttime gate presence: 89 s episode, then a separate 90 s episode",
+  "split": "heldout",
+  "property_id": "prop-1",
+  "property_version": 1,
+  "timezone": "Asia/Kolkata",
+  "seed": 102,
+  "cadence_s": 30,
+  "start": "2026-12-01T23:05:00+05:30",
+  "end": "2026-12-02T01:35:00+05:30",
+  "patrol_windows": [
+    ["2026-12-01T23:05:00+05:30", "2026-12-01T23:15:00+05:30"],
+    ["2026-12-02T01:25:00+05:30", "2026-12-02T01:35:00+05:30"]
+  ],
+  "battery": [["2026-12-01T23:05:00+05:30", 86]],
+  "telemetry_missing": [],
+  "filler": [
+    "Driveway clear, no activity.",
+    "Perimeter fence intact; no people or vehicles visible.",
+    "Garage area quiet.",
+    "Dock pad clear.",
+    "No activity along the perimeter."
+  ],
+  "frames": [
+    {"at": "2026-12-01T23:10:00+05:30", "text": "A person in dark clothing stands at the main gate."},
+    {"at": "2026-12-01T23:10:30+05:30", "text": "Person in dark clothing still at the main gate."},
+    {"at": "2026-12-01T23:11:00+05:30", "text": "The person remains near the main gate, looking at the keypad."},
+    {"at": "2026-12-01T23:11:29+05:30", "text": "Person in dark clothing still standing at the main gate."},
+    {"at": "2026-12-01T23:12:00+05:30", "text": "Main gate area now clear; the person walked away along the road."},
+    {"at": "2026-12-02T01:30:00+05:30", "text": "Someone is lingering by the main gate."},
+    {"at": "2026-12-02T01:30:30+05:30", "text": "The individual is still by the main gate."},
+    {"at": "2026-12-02T01:31:00+05:30", "text": "An individual pacing near the main gate."},
+    {"at": "2026-12-02T01:31:30+05:30", "text": "Individual remains at the main gate."},
+    {"at": "2026-12-02T01:32:00+05:30", "text": "Main gate clear."}
+  ]
+}

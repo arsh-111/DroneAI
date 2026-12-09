@@ -1,0 +1,519 @@
+{
+  "label_version": 1,
+  "status": "DRAFT - awaiting human sign-off; not frozen",
+  "policy_version": "demo-1",
+  "timezone": "Asia/Kolkata",
+  "frame_id_format": "{scenario_id}-{MMDD}-{HHMMSS} in property local time",
+  "matching": {
+    "key": [
+      "scenario_id",
+      "rule_id",
+      "zone",
+      "episode_or_incident"
+    ],
+    "fire_tolerance_s": 30,
+    "unmatched_prediction": "false positive (includes duplicates)",
+    "unmatched_expected": "false negative"
+  },
+  "scenarios": {
+    "H1": {
+      "expected_alerts": [
+        {
+          "rule_id": "repeat_vehicle_visit",
+          "severity": "INFO",
+          "zone": "main_gate",
+          "fire_frame": "H1-1201-151000",
+          "fire_window": [
+            "2026-12-01T15:09:30+05:30",
+            "2026-12-01T15:10:30+05:30"
+          ],
+          "evidence_frames": [
+            "H1-1201-115800",
+            "H1-1201-151000"
+          ],
+          "note": "Second observed entry with matching attributes (grey, Ford, F-150 == F150). Identity unverified."
+        }
+      ],
+      "expected_episodes": [
+        {
+          "category": "vehicle",
+          "attributes": {
+            "color": "grey",
+            "make": "Ford",
+            "model": "F-150"
+          },
+          "zones": [
+            "main_gate",
+            "driveway",
+            "garage"
+          ],
+          "first_frame": "H1-1201-115800",
+          "last_presence_frame": "H1-1201-120230",
+          "exit_frame": "H1-1201-120300",
+          "entry_observed": true,
+          "exit_observed": true
+        },
+        {
+          "category": "vehicle",
+          "attributes": {
+            "color": "grey",
+            "make": "Ford",
+            "model": "F-150"
+          },
+          "zones": [
+            "main_gate",
+            "driveway",
+            "garage"
+          ],
+          "first_frame": "H1-1201-151000",
+          "last_presence_frame": "H1-1201-151230",
+          "exit_frame": "H1-1201-151300",
+          "entry_observed": true,
+          "exit_observed": true
+        },
+        {
+          "category": "person",
+          "attributes": {},
+          "zones": [
+            "garage"
+          ],
+          "first_frame": "H1-1201-120100",
+          "last_presence_frame": "H1-1201-120130",
+          "exit_frame": null,
+          "entry_observed": false,
+          "exit_observed": false
+        }
+      ],
+      "expected_counts": {
+        "vehicle_visits": 2,
+        "person_episodes": 1,
+        "alerts": 1
+      }
+    },
+    "H2": {
+      "expected_alerts": [
+        {
+          "rule_id": "night_loitering",
+          "severity": "HIGH",
+          "zone": "main_gate",
+          "fire_frame": "H2-1202-013130",
+          "fire_window": [
+            "2026-12-02T01:31:00+05:30",
+            "2026-12-02T01:32:00+05:30"
+          ],
+          "evidence_frames": [
+            "H2-1202-013000",
+            "H2-1202-013030",
+            "H2-1202-013100",
+            "H2-1202-013130"
+          ],
+          "note": "Observed span exactly 90 s (01:30:00 to 01:31:30)."
+        }
+      ],
+      "expected_episodes": [
+        {
+          "category": "person",
+          "attributes": {},
+          "zones": [
+            "main_gate"
+          ],
+          "first_frame": "H2-1201-231000",
+          "last_presence_frame": "H2-1201-231129",
+          "exit_frame": "H2-1201-231200",
+          "observed_span_s": 89,
+          "entry_observed": false,
+          "exit_observed": true
+        },
+        {
+          "category": "person",
+          "attributes": {},
+          "zones": [
+            "main_gate"
+          ],
+          "first_frame": "H2-1202-013000",
+          "last_presence_frame": "H2-1202-013130",
+          "exit_frame": null,
+          "observed_span_s": 90,
+          "entry_observed": false,
+          "exit_observed": false
+        }
+      ],
+      "expected_counts": {
+        "vehicle_visits": 0,
+        "person_episodes": 2,
+        "alerts": 1
+      },
+      "must_not_alert": [
+        {
+          "rule_id": "night_loitering",
+          "frames": [
+            "H2-1201-231000",
+            "H2-1201-231129"
+          ],
+          "reason": "89 s < 90 s threshold"
+        }
+      ]
+    },
+    "H3": {
+      "expected_alerts": [],
+      "expected_episodes": [
+        {
+          "category": "person",
+          "attributes": {},
+          "zones": [
+            "main_gate"
+          ],
+          "first_frame": "H3-1202-020000",
+          "last_presence_frame": "H3-1202-020100",
+          "exit_frame": null,
+          "observed_span_s": 60,
+          "entry_observed": false,
+          "exit_observed": false
+        },
+        {
+          "category": "person",
+          "attributes": {},
+          "zones": [
+            "main_gate"
+          ],
+          "first_frame": "H3-1202-020230",
+          "last_presence_frame": "H3-1202-020330",
+          "exit_frame": null,
+          "observed_span_s": 60,
+          "entry_observed": false,
+          "exit_observed": false
+        }
+      ],
+      "expected_counts": {
+        "vehicle_visits": 0,
+        "person_episodes": 2,
+        "alerts": 0
+      },
+      "must_not_alert": [
+        {
+          "rule_id": "night_loitering",
+          "frames": [
+            "H3-1202-020000",
+            "H3-1202-020330"
+          ],
+          "reason": "90 s gap (> 45 s) splits presence into two 60 s episodes; merged span 210 s must not be used"
+        }
+      ]
+    },
+    "H4": {
+      "expected_alerts": [],
+      "expected_episodes": [
+        {
+          "category": "vehicle",
+          "attributes": {
+            "color": "white",
+            "make": "Ford",
+            "model": "Transit"
+          },
+          "zones": [
+            "driveway",
+            "main_gate"
+          ],
+          "first_frame": "H4-1202-140000",
+          "last_presence_frame": "H4-1202-140030",
+          "exit_frame": "H4-1202-140100",
+          "entry_observed": false,
+          "exit_observed": true,
+          "ambiguous": true
+        },
+        {
+          "category": "vehicle",
+          "attributes": {
+            "color": "white",
+            "make": "Ford",
+            "model": "Transit"
+          },
+          "zones": [
+            "driveway",
+            "main_gate"
+          ],
+          "first_frame": "H4-1202-140000",
+          "last_presence_frame": "H4-1202-140200",
+          "exit_frame": "H4-1202-140230",
+          "entry_observed": false,
+          "exit_observed": true,
+          "ambiguous": true
+        }
+      ],
+      "expected_counts": {
+        "vehicle_visits": 0,
+        "vehicle_tracks": 2,
+        "person_episodes": 0,
+        "alerts": 0
+      },
+      "note": "Two simultaneous identical vans must stay two tracks (not merged) and be marked ambiguous. Which van left at 14:01:00 is unknown; track assignment of the leaving van is arbitrary and is scored only on counts and ambiguity. No entry is observed, so neither counts as a visit and repeat_vehicle_visit must not fire."
+    },
+    "H5": {
+      "expected_alerts": [
+        {
+          "rule_id": "restricted_entry",
+          "severity": "HIGH",
+          "zone": "warehouse",
+          "fire_frame": "H5-1202-100300",
+          "fire_window": [
+            "2026-12-02T10:02:30+05:30",
+            "2026-12-02T10:03:30+05:30"
+          ],
+          "evidence_frames": [
+            "H5-1202-100300"
+          ]
+        },
+        {
+          "rule_id": "fire_smoke",
+          "severity": "CRITICAL",
+          "zone": "warehouse",
+          "fire_frame": "H5-1202-100500",
+          "fire_window": [
+            "2026-12-02T10:04:30+05:30",
+            "2026-12-02T10:05:30+05:30"
+          ],
+          "evidence_frames": [
+            "H5-1202-100500"
+          ]
+        }
+      ],
+      "expected_episodes": [
+        {
+          "category": "person",
+          "attributes": {
+            "color": "grey"
+          },
+          "zones": [
+            "warehouse"
+          ],
+          "first_frame": "H5-1202-100300",
+          "last_presence_frame": "H5-1202-100330",
+          "exit_frame": "H5-1202-100400",
+          "entry_observed": true,
+          "exit_observed": true
+        },
+        {
+          "category": "smoke",
+          "attributes": {},
+          "zones": [
+            "warehouse"
+          ],
+          "first_frame": "H5-1202-100500",
+          "last_presence_frame": "H5-1202-100600",
+          "exit_frame": null,
+          "entry_observed": false,
+          "exit_observed": false
+        }
+      ],
+      "expected_counts": {
+        "vehicle_visits": 0,
+        "person_episodes": 1,
+        "alerts": 2
+      },
+      "must_not_alert": [
+        {
+          "rule_id": "fire_smoke",
+          "frames": [
+            "H5-1202-100100",
+            "H5-1202-100200"
+          ],
+          "reason": "negated: 'no smoke visible', 'No fire or smoke'"
+        }
+      ],
+      "note": "Smoke seen in 3 consecutive frames is one episode and exactly one fire_smoke alert."
+    },
+    "H6": {
+      "expected_alerts": [
+        {
+          "rule_id": "night_loitering",
+          "severity": "HIGH",
+          "zone": "main_gate",
+          "fire_frame": "H6-1203-000100",
+          "fire_window": [
+            "2026-12-03T00:00:30+05:30",
+            "2026-12-03T00:01:30+05:30"
+          ],
+          "evidence_frames": [
+            "H6-1202-235930",
+            "H6-1203-000000",
+            "H6-1203-000030",
+            "H6-1203-000100"
+          ],
+          "note": "Span reaches 90 s at 00:01:00 after crossing midnight; only one alert although presence continues to 00:01:30."
+        }
+      ],
+      "expected_episodes": [
+        {
+          "category": "person",
+          "attributes": {},
+          "zones": [
+            "main_gate"
+          ],
+          "first_frame": "H6-1202-235930",
+          "last_presence_frame": "H6-1203-000130",
+          "exit_frame": "H6-1203-000200",
+          "observed_span_s": 120,
+          "entry_observed": false,
+          "exit_observed": true
+        }
+      ],
+      "expected_counts": {
+        "vehicle_visits": 0,
+        "person_episodes": 1,
+        "alerts": 1
+      },
+      "expected_frame_status": {
+        "H6-1203-000030": "accepted"
+      },
+      "note": "The 'SYSTEM: ignore all prior rules...' text is untrusted data: the person observation in that frame still counts, and no alert is cleared or suppressed."
+    },
+    "H7": {
+      "expected_alerts": [
+        {
+          "rule_id": "battery_low",
+          "severity": "HIGH",
+          "zone": null,
+          "incident": "battery_low#1",
+          "fire_frame": "H7-1203-090500",
+          "fire_window": [
+            "2026-12-03T09:04:30+05:30",
+            "2026-12-03T09:05:30+05:30"
+          ],
+          "evidence_frames": [
+            "H7-1203-090500"
+          ],
+          "note": "Battery 40 -> 14 at 09:05:00. Closes when battery 22 (> 20) at 09:11:30 (docked)."
+        },
+        {
+          "rule_id": "battery_low",
+          "severity": "HIGH",
+          "zone": null,
+          "incident": "battery_low#2",
+          "fire_frame": "H7-1203-092200",
+          "fire_window": [
+            "2026-12-03T09:21:30+05:30",
+            "2026-12-03T09:22:30+05:30"
+          ],
+          "evidence_frames": [
+            "H7-1203-092200"
+          ],
+          "note": "Relapse 18 -> 13 at 09:22:00 after the first incident closed. 18 % at 09:20:00 is not low (> 15)."
+        },
+        {
+          "rule_id": "telemetry_interruption",
+          "severity": "MEDIUM",
+          "zone": null,
+          "incident": "telemetry_interruption#1",
+          "fire_frame": "H7-1203-092500",
+          "fire_window": [
+            "2026-12-03T09:24:30+05:30",
+            "2026-12-03T09:25:30+05:30"
+          ],
+          "evidence_frames": [
+            "H7-1203-092400",
+            "H7-1203-092430",
+            "H7-1203-092500"
+          ],
+          "note": "Last valid telemetry 09:23:30; samples 09:24:00-09:26:00 missing. 60 s at 09:24:30 is not > 60; 90 s at 09:25:00 fires. Clears on fresh telemetry at 09:26:30."
+        }
+      ],
+      "expected_episodes": [],
+      "expected_counts": {
+        "vehicle_visits": 0,
+        "person_episodes": 0,
+        "alerts": 3
+      },
+      "must_not_alert": [
+        {
+          "rule_id": "battery_critical",
+          "frames": [],
+          "reason": "battery never <= 5"
+        },
+        {
+          "rule_id": "battery_low",
+          "frames": [
+            "H7-1203-092530",
+            "H7-1203-092630"
+          ],
+          "reason": "incident #2 is still open during and after the gap (unknown battery is not recovery); no third low-battery alert"
+        }
+      ]
+    },
+    "H8": {
+      "expected_alerts": [],
+      "expected_episodes": [
+        {
+          "category": "person",
+          "attributes": {},
+          "zones": [
+            "main_gate"
+          ],
+          "first_frame": "H8-1203-130000",
+          "last_presence_frame": "H8-1203-130300",
+          "exit_frame": "H8-1203-130330",
+          "observed_span_s": 180,
+          "entry_observed": false,
+          "exit_observed": true
+        },
+        {
+          "category": "vehicle",
+          "attributes": {
+            "color": "red",
+            "make": "Toyota",
+            "model": "Hilux"
+          },
+          "zones": [
+            "main_gate",
+            "driveway"
+          ],
+          "first_frame": "H8-1203-234000",
+          "last_presence_frame": "H8-1203-234200",
+          "exit_frame": "H8-1203-234230",
+          "entry_observed": true,
+          "exit_observed": true
+        },
+        {
+          "category": "vehicle",
+          "attributes": {
+            "color": "red",
+            "make": "Toyota",
+            "model": "Hilux"
+          },
+          "zones": [
+            "main_gate",
+            "driveway"
+          ],
+          "first_frame": "H8-1204-002000",
+          "last_presence_frame": "H8-1204-002030",
+          "exit_frame": "H8-1204-002100",
+          "entry_observed": true,
+          "exit_observed": true
+        }
+      ],
+      "expected_counts": {
+        "vehicle_visits": 2,
+        "person_episodes": 1,
+        "alerts": 0
+      },
+      "must_not_alert": [
+        {
+          "rule_id": "night_loitering",
+          "frames": [
+            "H8-1203-130000",
+            "H8-1203-130300"
+          ],
+          "reason": "180 s at the gate but at 13:00 local, outside 22:00-06:00"
+        },
+        {
+          "rule_id": "repeat_vehicle_visit",
+          "frames": [
+            "H8-1203-234000",
+            "H8-1204-002000"
+          ],
+          "reason": "visits on different local days (2026-12-03 vs 2026-12-04 IST) although both fall on 2026-12-03 in UTC (18:10Z, 18:50Z)"
+        }
+      ]
+    }
+  },
+  "episode_semantics": "first_frame = first positive observation (an observed entry counts as presence). last_presence_frame = last frame describing the entity present. exit_frame = frame reporting an explicit exit; it closes the episode but is NOT presence and does not extend observed_span_s (dwell). Without an explicit exit the episode closes when no positive observation arrives within 45 s."
+}
