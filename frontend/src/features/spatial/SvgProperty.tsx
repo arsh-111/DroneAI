@@ -1,11 +1,12 @@
 // 2D property schematic from the same synthetic scene + accepted trail as the 3D view.
 // Functional fallback: every action is also reachable from the buttons below the drawing.
 import { Crosshair, MapPin } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Button, Tag, cx } from '../../components/ui'
 import type { SpatialResponse } from '../../lib/api/client'
 import { fmtTime, titleCase } from '../../lib/format'
 import { useUi } from '../../stores/ui'
-import { toEnu, zoneCentroid } from './geo'
+import { toEnu, zoneCentroid, zoneLabel } from './geo'
 
 export interface TrailPoint {
   e: number
@@ -34,7 +35,8 @@ export function trailPoints(data: SpatialResponse): TrailPoint[] {
   return out
 }
 
-export function SvgProperty({ data, tz }: { data: SpatialResponse; tz: string }) {
+/** 2D drawing plus the shared controls; `drawing` (the 3D view) replaces only the SVG. */
+export function SvgProperty({ data, tz, drawing }: { data: SpatialResponse; tz: string; drawing?: ReactNode }) {
   const { scene, snapshot } = data
   const focusZone = useUi((s) => s.focusZone)
   const setFocusZone = useUi((s) => s.setFocusZone)
@@ -54,11 +56,12 @@ export function SvgProperty({ data, tz }: { data: SpatialResponse; tz: string })
     else segments[segments.length - 1].push(p)
   }
   const incidents = snapshot.incident_refs
-    .map((r) => ({ id: r.alert_id ?? "", zone: r.zone ?? null, c: zoneCentroid(scene, r.zone) }))
+    .map((r) => ({ id: r.alert_id ?? '', zone: r.zone ?? null, c: zoneCentroid(scene, r.zone) }))
     .filter((r) => r.id)
 
   return (
     <div className="flex flex-col gap-2">
+      {drawing ?? (
       <svg
         viewBox={`${minX} ${-maxY} ${maxX - minX} ${maxY - minY}`}
         className="aspect-[16/10] w-full rounded bg-[#0d1622]"
@@ -83,8 +86,7 @@ export function SvgProperty({ data, tz }: { data: SpatialResponse; tz: string })
                 strokeDasharray={z.restricted ? '3 1.5' : z.zone_id === 'perimeter' ? '2 2' : undefined}
               />
               <text x={c[0]} y={-c[1] + (z.zone_id === 'perimeter' ? -64 : 0)} fontSize="4" fill="#9baec4" textAnchor="middle">
-                {z.name}
-                {z.restricted ? ' (restricted)' : ''}
+                {zoneLabel(z)}
               </text>
             </g>
           )
@@ -122,6 +124,7 @@ export function SvgProperty({ data, tz }: { data: SpatialResponse; tz: string })
           </g>
         )}
       </svg>
+      )}
       <div className="flex flex-wrap items-center gap-1 text-xs text-muted">
         <Tag>synthetic geometry</Tag>
         <Tag>trail: {pts.length} accepted samples ≤ {snapshot.inspection_time ? `cursor ${fmtTime(snapshot.inspection_time, tz)}` : 'watermark'}</Tag>

@@ -27,3 +27,7 @@ export function zoneCentroid(scene: PropertyScene, zoneId: string | null | undef
   const pts = z.polygon_enu
   return [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length]
 }
+
+/** Restricted zones are always labelled as such (never color-only), without doubling the suffix. */
+export const zoneLabel = (z: { name: string; restricted: boolean }) =>
+  z.restricted && !/restricted/i.test(z.name) ? `${z.name} (restricted)` : z.name
