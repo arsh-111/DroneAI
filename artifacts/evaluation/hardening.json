@@ -1,0 +1,123 @@
+{
+  "run_at_utc": "2026-12-10T05:17:16+00:00",
+  "commit": "0a50aca",
+  "sentinel_tree": "cbe3e27",
+  "command": "pytest tests/test_hardening.py + the listed existing tests",
+  "python": "3.11.15",
+  "passed": 16,
+  "failed": 0,
+  "tests": [
+    {
+      "test": "tests.test_hardening::test_operator_question_injection_changes_nothing_and_reveals_no_prompt",
+      "area": "prompt injection: operator question (API)",
+      "new_in_phase5": true,
+      "status": "passed",
+      "time_s": 0.491
+    },
+    {
+      "test": "tests.test_hardening::test_duplicate_reset_request_id_resets_once",
+      "area": "duplicate request ID (reset)",
+      "new_in_phase5": true,
+      "status": "passed",
+      "time_s": 0.5
+    },
+    {
+      "test": "tests.test_hardening::test_alerts_are_idempotent_under_redelivery_and_identical_after_reset_and_replay",
+      "area": "alert idempotency (re-delivery, reset + replay)",
+      "new_in_phase5": true,
+      "status": "passed",
+      "time_s": 0.709
+    },
+    {
+      "test": "tests.test_api_missions::test_stale_revision_409_with_snapshot_and_request_id_idempotency",
+      "area": "duplicate request ID (step) + stale revision 409",
+      "new_in_phase5": false,
+      "status": "passed",
+      "time_s": 0.491
+    },
+    {
+      "test": "tests.test_api_missions::test_overlapping_replay_is_refused",
+      "area": "concurrent step returns 409",
+      "new_in_phase5": false,
+      "status": "passed",
+      "time_s": 0.42
+    },
+    {
+      "test": "tests.test_api_missions::test_ownership_is_enforced_on_every_mission_route",
+      "area": "cross-session read returns 404 (mission routes)",
+      "new_in_phase5": false,
+      "status": "passed",
+      "time_s": 0.98
+    },
+    {
+      "test": "tests.test_api_missions::test_origin_check_on_mutations",
+      "area": "origin check on mutations",
+      "new_in_phase5": false,
+      "status": "passed",
+      "time_s": 0.402
+    },
+    {
+      "test": "tests.test_api_analyst::test_ownership_origin_and_bounds",
+      "area": "cross-session 404 + origin + bounds (analyst)",
+      "new_in_phase5": false,
+      "status": "passed",
+      "time_s": 1.179
+    },
+    {
+      "test": "tests.test_api_analyst::test_overlapping_analyst_request_is_refused",
+      "area": "concurrent analyst request refused",
+      "new_in_phase5": false,
+      "status": "passed",
+      "time_s": 0.47
+    },
+    {
+      "test": "tests.test_agent::test_injected_frame_text_is_returned_as_tool_data_only",
+      "area": "prompt injection: frame text (analyst tools)",
+      "new_in_phase5": false,
+      "status": "passed",
+      "time_s": 0.399
+    },
+    {
+      "test": "tests.test_agent::test_tools_are_scoped_to_the_host_mission",
+      "area": "tool scope injected by host",
+      "new_in_phase5": false,
+      "status": "passed",
+      "time_s": 0.83
+    },
+    {
+      "test": "tests.test_agent::test_every_tool_is_read_only",
+      "area": "tools are read-only",
+      "new_in_phase5": false,
+      "status": "passed",
+      "time_s": 2.491
+    },
+    {
+      "test": "tests.test_perception::test_injection_text_is_data_not_instructions",
+      "area": "prompt injection: frame text (perception)",
+      "new_in_phase5": false,
+      "status": "passed",
+      "time_s": 0.001
+    },
+    {
+      "test": "tests.test_rules::test_injection_frames_raise_nothing_and_keep_raw_text",
+      "area": "prompt injection: frame text (rules)",
+      "new_in_phase5": false,
+      "status": "passed",
+      "time_s": 0.595
+    },
+    {
+      "test": "tests.test_ingestion::test_replaying_the_same_inputs_twice_is_idempotent",
+      "area": "replay idempotency (re-delivery)",
+      "new_in_phase5": false,
+      "status": "passed",
+      "time_s": 0.898
+    },
+    {
+      "test": "tests.test_ingestion::test_reset_only_affects_its_mission",
+      "area": "reset isolation",
+      "new_in_phase5": false,
+      "status": "passed",
+      "time_s": 0.418
+    }
+  ]
+}

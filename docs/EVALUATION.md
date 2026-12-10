@@ -235,6 +235,14 @@ Question set: `data/evaluation/analyst_questions_dev.json` (`expD-dev-v1`, commi
 
 **Caveats.** Same author wrote the questions, expected answers, tools and fallback intents (not blind; see above). Scored once by the same author. Small n. **Disclosure:** while writing the runner I read `sentinel/agent.py`, which includes the fallback's keyword lists (zones, objects, rule words, injection pattern). This does not affect Table 1 (questions frozen since Phase 3) and cannot change Table 2, whose questions are the human's and are used verbatim.
 
+## Hardening checks (Phase 5, 2026-12-10)
+
+**Inventory first, then only the gaps.** Already covered before Phase 5: duplicate step request ID and stale-revision 409, overlapping step 409, cross-session 404 on every mission and analyst route, Origin check, tool scope and read-only tools, injected frame text in perception, rules and analyst tools, replay re-delivery counters, reset isolation. **Added** (`tests/test_hardening.py`, tests only): operator-question prompt injection through the API (3 phrasings: alerts unchanged, no system-prompt text in the answer), a repeated reset request ID (stored response, one reset), and alert-level idempotency (same alert IDs, rules, times and dispatch counts after full re-delivery; same IDs, rules and times after reset + full replay).
+
+**Result:** 16/16 passed (3 new + 13 existing), `artifacts/evaluation/hardening.json` (run on frozen tree `cbe3e27`; the record's `commit` is the HEAD before the new test file was committed). No bug found in `sentinel/`.
+
+**Limits:** the "concurrent step returns 409" check holds the mission lock in the test and then issues the request; it does not race two real threads. Injection checks cover deterministic mode only; the LLM path's injection behaviour is covered by fake-provider unit tests, not by a live model.
+
 ## Supplementary — spatial replay verification
 
 Fixed mission: sampled positions, altitude conversion, trail cutoff, zone associations vs stored data; pass/fail counts; Microsoft Edge version, cold load, warm cursor latency, fallback behavior.
