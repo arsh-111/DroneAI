@@ -99,30 +99,35 @@ def test_alerts_are_idempotent_under_redelivery_and_identical_after_reset_and_re
     assert [a[:3] for a in snapshot()] == [a[:3] for a in first]  # same IDs, rules, times
 
 
+def _race_once(c: TestClient, rnd: int) -> None:
+    import threading
+
+    m = c.post("/api/v1/missions", json={"scenario_id": "D2"}).json()["mission"]
+    mid, rev = m["mission_id"], m["revision"]
+    gate, out = threading.Barrier(2), {}
+
+    def go(tag: str) -> None:
+        gate.wait(timeout=10)
+        out[tag] = c.post(STEP.format(mid), json={"request_id": f"race-{rnd:03d}-{tag}", "expected_revision": rev, "frames": 20})  # fmt: skip
+
+    ts = [threading.Thread(target=go, args=(t,)) for t in ("a", "b")]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join(timeout=60)
+    codes = sorted(r.status_code for r in out.values())
+    assert codes == [200, 409], codes
+    snap = c.get(f"/api/v1/missions/{mid}").json()
+    assert snap["mission"]["revision"] == rev + 1
+    assert snap["counters"]["frames_accepted"] + snap["counters"].get("frames_rejected", 0) <= 20
+
+
 def test_two_threads_racing_the_same_step_advance_the_mission_once(tmp_path):
     """Real race (not a pre-held lock): two threads post a step at the same revision at once.
 
     Exactly one may win; the loser gets 409 (lock busy or stale revision, whichever it hits).
     """
-    import threading
-
     c = _client(tmp_path)
-    for rnd in range(5):  # several rounds raise the chance that both requests overlap in the handler
-        m = c.post("/api/v1/missions", json={"scenario_id": "D2"}).json()["mission"]
-        mid, rev = m["mission_id"], m["revision"]
-        gate, out = threading.Barrier(2), {}
-
-        def go(tag: str) -> None:
-            gate.wait(timeout=10)
-            out[tag] = c.post(STEP.format(mid), json={"request_id": f"race-{rnd:03d}-{tag}", "expected_revision": rev, "frames": 20})  # fmt: skip
-
-        ts = [threading.Thread(target=go, args=(t,)) for t in ("a", "b")]
-        for t in ts:
-            t.start()
-        for t in ts:
-            t.join(timeout=60)
-        codes = sorted(r.status_code for r in out.values())
-        assert codes == [200, 409], codes
-        snap = c.get(f"/api/v1/missions/{mid}").json()
-        assert snap["mission"]["revision"] == rev + 1
-        assert snap["counters"]["frames_accepted"] + snap["counters"].get("frames_rejected", 0) <= 20
+    # several rounds raise the chance that both requests overlap in the handler
+    for rnd in range(5):
+        _race_once(c, rnd)
