@@ -4,11 +4,10 @@ import type { QueryClient } from '@tanstack/react-query'
 import { navigate } from '../../app/router'
 import { api, type MissionSnapshot } from '../../lib/api/client'
 import { useUi } from '../../stores/ui'
-import { missionKey, stepMission } from './replay'
+import { FRAME_MS, missionKey, stepMission } from './replay'
 
 export const DEMO_SCENARIO = 'D9'
 export const TRUCK_SCENARIO = 'D2'
-const BATCH = 20
 
 /** Reuse the current mission when it is the wanted scenario, otherwise create one and open it. */
 async function missionFor(qc: QueryClient, snap: MissionSnapshot, scenario: string): Promise<MissionSnapshot> {
@@ -20,27 +19,31 @@ async function missionFor(qc: QueryClient, snap: MissionSnapshot, scenario: stri
   return s
 }
 
-async function stepUntil(qc: QueryClient, s: MissionSnapshot, stop: (s: MissionSnapshot) => boolean, batch: number) {
+/** Frame-by-frame at the same pace as the Play button (FRAME_MS / selected speed), so the run can be watched. */
+async function playThrough(qc: QueryClient, s: MissionSnapshot) {
+  const epoch = useUi.getState().epoch
   let cur = s
-  while (!cur.done && !stop(cur)) {
-    const next = await stepMission(qc, cur.mission.mission_id, batch)
-    if (!next) break // another replay request is running, or a reset/mission change happened
+  while (!cur.done) {
+    const next = await stepMission(qc, cur.mission.mission_id, 1)
+    if (!next || useUi.getState().epoch !== epoch) break // another replay request, a reset or a mission change
     cur = next
+    if (!cur.done) await new Promise((r) => setTimeout(r, FRAME_MS / useUi.getState().speed))
+    if (useUi.getState().epoch !== epoch) break
   }
   return cur
 }
 
 /** Replay all of D9 (every alert rule fires once), then open the earliest alert's evidence. */
 export async function runDemo(qc: QueryClient, snap: MissionSnapshot): Promise<void> {
-  const s = await stepUntil(qc, await missionFor(qc, snap, DEMO_SCENARIO), () => false, BATCH)
+  const s = await playThrough(qc, await missionFor(qc, snap, DEMO_SCENARIO))
   const id = s.mission.mission_id
   const page = await api.alerts(id, { limit: 100 })
   const first = [...page.items].sort((a, b) => Date.parse(a.event_time) - Date.parse(b.event_time))[0]
-  if (first) useUi.getState().openDrawer({ kind: 'alert', id: first.alert_id })
+  if (first && s.done) useUi.getState().openDrawer({ kind: 'alert', id: first.alert_id })
 }
 
 /** Replay all of D2 (two truck visits), then open Search. */
 export async function runTruckVisits(qc: QueryClient, snap: MissionSnapshot): Promise<void> {
-  const s = await stepUntil(qc, await missionFor(qc, snap, TRUCK_SCENARIO), () => false, BATCH)
-  navigate('frames', s.mission.mission_id)
+  const s = await playThrough(qc, await missionFor(qc, snap, TRUCK_SCENARIO))
+  if (s.done) navigate('frames', s.mission.mission_id) // interrupted runs stay where the operator is
 }

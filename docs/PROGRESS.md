@@ -213,3 +213,12 @@ Slices 2–6 (8c133f1) were reverted by 16f537f at the human's request; the slic
   - `e2e` step 1: D9 replaces D3. Step 2: it checks 7 markers, and the frame-heading regex now expects D9.
 - **Evidence:** `artifacts/phase7/incidents/2d-markers.png` and `3d-markers.png` (headless Chromium against the local image, with the Cesium canvas rendered).
 - **Note:** `python -m sentinel.evaluation --split dev` now includes D9. The held-out set, its labels and Experiment A are untouched.
+
+## Phase 7 fix (human bug report, 2026-12-10): demo buttons replayed everything at once
+
+- **Cause:** Truck visits (D2) and Run demo (D9) sent 20-frame batches back to back with no pause. D2 finished in about a second and jumped to Search.
+- **Fix:** both buttons now step one frame at a time at the Play button's pace (`FRAME_MS` = 800 ms ÷ the selected speed). At 1× this takes about 42 s for D2's 53 frames and 49 s for D9's 61 frames; at 4× it is about 4× shorter.
+- **Interruptions:** a reset, a mission change or a competing replay request stops the run. In that case the run neither jumps to Search nor opens an alert.
+- **Tests:** Vitest 102 → 103.
+  - Changed: the Run demo test now also asserts one frame per step (its frame count was 20 before).
+  - New: the Truck visits test asserts the pause of 800 ms ÷ speed between frames and the jump to Search at the end.

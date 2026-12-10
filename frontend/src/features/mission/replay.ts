@@ -117,6 +117,9 @@ export async function resetMission(qc: QueryClient, id: string): Promise<Mission
   return r.snapshot
 }
 
+/** Pause between frames during playback at 1x; divided by the selected speed. */
+export const FRAME_MS = 800
+
 /** Sequential play loop: awaits each step, stops on done or error; no timer survives unmount. */
 export function usePlayLoop(id: string | null, onError: (e: unknown) => void) {
   const qc = useQueryClient()
@@ -142,7 +145,7 @@ export function usePlayLoop(id: string | null, onError: (e: unknown) => void) {
         }
         return
       }
-      timer = setTimeout(tick, 800 / speed)
+      timer = setTimeout(tick, FRAME_MS / speed)
     }
     void tick()
     return () => {
