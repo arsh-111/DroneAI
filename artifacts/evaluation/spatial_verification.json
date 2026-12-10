@@ -1,0 +1,541 @@
+{
+  "run_at_utc": "2026-12-10T05:18:43+00:00",
+  "python": "3.11.15",
+  "missions": [
+    "D2",
+    "D3",
+    "D5",
+    "D6"
+  ],
+  "backend_checks": {
+    "passed": 104,
+    "failed": 0,
+    "items": [
+      {
+        "check": "D2 trail cutoff @before_first_sample",
+        "pass": true,
+        "detail": "0 samples <= cutoff; expected 0"
+      },
+      {
+        "check": "D2 inspection_time clamped @before_first_sample",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D2 incident_refs == alerts <= cutoff (ids + zones) @before_first_sample",
+        "pass": true,
+        "detail": "0 refs, 0 expected"
+      },
+      {
+        "check": "D2 marker label iff zone @before_first_sample",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D2 trail cutoff @first_sample",
+        "pass": true,
+        "detail": "1 samples <= cutoff; expected 1"
+      },
+      {
+        "check": "D2 inspection_time clamped @first_sample",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D2 incident_refs == alerts <= cutoff (ids + zones) @first_sample",
+        "pass": true,
+        "detail": "0 refs, 0 expected"
+      },
+      {
+        "check": "D2 marker label iff zone @first_sample",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D2 trail cutoff @between_samples",
+        "pass": true,
+        "detail": "3 samples <= cutoff; expected 3"
+      },
+      {
+        "check": "D2 inspection_time clamped @between_samples",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D2 incident_refs == alerts <= cutoff (ids + zones) @between_samples",
+        "pass": true,
+        "detail": "0 refs, 0 expected"
+      },
+      {
+        "check": "D2 marker label iff zone @between_samples",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D2 trail cutoff @mid_mission",
+        "pass": true,
+        "detail": "252 samples <= cutoff; expected 252"
+      },
+      {
+        "check": "D2 inspection_time clamped @mid_mission",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D2 incident_refs == alerts <= cutoff (ids + zones) @mid_mission",
+        "pass": true,
+        "detail": "0 refs, 0 expected"
+      },
+      {
+        "check": "D2 marker label iff zone @mid_mission",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D2 trail cutoff @watermark",
+        "pass": true,
+        "detail": "500 samples <= cutoff; expected 500"
+      },
+      {
+        "check": "D2 inspection_time clamped @watermark",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D2 incident_refs == alerts <= cutoff (ids + zones) @watermark",
+        "pass": true,
+        "detail": "1 refs, 1 expected"
+      },
+      {
+        "check": "D2 marker label iff zone @watermark",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D2 trail cutoff @after_watermark",
+        "pass": true,
+        "detail": "500 samples <= cutoff; expected 500"
+      },
+      {
+        "check": "D2 inspection_time clamped @after_watermark",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D2 incident_refs == alerts <= cutoff (ids + zones) @after_watermark",
+        "pass": true,
+        "detail": "1 refs, 1 expected"
+      },
+      {
+        "check": "D2 marker label iff zone @after_watermark",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D2 alert zones are scene zones or null",
+        "pass": true,
+        "detail": "repeat_vehicle_visit:main_gate"
+      },
+      {
+        "check": "D2 altitude datum: ellipsoid h = ground + altitude",
+        "pass": true,
+        "detail": "500 samples, ground 50.0 m"
+      },
+      {
+        "check": "D3 trail cutoff @before_first_sample",
+        "pass": true,
+        "detail": "0 samples <= cutoff; expected 0"
+      },
+      {
+        "check": "D3 inspection_time clamped @before_first_sample",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D3 incident_refs == alerts <= cutoff (ids + zones) @before_first_sample",
+        "pass": true,
+        "detail": "0 refs, 0 expected"
+      },
+      {
+        "check": "D3 marker label iff zone @before_first_sample",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D3 trail cutoff @first_sample",
+        "pass": true,
+        "detail": "1 samples <= cutoff; expected 1"
+      },
+      {
+        "check": "D3 inspection_time clamped @first_sample",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D3 incident_refs == alerts <= cutoff (ids + zones) @first_sample",
+        "pass": true,
+        "detail": "0 refs, 0 expected"
+      },
+      {
+        "check": "D3 marker label iff zone @first_sample",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D3 trail cutoff @between_samples",
+        "pass": true,
+        "detail": "3 samples <= cutoff; expected 3"
+      },
+      {
+        "check": "D3 inspection_time clamped @between_samples",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D3 incident_refs == alerts <= cutoff (ids + zones) @between_samples",
+        "pass": true,
+        "detail": "0 refs, 0 expected"
+      },
+      {
+        "check": "D3 marker label iff zone @between_samples",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D3 trail cutoff @mid_mission",
+        "pass": true,
+        "detail": "12 samples <= cutoff; expected 12"
+      },
+      {
+        "check": "D3 inspection_time clamped @mid_mission",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D3 incident_refs == alerts <= cutoff (ids + zones) @mid_mission",
+        "pass": true,
+        "detail": "0 refs, 0 expected"
+      },
+      {
+        "check": "D3 marker label iff zone @mid_mission",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D3 trail cutoff @watermark",
+        "pass": true,
+        "detail": "23 samples <= cutoff; expected 23"
+      },
+      {
+        "check": "D3 inspection_time clamped @watermark",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D3 incident_refs == alerts <= cutoff (ids + zones) @watermark",
+        "pass": true,
+        "detail": "1 refs, 1 expected"
+      },
+      {
+        "check": "D3 marker label iff zone @watermark",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D3 trail cutoff @after_watermark",
+        "pass": true,
+        "detail": "23 samples <= cutoff; expected 23"
+      },
+      {
+        "check": "D3 inspection_time clamped @after_watermark",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D3 incident_refs == alerts <= cutoff (ids + zones) @after_watermark",
+        "pass": true,
+        "detail": "1 refs, 1 expected"
+      },
+      {
+        "check": "D3 marker label iff zone @after_watermark",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D3 alert zones are scene zones or null",
+        "pass": true,
+        "detail": "night_loitering:main_gate"
+      },
+      {
+        "check": "D3 altitude datum: ellipsoid h = ground + altitude",
+        "pass": true,
+        "detail": "23 samples, ground 50.0 m"
+      },
+      {
+        "check": "D5 trail cutoff @before_first_sample",
+        "pass": true,
+        "detail": "0 samples <= cutoff; expected 0"
+      },
+      {
+        "check": "D5 inspection_time clamped @before_first_sample",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D5 incident_refs == alerts <= cutoff (ids + zones) @before_first_sample",
+        "pass": true,
+        "detail": "0 refs, 0 expected"
+      },
+      {
+        "check": "D5 marker label iff zone @before_first_sample",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D5 trail cutoff @first_sample",
+        "pass": true,
+        "detail": "1 samples <= cutoff; expected 1"
+      },
+      {
+        "check": "D5 inspection_time clamped @first_sample",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D5 incident_refs == alerts <= cutoff (ids + zones) @first_sample",
+        "pass": true,
+        "detail": "0 refs, 0 expected"
+      },
+      {
+        "check": "D5 marker label iff zone @first_sample",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D5 trail cutoff @between_samples",
+        "pass": true,
+        "detail": "3 samples <= cutoff; expected 3"
+      },
+      {
+        "check": "D5 inspection_time clamped @between_samples",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D5 incident_refs == alerts <= cutoff (ids + zones) @between_samples",
+        "pass": true,
+        "detail": "0 refs, 0 expected"
+      },
+      {
+        "check": "D5 marker label iff zone @between_samples",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D5 trail cutoff @mid_mission",
+        "pass": true,
+        "detail": "11 samples <= cutoff; expected 11"
+      },
+      {
+        "check": "D5 inspection_time clamped @mid_mission",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D5 incident_refs == alerts <= cutoff (ids + zones) @mid_mission",
+        "pass": true,
+        "detail": "1 refs, 1 expected"
+      },
+      {
+        "check": "D5 marker label iff zone @mid_mission",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D5 trail cutoff @watermark",
+        "pass": true,
+        "detail": "21 samples <= cutoff; expected 21"
+      },
+      {
+        "check": "D5 inspection_time clamped @watermark",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D5 incident_refs == alerts <= cutoff (ids + zones) @watermark",
+        "pass": true,
+        "detail": "2 refs, 2 expected"
+      },
+      {
+        "check": "D5 marker label iff zone @watermark",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D5 trail cutoff @after_watermark",
+        "pass": true,
+        "detail": "21 samples <= cutoff; expected 21"
+      },
+      {
+        "check": "D5 inspection_time clamped @after_watermark",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D5 incident_refs == alerts <= cutoff (ids + zones) @after_watermark",
+        "pass": true,
+        "detail": "2 refs, 2 expected"
+      },
+      {
+        "check": "D5 marker label iff zone @after_watermark",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D5 alert zones are scene zones or null",
+        "pass": true,
+        "detail": "fire_smoke:dock, restricted_entry:warehouse"
+      },
+      {
+        "check": "D5 altitude datum: ellipsoid h = ground + altitude",
+        "pass": true,
+        "detail": "21 samples, ground 50.0 m"
+      },
+      {
+        "check": "D6 trail cutoff @before_first_sample",
+        "pass": true,
+        "detail": "0 samples <= cutoff; expected 0"
+      },
+      {
+        "check": "D6 inspection_time clamped @before_first_sample",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D6 incident_refs == alerts <= cutoff (ids + zones) @before_first_sample",
+        "pass": true,
+        "detail": "0 refs, 0 expected"
+      },
+      {
+        "check": "D6 marker label iff zone @before_first_sample",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D6 trail cutoff @first_sample",
+        "pass": true,
+        "detail": "1 samples <= cutoff; expected 1"
+      },
+      {
+        "check": "D6 inspection_time clamped @first_sample",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D6 incident_refs == alerts <= cutoff (ids + zones) @first_sample",
+        "pass": true,
+        "detail": "0 refs, 0 expected"
+      },
+      {
+        "check": "D6 marker label iff zone @first_sample",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D6 trail cutoff @between_samples",
+        "pass": true,
+        "detail": "3 samples <= cutoff; expected 3"
+      },
+      {
+        "check": "D6 inspection_time clamped @between_samples",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D6 incident_refs == alerts <= cutoff (ids + zones) @between_samples",
+        "pass": true,
+        "detail": "0 refs, 0 expected"
+      },
+      {
+        "check": "D6 marker label iff zone @between_samples",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D6 trail cutoff @mid_mission",
+        "pass": true,
+        "detail": "21 samples <= cutoff; expected 21"
+      },
+      {
+        "check": "D6 inspection_time clamped @mid_mission",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D6 incident_refs == alerts <= cutoff (ids + zones) @mid_mission",
+        "pass": true,
+        "detail": "2 refs, 2 expected"
+      },
+      {
+        "check": "D6 marker label iff zone @mid_mission",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D6 trail cutoff @watermark",
+        "pass": true,
+        "detail": "37 samples <= cutoff; expected 37"
+      },
+      {
+        "check": "D6 inspection_time clamped @watermark",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D6 incident_refs == alerts <= cutoff (ids + zones) @watermark",
+        "pass": true,
+        "detail": "4 refs, 4 expected"
+      },
+      {
+        "check": "D6 marker label iff zone @watermark",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D6 trail cutoff @after_watermark",
+        "pass": true,
+        "detail": "37 samples <= cutoff; expected 37"
+      },
+      {
+        "check": "D6 inspection_time clamped @after_watermark",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D6 incident_refs == alerts <= cutoff (ids + zones) @after_watermark",
+        "pass": true,
+        "detail": "4 refs, 4 expected"
+      },
+      {
+        "check": "D6 marker label iff zone @after_watermark",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "D6 alert zones are scene zones or null",
+        "pass": true,
+        "detail": "battery_critical:None, battery_low:None, telemetry_interruption:None"
+      },
+      {
+        "check": "D6 altitude datum: ellipsoid h = ground + altitude",
+        "pass": true,
+        "detail": "37 samples, ground 50.0 m"
+      }
+    ]
+  },
+  "frontend_fixture": {
+    "file": "frontend/src/features/spatial/geo.fixture.ts",
+    "points": 66,
+    "test": "frontend/src/features/spatial/geo.fixture.test.ts"
+  }
+}

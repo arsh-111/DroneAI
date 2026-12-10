@@ -1,0 +1,42 @@
+{
+  "purpose": "Freeze record for the single Experiment A held-out run (Phase 5)",
+  "commit": "7dc4fcfa842546238f284dc85245b1e07c35ef54",
+  "sentinel_tree": "cbe3e27e95b39b2a7a64741a45790de0c75ec4dd",
+  "policy_version": "policy-v1",
+  "policy_hash": "81aaf1171bb8c5d02d90a4774cbc50da0e9a13ca5ae59b76e97754f07ee5c572",
+  "label_policy_alias": "heldout_labels.json says demo-1, a documented alias of policy-v1 (D-021)",
+  "label_manifest": {
+    "file": "data/evaluation/MANIFEST.sha256",
+    "check": "ok",
+    "manifest_sha256_entries": [
+      "data/scenarios/heldout/H1_truck_visits.json",
+      "data/scenarios/heldout/H2_loiter_boundary.json",
+      "data/scenarios/heldout/H3_gap_split.json",
+      "data/scenarios/heldout/H4_similar_vans.json",
+      "data/scenarios/heldout/H5_negation_restricted_smoke.json",
+      "data/scenarios/heldout/H6_midnight_injection.json",
+      "data/scenarios/heldout/H7_battery_telemetry.json",
+      "data/scenarios/heldout/H8_daytime_day_boundary.json",
+      "data/evaluation/heldout_labels.json",
+      "docs/HELDOUT_REVIEW.md"
+    ]
+  },
+  "scorer": {
+    "matching_key": [
+      "scenario",
+      "rule_id",
+      "zone"
+    ],
+    "held_out_time_rule": "prediction inside the label's inclusive fire_window",
+    "dev_tolerance_s": 30.0,
+    "one_to_one": "greedy, closest to window centre first"
+  },
+  "run_command": "python -m sentinel.evaluation --split heldout --frozen-policy <policy_hash> --out artifacts/evaluation/expA_heldout_raw.json",
+  "rule": "Any later change to rules, thresholds, scorer or loader makes a re-run exploratory.",
+  "created_at_utc": "2026-12-09T19:41:53+00:00",
+  "environment": {
+    "python": "3.11.15",
+    "sqlite": "3.53.1",
+    "platform": "Windows-10-10.0.26300-SP0"
+  }
+}

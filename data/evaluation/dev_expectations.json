@@ -1,12 +1,13 @@
 {
-  "note": "Dev-set expectations (never read by runtime code). expected_alerts is the complete list of alerts each dev scenario must produce under policy-v1 (rule, event time, firing frame); anything else is a false positive. Written from the scenario intent; rules were developed against these dev scenarios only.",
+  "note": "Dev-set expectations (never read by runtime code). expected_alerts is the complete list of alerts each dev scenario must produce under policy-v1 (rule, event time, firing frame); anything else is a false positive. Written from the scenario intent; rules were developed against these dev scenarios only. zone (Phase 5, D-022): the zone named in the firing frame's text; null for health rules (battery, telemetry). It is part of the scorer's matching key.",
   "D2": {
     "expected_alerts": [
       {
         "rule_id": "repeat_vehicle_visit",
         "at": "2026-12-06T14:02:00+05:30",
         "frame": "D2-1206-140200",
-        "reason": "second sequential blue Ford F150 entry, same local day"
+        "reason": "second sequential blue Ford F150 entry, same local day",
+        "zone": "main_gate"
       }
     ],
     "must_not_alert": [
@@ -26,7 +27,8 @@
         "rule_id": "night_loitering",
         "at": "2026-12-07T00:02:40+05:30",
         "frame": "D3-1207-000240",
-        "reason": "observed span 100 s >= 90 s at 00:02:40 local"
+        "reason": "observed span 100 s >= 90 s at 00:02:40 local",
+        "zone": "main_gate"
       }
     ],
     "vehicle_visits": 0
@@ -36,12 +38,14 @@
       {
         "rule_id": "telemetry_interruption",
         "at": "2026-12-07T10:03:30+05:30",
-        "reason": "valid samples 10:02:05 (stale-stamped) -> 10:03:30 (10:03:00 rejected): 85 s gap, detected on recovery"
+        "reason": "valid samples 10:02:05 (stale-stamped) -> 10:03:30 (10:03:00 rejected): 85 s gap, detected on recovery",
+        "zone": null
       },
       {
         "rule_id": "telemetry_interruption",
         "at": "2026-12-07T10:05:30+05:30",
-        "reason": "samples 10:04:00 -> 10:05:30 (10:04:30-10:05:00 missing): 90 s gap, detected on recovery"
+        "reason": "samples 10:04:00 -> 10:05:30 (10:04:30-10:05:00 missing): 90 s gap, detected on recovery",
+        "zone": null
       }
     ],
     "vehicle_visits": 0,
@@ -80,13 +84,15 @@
         "rule_id": "restricted_entry",
         "at": "2026-12-08T10:01:30+05:30",
         "frame": "D5-1208-100130",
-        "reason": "explicit entry into the warehouse restricted area, zone named in text"
+        "reason": "explicit entry into the warehouse restricted area, zone named in text",
+        "zone": "warehouse"
       },
       {
         "rule_id": "fire_smoke",
         "at": "2026-12-08T10:06:00+05:30",
         "frame": "D5-1208-100600",
-        "reason": "first non-negated smoke; later smoke/flame frames are the same episode"
+        "reason": "first non-negated smoke; later smoke/flame frames are the same episode",
+        "zone": "dock"
       }
     ],
     "must_not_alert": [
@@ -106,23 +112,27 @@
       {
         "rule_id": "battery_low",
         "at": "2026-12-08T14:03:00+05:30",
-        "reason": "battery 15 <= 15"
+        "reason": "battery 15 <= 15",
+        "zone": null
       },
       {
         "rule_id": "battery_critical",
         "at": "2026-12-08T14:07:00+05:30",
-        "reason": "battery 5 <= 5, escalation linked to incident 1"
+        "reason": "battery 5 <= 5, escalation linked to incident 1",
+        "zone": null
       },
       {
         "rule_id": "battery_low",
         "at": "2026-12-08T14:13:00+05:30",
-        "reason": "new incident after recovery to 21 > 20"
+        "reason": "new incident after recovery to 21 > 20",
+        "zone": null
       },
       {
         "rule_id": "telemetry_interruption",
         "at": "2026-12-08T14:17:00+05:30",
         "frame": "D6-1208-141700",
-        "reason": "last valid sample 14:15:30; frame at 14:17:00 is 90 s later (14:16:30 is exactly 60 s: no alert)"
+        "reason": "last valid sample 14:15:30; frame at 14:17:00 is 90 s later (14:16:30 is exactly 60 s: no alert)",
+        "zone": null
       }
     ],
     "vehicle_visits": 0
@@ -133,7 +143,8 @@
         "rule_id": "repeat_vehicle_visit",
         "at": "2026-12-08T13:06:00+05:30",
         "frame": "D7-1208-130600",
-        "reason": "third silver sedan entry episode follows two closed, sequential episodes"
+        "reason": "third silver sedan entry episode follows two closed, sequential episodes",
+        "zone": "main_gate"
       }
     ],
     "must_not_alert": [
@@ -164,7 +175,8 @@
         "rule_id": "night_loitering",
         "at": "2026-12-09T00:00:30+05:30",
         "frame": "D8-1209-000030",
-        "reason": "span 23:59:00 -> 00:00:30 = 90 s across midnight"
+        "reason": "span 23:59:00 -> 00:00:30 = 90 s across midnight",
+        "zone": "main_gate"
       }
     ],
     "must_not_alert": [

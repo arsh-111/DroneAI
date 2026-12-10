@@ -13,9 +13,11 @@ Usage: python -m sentinel.evaluation --split dev [--out artifacts/evaluation/dev
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import platform
 import sqlite3
+import subprocess
 import sys
 import time
 from dataclasses import dataclass
@@ -30,6 +32,11 @@ from sentinel.rules import RESTRICTED_ZONES, is_night
 from sentinel.simulator import list_scenarios
 
 DEV_EXPECTATIONS = ROOT / "data" / "evaluation" / "dev_expectations.json"
+HELDOUT_LABELS = ROOT / "data" / "evaluation" / "heldout_labels.json"
+MANIFEST = ROOT / "data" / "evaluation" / "MANIFEST.sha256"
+FREEZE = ROOT / "artifacts" / "evaluation" / "freeze.json"
+HEALTH_RULES = frozenset({"battery_low", "battery_critical", "telemetry_interruption"})
+LABEL_POLICY_ALIASES = {"demo-1", POLICY.version}  # D-021: frozen labels say demo-1 = policy-v1
 TOLERANCE_S = 30.0  # one frame interval (predeclared, EVALUATION.md)
 
 
@@ -40,6 +47,8 @@ class Pred:
     at: datetime
     ref: str | None = None
     processing_ms: float | None = None
+    zone: str | None = None  # part of the matching key; None for health rules (D-022)
+    window: tuple[datetime, datetime] | None = None  # held-out labels: inclusive fire window
 
 
 # ---- systems ------------------------------------------------------------------------------------
@@ -65,7 +74,7 @@ def run_stateful(
             if a.alert_id not in seen:
                 seen.add(a.alert_id)
                 ref = next((e.ref for e in reversed(a.evidence) if e.kind == "frame"), None)
-                preds.append(Pred(scenario_id, a.rule_id, a.event_time, ref, ms))
+                preds.append(Pred(scenario_id, a.rule_id, a.event_time, ref, ms, a.zone))
         if res.done:
             break
     return preds, repo, mid, step_ms
@@ -84,10 +93,10 @@ def stateless_predictions(
     obs = repo.observations(mid)
     flagged: set[tuple[str, str]] = set()  # at most one prediction per (rule, frame)
 
-    def add(rule: str, at: datetime, ref: str | None) -> None:
+    def add(rule: str, at: datetime, ref: str | None, zone: str | None) -> None:
         if ref is None or (rule, ref) not in flagged:
             flagged.add((rule, ref or ""))
-            out.append(Pred(scenario_id, rule, at, ref))
+            out.append(Pred(scenario_id, rule, at, ref, zone=zone))
 
     entries: list = []
     for o in obs:
@@ -100,19 +109,23 @@ def stateless_predictions(
             and is_night(o.captured_at, policy)
         ):
             add(
-                "night_loitering", o.captured_at, o.frame_id
+                "night_loitering", o.captured_at, o.frame_id, o.zone
             )  # each nighttime gate frame, no duration state
         if o.action == "enter" and o.zone in RESTRICTED_ZONES and text_zone:
-            add("restricted_entry", o.captured_at, o.frame_id)
+            add("restricted_entry", o.captured_at, o.frame_id, o.zone)
         if o.object_class == "fire_smoke":
-            add("fire_smoke", o.captured_at, o.frame_id)
+            add("fire_smoke", o.captured_at, o.frame_id, o.zone)
         if o.object_class == "vehicle" and o.action == "enter" and _sig(o.attributes, policy):
             day = o.captured_at.astimezone(tz).date()
             same = [e for e in entries if e[0] == (o.category, _sig(o.attributes, policy), day)]
             if (
                 len(same) + 1 >= policy.repeat_visit_min_episodes
             ):  # counts entry observations, no episodes
-                out.append(Pred(scenario_id, "repeat_vehicle_visit", o.captured_at, o.frame_id))
+                out.append(
+                    Pred(
+                        scenario_id, "repeat_vehicle_visit", o.captured_at, o.frame_id, zone=o.zone
+                    )
+                )
             entries.append(((o.category, _sig(o.attributes, policy), day), o))
 
     samples = repo.telemetry_until(mid, None, 1000)
@@ -153,57 +166,75 @@ def _frames(repo: Repository, mid: str):
 # ---- scoring -----------------------------------------------------------------------------------
 
 
+def _key(p: Pred) -> tuple:
+    return (p.scenario_id, p.rule_id, p.zone)
+
+
+def _ratio(a: int, b: int):
+    return round(a / b, 4) if b else "n/a"
+
+
+def _prf(tp: int, fp: int, fn: int) -> dict:
+    precision, recall = _ratio(tp, tp + fp), _ratio(tp, tp + fn)
+    f1 = (
+        round(2 * precision * recall / (precision + recall), 4)
+        if isinstance(precision, float) and isinstance(recall, float) and precision + recall > 0
+        else "n/a"
+    )
+    return {"tp": tp, "fp": fp, "fn": fn, "precision": precision, "recall": recall, "f1": f1}
+
+
 def score(preds: list[Pred], truths: list[Pred], tolerance_s: float = TOLERANCE_S) -> dict:
-    """One-to-one greedy matching by (scenario, rule) within the tolerance, earliest first."""
+    """One-to-one greedy matching by (scenario, rule, zone), earliest first.
+
+    A truth with a `window` matches predictions inside it (inclusive); otherwise within the tolerance.
+
+    Zone is part of the key (D-022): an alert in the wrong zone is a FP plus a FN, not a TP.
+    Health rules carry zone None on both sides.
+    """
     matched: list[tuple[Pred, Pred]] = []
     used: set[int] = set()
     unmatched_preds: list[Pred] = []
-    for p in sorted(preds, key=lambda x: (x.scenario_id, x.rule_id, x.at)):
+    for p in sorted(preds, key=lambda x: (x.scenario_id, x.rule_id, str(x.zone), x.at)):
         best = None
         for i, t in enumerate(truths):
-            if i in used or (t.scenario_id, t.rule_id) != (p.scenario_id, p.rule_id):
+            if i in used or _key(t) != _key(p):
                 continue
             d = abs((p.at - t.at).total_seconds())
-            if d <= tolerance_s and (best is None or d < best[1]):
+            ok = t.window[0] <= p.at <= t.window[1] if t.window else d <= tolerance_s
+            if ok and (best is None or d < best[1]):
                 best = (i, d)
         if best is None:
             unmatched_preds.append(p)
         else:
             used.add(best[0])
             matched.append((p, truths[best[0]]))
-    tp, fp, fn = len(matched), len(unmatched_preds), len(truths) - len(used)
-    truth_keys = {(t.scenario_id, t.rule_id) for t in truths}
-    duplicates = sum(1 for p in unmatched_preds if (p.scenario_id, p.rule_id) in truth_keys)
-
-    def ratio(a: int, b: int):
-        return round(a / b, 4) if b else "n/a"
-
-    precision, recall = ratio(tp, tp + fp), ratio(tp, tp + fn)
-    f1 = (
-        round(2 * precision * recall / (precision + recall), 4)
-        if isinstance(precision, float) and isinstance(recall, float) and precision + recall > 0
-        else "n/a"
-    )
+    missed = [t for i, t in enumerate(truths) if i not in used]
+    truth_keys = {_key(t) for t in truths}
+    duplicates = sum(1 for p in unmatched_preds if _key(p) in truth_keys)
+    rules = sorted({p.rule_id for p in preds} | {t.rule_id for t in truths})
+    per_rule = {
+        r: _prf(
+            sum(1 for p, _ in matched if p.rule_id == r),
+            sum(1 for p in unmatched_preds if p.rule_id == r),
+            sum(1 for t in missed if t.rule_id == r),
+        )
+        for r in rules
+    }
     return {
-        "tp": tp,
-        "fp": fp,
-        "fn": fn,
+        **_prf(len(matched), len(unmatched_preds), len(missed)),
         "duplicates": duplicates,
-        "precision": precision,
-        "recall": recall,
-        "f1": f1,
+        "per_rule": per_rule,
         "event_time_delay_s": [round((p.at - t.at).total_seconds(), 1) for p, t in matched],
         "processing_ms": [
             round(p.processing_ms, 2) for p, _ in matched if p.processing_ms is not None
         ],
         "false_positives": [
-            f"{p.scenario_id} {p.rule_id} {p.at.isoformat()} {p.ref or ''}".strip()
+            f"{p.scenario_id} {p.rule_id} {p.zone or '-'} {p.at.isoformat()} {p.ref or ''}".strip()
             for p in unmatched_preds
         ],
         "missed": [
-            f"{t.scenario_id} {t.rule_id} {t.at.isoformat()}"
-            for i, t in enumerate(truths)
-            if i not in used
+            f"{t.scenario_id} {t.rule_id} {t.zone or '-'} {t.at.isoformat()}" for t in missed
         ],
     }
 
@@ -211,7 +242,7 @@ def score(preds: list[Pred], truths: list[Pred], tolerance_s: float = TOLERANCE_
 def dev_truths() -> tuple[list[Pred], dict[str, int]]:
     exp = json.loads(DEV_EXPECTATIONS.read_text("utf-8"))
     truths = [
-        Pred(sid, a["rule_id"], datetime.fromisoformat(a["at"]), a.get("frame"))
+        Pred(sid, a["rule_id"], datetime.fromisoformat(a["at"]), a.get("frame"), zone=a.get("zone"))
         for sid, e in exp.items()
         if isinstance(e, dict) and "expected_alerts" in e
         for a in e["expected_alerts"]
@@ -224,15 +255,104 @@ def dev_truths() -> tuple[list[Pred], dict[str, int]]:
     return truths, visits
 
 
+class LabelError(ValueError):
+    """Held-out labels failed validation. Messages never contain label values."""
+
+
+def _label_time(text: str, tz: ZoneInfo) -> datetime:
+    t = datetime.fromisoformat(text)
+    return t if t.tzinfo else t.replace(tzinfo=tz)
+
+
+def load_heldout_truths(
+    path: Path = HELDOUT_LABELS, scenario_ids: set[str] | None = None
+) -> tuple[list[Pred], dict[str, int]]:
+    """Labels -> truths. Written from key names and types only (D-028); no label values were read."""
+    lab = json.loads(path.read_text("utf-8"))
+    if lab.get("policy_version") not in LABEL_POLICY_ALIASES:
+        raise LabelError("label policy_version is not policy-v1 or its demo-1 alias")
+    key = set(lab["matching"]["key"])
+    if not {"rule_id", "zone"} <= key:
+        raise LabelError("label matching key does not include rule_id and zone")
+    if scenario_ids is not None and set(lab["scenarios"]) != scenario_ids:
+        raise LabelError("label scenarios differ from the scenario files")
+    tz = ZoneInfo(lab["timezone"])
+    truths: list[Pred] = []
+    visits: dict[str, int] = {}
+    for sid, sc in lab["scenarios"].items():
+        visits[sid] = sc["expected_counts"]["vehicle_visits"]
+        for a in sc["expected_alerts"]:
+            if a["rule_id"] not in HEALTH_RULES and a["zone"] is None:
+                raise LabelError("an object-rule alert has no zone")
+            start, end = (_label_time(x, tz) for x in a["fire_window"])
+            if not start <= end:
+                raise LabelError("a fire window ends before it starts")
+            truths.append(
+                Pred(
+                    sid,
+                    a["rule_id"],
+                    start + (end - start) / 2,
+                    a["fire_frame"],
+                    None,
+                    a["zone"],
+                    (start, end),
+                )
+            )
+    return truths, visits
+
+
+def _git(*args: str) -> str:
+    return subprocess.run(  # noqa: S603 - offline tool; fixed git subcommands, no user input
+        ["git", *args],  # noqa: S607 - git from PATH, as in scripts/check.sh
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+
+
+def manifest_ok(manifest: Path = MANIFEST) -> bool:
+    for line in manifest.read_text("utf-8").splitlines():
+        if line.strip():
+            digest, name = line.split(maxsplit=1)
+            f = ROOT / name.lstrip("*")
+            if not f.is_file() or hashlib.sha256(f.read_bytes()).hexdigest() != digest:
+                return False
+    return True
+
+
+def heldout_refusal(frozen_policy: str | None, freeze_path: Path = FREEZE) -> str | None:
+    """Why a held-out run must not start, or None. Order: cheapest and most basic first."""
+    if not freeze_path.is_file():
+        return "freeze.json does not exist"
+    rel = freeze_path.relative_to(ROOT).as_posix()
+    try:
+        _git("ls-files", "--error-unmatch", rel)
+    except subprocess.CalledProcessError:
+        return "freeze.json is not committed"
+    if _git("status", "--porcelain"):
+        return "working tree is not clean"
+    freeze = json.loads(freeze_path.read_text("utf-8"))
+    if _git("rev-parse", "HEAD:sentinel") != freeze.get("sentinel_tree"):
+        return "sentinel/ tree hash differs from freeze.json"
+    if policy_hash() != freeze.get("policy_hash") or frozen_policy != freeze.get("policy_hash"):
+        return "policy hash differs from freeze.json or --frozen-policy"
+    if not manifest_ok():
+        return "label MANIFEST.sha256 check failed"
+    return None
+
+
 def run(split: str) -> dict:
-    if split != "dev":
-        raise ValueError("only the dev split is wired in Phase 2")
-    truths, visits = dev_truths()
+    specs = list_scenarios(split)
+    if split == "dev":
+        truths, visits = dev_truths()
+    else:
+        truths, visits = load_heldout_truths(scenario_ids={s.scenario_id for s in specs})
     stateful: list[Pred] = []
     stateless: list[Pred] = []
     visit_err = {"stateful": 0, "stateless": 0}
     step_ms: list[float] = []
-    for spec in list_scenarios(split):
+    for spec in specs:
         sid = spec.scenario_id
         p, repo, mid, ms = run_stateful(sid, split)
         step_ms += ms
@@ -249,7 +369,11 @@ def run(split: str) -> dict:
     step_ms.sort()
     return {
         "split": split,
-        "label": "development run on dev scenarios (not Experiment A; held-out is run in Phase 5)",
+        "label": (
+            "development run on dev scenarios (not Experiment A)"
+            if split == "dev"
+            else "Experiment A held-out run (frozen policy, see freeze.json)"
+        ),
         "policy_version": POLICY.version,
         "policy_hash": policy_hash(),
         "tolerance_s": TOLERANCE_S,
@@ -286,8 +410,10 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
             return 2
-        print("held-out label loading is implemented in Phase 5", file=sys.stderr)
-        return 3
+        why = heldout_refusal(args.frozen_policy)
+        if why:
+            print(f"refused: {why}", file=sys.stderr)
+            return 2
     result = run(args.split)
     text = json.dumps(result, indent=2, default=str)
     if args.out:

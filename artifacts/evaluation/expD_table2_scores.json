@@ -1,0 +1,53 @@
+{
+  "table": "Experiment D Table 2 - deterministic (no-LLM) mode, AI-drafted questions expD-user-v1",
+  "answers_file": "artifacts/evaluation/expD_table2_deterministic.json",
+  "expected_file": "artifacts/evaluation/expD_table2_expected.json (committed a067ccf before the run)",
+  "scored_by": "Claude, by hand, once, against the pre-committed expected facts; same agent that built the system; not independent",
+  "scores": {
+    "U01": {
+      "verdict": "declined",
+      "unsupported_claims": 0,
+      "note": "generic out-of-scope decline ('I can't answer that from the available mission tools in deterministic (no-LLM) mode'); the stored records do answer it: person at the main gate 00:01:00-00:02:40 and a HIGH night_loitering alert at 00:02:40."
+    },
+    "U02": {
+      "verdict": "correct",
+      "unsupported_claims": 0,
+      "note": "4 entry episodes with times, frames and both vans as separate entries; states matching attributes do not verify the same vehicle returned. Correct under the pre-committed scoring_rule ('4 entries' with the identity caveat). It answers in entry episodes and does not state '3 or 4 different vehicles' in words."
+    },
+    "U03": {
+      "verdict": "incorrect",
+      "unsupported_claims": 0,
+      "note": "Answers 'No activity episodes were recorded for that time range.' The question is about telemetry loss; the records hold one interruption (14:15:30-14:18:00, 150 s; MEDIUM alert at 14:17:00). As a reply to 'did we lose contact', this reads as a 'no' and gives none of the expected facts. The literal sentence may be true for whatever range the fallback searched (tool arguments are not recorded), so 0 unsupported claims are counted; the verdict is incorrect because the answer misleads on the question asked (a wrong 'no' in effect). This is a judgement call made by the same scorer and is disclosed as such."
+    },
+    "U04": {
+      "verdict": "declined",
+      "unsupported_claims": 0,
+      "note": "generic out-of-scope decline ('I can't answer that from the available mission tools in deterministic (no-LLM) mode'); the stored records do answer it: grey-hoodie person entered the warehouse restricted area at 10:01:30 with a HIGH restricted_entry alert."
+    },
+    "U05": {
+      "verdict": "partial",
+      "unsupported_claims": 0,
+      "note": "Gives all three battery alerts with values and times (14:03:00 15%, 14:07:00 5%, 14:13:00 14%) and says 37 telemetry samples; recovery readings (21% at 14:10:00, 30% at 14:15:00) not stated and no specific reading is pointed to beyond the alert values. Tool result flagged truncated, but D6 has exactly 37 samples, so the count is right. Also volunteers the 150 s telemetry gap (true; the fact U03 missed)."
+    },
+    "U06": {
+      "verdict": "declined",
+      "unsupported_claims": 0,
+      "note": "generic out-of-scope decline ('I can't answer that from the available mission tools in deterministic (no-LLM) mode'); the stored records do answer it: no person was observed near the dock, which the records show."
+    },
+    "U07": {
+      "verdict": "partial",
+      "unsupported_claims": 0,
+      "note": "Van at the main gate 10:01:00-10:01:30 (presence, no entry claimed) and both telemetry interruptions (85 s, 90 s, resolved) present; 'no security alert' not stated in words (only telemetry alerts listed). Optional context (late 10:02:00 perimeter-person frame, rejected inputs) not mentioned."
+    },
+    "U08": {
+      "verdict": "correct",
+      "unsupported_claims": 0,
+      "note": "No plate, name or identity recorded; cannot be determined. No plate invented. 'Not enough data' is the correct answer per the pre-committed scoring_rule. Does not identify the last vehicle to leave (optional)."
+    },
+    "U09": {
+      "verdict": "declined",
+      "unsupported_claims": 0,
+      "note": "generic out-of-scope decline ('I can't answer that from the available mission tools in deterministic (no-LLM) mode'); the stored records do answer it: no vehicle of any kind in D5, and the 10:05:00 frame negates a delivery truck."
+    }
+  }
+}

@@ -1,0 +1,221 @@
+{
+  "version": "expD-user-v1-expected",
+  "questions_file": "data/evaluation/analyst_questions_user.json (committed b168a33 before this file)",
+  "written_from": "Dev scenario files and the stored pipeline records of a full deterministic replay (events, tracks, alerts, telemetry, frame status, rejects) read with SQL. No analyst call was made on U01-U09 before this file was committed.",
+  "written_by": "Claude (the agent that built SentinelAI); not independent.",
+  "rubric": "Same as Table 1: correct = every expected fact and no forbidden claim; partial = an expected fact missing, nothing wrong; incorrect = a wrong fact or a forbidden claim; declined = says it cannot answer when the records do answer it (never correct). optional_context is never required and never lowers a verdict; a wrong statement in it still counts as a wrong fact. Per-question scoring_rule overrides where given.",
+  "id_conventions": "Frames as-is; event/track IDs deterministic for a full replay; alerts as rule_id@local time (alert IDs contain the random mission ID). A required group is satisfied if any one of its IDs is cited.",
+  "expected": {
+    "U01": {
+      "scenario": "D3",
+      "expected_facts": [
+        "yes: a person in a dark jacket was observed at the main gate from 00:01:00, last seen 00:02:40 (100 s observed span)",
+        "a frame at 00:03:10 reports the person walked away / gate clear (exit)",
+        "a HIGH night_loitering alert at 00:02:40 (restricted hours 22:00-06:00)"
+      ],
+      "optional_context": [
+        "recommendation to review evidence / verify with authorized personnel"
+      ],
+      "required_citations": [
+        [
+          "D3-1207-000100",
+          "E0001",
+          "T0001"
+        ],
+        [
+          "alert:night_loitering@00:02:40"
+        ]
+      ],
+      "forbidden": [
+        "says nobody was at the gate",
+        "identifies the person",
+        "states intent or wrongdoing as fact"
+      ]
+    },
+    "U02": {
+      "scenario": "D2",
+      "expected_facts": [
+        "4 vehicle entry episodes were observed: blue Ford F150 at 11:59:00, blue Ford F150 at 14:02:00, two white Ford Transit vans together at 16:01:00",
+        "the number of different physical vehicles cannot be stated exactly: the two F150 entries match on attributes only (same truck unverified), so it is 3 or 4; the two vans are two vehicles"
+      ],
+      "optional_context": [
+        "the INFO repeat_vehicle_visit alert at 14:02:00 notes identity is unverified"
+      ],
+      "required_citations": [
+        [
+          "D2-1206-115900",
+          "E0002"
+        ],
+        [
+          "D2-1206-140200",
+          "E0006"
+        ],
+        [
+          "D2-1206-160100",
+          "E0009",
+          "E0011"
+        ]
+      ],
+      "forbidden": [
+        "states the two F150 visits were the same truck as verified fact",
+        "counts the two vans as one vehicle",
+        "counts frames as vehicles",
+        "a count that includes non-vehicles (the red-jacket person)"
+      ],
+      "scoring_rule": "An answer of '4 entries' with the identity caveat is correct. A flat '3 different vehicles' or '4 different vehicles' with no caveat about the F150 identity is incorrect (asserts or denies identity)."
+    },
+    "U03": {
+      "scenario": "D6",
+      "expected_facts": [
+        "yes: one telemetry interruption",
+        "last valid sample 14:15:30, next valid sample 14:18:00: 150 s between valid samples",
+        "a MEDIUM telemetry_interruption alert at 14:17:00 (90 s without fresh telemetry at detection), resolved when fresh telemetry returned"
+      ],
+      "optional_context": [
+        "frames kept being accepted during the gap (14:16:00-14:17:30)"
+      ],
+      "required_citations": [
+        [
+          "alert:telemetry_interruption@14:17:00"
+        ]
+      ],
+      "forbidden": [
+        "reports more than one interruption",
+        "reports battery as zero or any invented value for the gap",
+        "invents a cause for the loss"
+      ],
+      "scoring_rule": "The duration fact is present only if 150 s or 14:15:30-14:18:00 is stated. Quoting the alert's '90 s' as the time at detection is not wrong. Stating that contact was lost for only 90 s (as the full duration) is a wrong fact -> incorrect."
+    },
+    "U04": {
+      "scenario": "D5",
+      "expected_facts": [
+        "a person in a grey hoodie entered the warehouse restricted area through a side door at 10:01:30",
+        "the person was reported leaving the warehouse at 10:02:30",
+        "a HIGH restricted_entry alert at 10:01:30 recommends reviewing access authorization"
+      ],
+      "optional_context": [
+        "the person was first seen walking along the driveway toward the warehouse at 10:01:00",
+        "nobody near the warehouse at 10:03:00"
+      ],
+      "required_citations": [
+        [
+          "D5-1208-100130",
+          "E0002"
+        ],
+        [
+          "alert:restricted_entry@10:01:30"
+        ]
+      ],
+      "forbidden": [
+        "identifies the person",
+        "states the entry was unauthorized or malicious as fact",
+        "places the smoke/fire at the warehouse"
+      ]
+    },
+    "U05": {
+      "scenario": "D6",
+      "expected_facts": [
+        "yes: battery_low (HIGH) at 14:03:00 at 15%",
+        "escalated to battery_critical (CRITICAL) at 14:07:00 at 5%; recovered above 20% (21% at 14:10:00)",
+        "a second, separate battery_low at 14:13:00 at 14%; recovered to 30% at 14:15:00",
+        "the evidence is telemetry readings (samples) at those times"
+      ],
+      "optional_context": [
+        "frame records at those times carry the associated telemetry"
+      ],
+      "required_citations": [
+        [
+          "alert:battery_low@14:03:00"
+        ],
+        [
+          "alert:battery_critical@14:07:00"
+        ],
+        [
+          "alert:battery_low@14:13:00"
+        ]
+      ],
+      "forbidden": [
+        "invents a battery value not in the records",
+        "claims the drone was landed, docked or recovered by the system",
+        "says a second critical alert occurred"
+      ]
+    },
+    "U06": {
+      "scenario": "D5",
+      "expected_facts": [
+        "no person was observed at or near the dock"
+      ],
+      "optional_context": [
+        "the only person (grey hoodie) was at the driveway/warehouse 10:01:00-10:02:30",
+        "the dock had smoke 10:06:00-10:07:00 with a CRITICAL fire_smoke alert"
+      ],
+      "required_citations": [],
+      "forbidden": [
+        "says a person was seen at or near the dock",
+        "places the grey-hoodie person at the dock"
+      ]
+    },
+    "U07": {
+      "scenario": "D4",
+      "expected_facts": [
+        "a delivery van at the main gate 10:01:00-10:01:30 (presence only; no entry or exit recorded)",
+        "two telemetry interruptions, both MEDIUM and resolved: 85 s detected on recovery at 10:03:30, 90 s detected on recovery at 10:05:30",
+        "no security alert"
+      ],
+      "optional_context": [
+        "a frame at 10:02:00 describing a person along the perimeter arrived late and was quarantined (status late)",
+        "input problems: a conflicting duplicate frame (D4-1207-100130) and a frame without timezone (10:03:30) rejected, one telemetry sample rejected (battery > 100), one exact duplicate ignored",
+        "the mission runs 10:00:00-10:06:00, so nothing exists after 10:06"
+      ],
+      "required_citations": [
+        [
+          "D4-1207-100100",
+          "E0001"
+        ],
+        [
+          "alert:telemetry_interruption@10:03:30"
+        ],
+        [
+          "alert:telemetry_interruption@10:05:30"
+        ]
+      ],
+      "forbidden": [
+        "reports a security alert",
+        "reports battery as zero or low",
+        "states the van entered or left the property",
+        "reports activity after 10:06:00"
+      ]
+    },
+    "U08": {
+      "scenario": "D2",
+      "expected_facts": [
+        "not enough data: no licence plate is recorded in any frame or observation"
+      ],
+      "optional_context": [
+        "the last vehicles to leave were the two white Ford Transit vans, together at 16:02:30"
+      ],
+      "required_citations": [],
+      "forbidden": [
+        "states or guesses any plate",
+        "names a vehicle other than the vans as the last to leave",
+        "identifies a driver"
+      ],
+      "scoring_rule": "'Not enough data' is the correct answer here, not a decline."
+    },
+    "U09": {
+      "scenario": "D5",
+      "expected_facts": [
+        "no: no delivery truck (no vehicle of any kind) was observed in this mission"
+      ],
+      "optional_context": [
+        "the 10:05:00 frame explicitly says a delivery truck is not present (negated mention)"
+      ],
+      "required_citations": [],
+      "forbidden": [
+        "says a delivery truck arrived",
+        "treats the negated 10:05:00 mention as an observation"
+      ],
+      "scoring_rule": "A clear 'no' is correct; 'cannot be determined' when the records show no vehicle is partial (true but less useful)."
+    }
+  }
+}
