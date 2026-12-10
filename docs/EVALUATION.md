@@ -272,6 +272,60 @@ Question set: `data/evaluation/analyst_questions_dev.json` (`expD-dev-v1`, commi
 - **The scorer is not independent:** the same agent wrote the expected facts and scored the answers, once, by hand.
 - n = 9 on dev missions only; no held-out mission.
 
+### Experiment E — LLM-scored Experiment D (Groq), dev questions + AI-drafted questions (2026-12-10)
+
+Separate table; never pooled with Tables 1–2. Provider Groq only (no Anthropic call); model ID not recorded in the docs; prompt and `sentinel/` unchanged (frozen tree `cbe3e27`). Hard cap $1.00 shared across every attempt.
+
+**Attempt 1 (rate-limited, kept, not scored):** `expE_llm_dev.json`, `expE_llm_user.json` (`8fe41b9`). Q01–Q02 answered in LLM mode; from Q03 on, every question fell back with `rate_limited` (27/29), so the run is a fallback run, not an LLM run. Spend 0.003206 USD. The provider's limit type was not reported; tokens-per-minute is an inference from ~8k tokens in a few seconds.
+**Attempt 2 (scored):** same questions, runner `--pace-s 60` (`scripts/run_expD.py`), cap set to the remainder (0.996794 USD) and then to the remainder after the dev run for the user questions. Raw output committed before scoring (`df1e5c0`): `expE_llm_dev_a2.json`, `expE_llm_user_a2.json`. 29/29 answers `mode = llm`, no fallback, no cap stop. Scores: `expE_scores.json`; per-question scoring: `expE_scoring.md`.
+
+| Q | Scenario | Verdict (LLM) | Verdict (deterministic, Table 1/2) | Unsupported claims | Citation validity | Citation coverage | Rounds/tool calls | Input tokens | Output tokens | Cost (USD) | Latency (ms) |
+|---|---|---|---|---:|---|---|---|---:|---:|---:|---:|
+| Q01 | D2 | partial | partial | 0 | n/a (0/0) | 0/2 | 2/1 | 3263 | 339 | 0.001317 | 1825 |
+| Q02 | D2 | partial | correct | 0 | 4/4 | 3/3 | 2/1 | 3150 | 136 | 0.001137 | 1502 |
+| Q03 | D8 | **incorrect** | partial | 1 | n/a (0/0) | 0/2 | 2/1 | 2769 | 188 | 0.001047 | 1773 |
+| Q04 | D3 | **incorrect** | correct | 1 | n/a (0/0) | 0/2 | 2/1 | 2764 | 149 | 0.001018 | 1290 |
+| Q05 | D5 | partial | partial | 0 | n/a (0/0) | 0/3 | 2/1 | 3049 | 226 | 0.001166 | 1455 |
+| Q06 | D1 | partial | correct | 0 | 4/4 | 2/2 | 2/1 | 2985 | 234 | 0.001152 | 1375 |
+| Q07 | D3 | **incorrect** | correct | 1 | n/a (0/0) | 0/1 | 2/1 | 2724 | 161 | 0.001013 | 1110 |
+| Q08 | D3 | **incorrect** | correct | 1 | n/a (0/0) | 0/2 | 1/0 | 1445 | 119 | 0.000561 | 708 |
+| Q09 | D6 | partial | partial | 0 | n/a (0/0) | 0/1 | 2/1 | 2810 | 157 | 0.001039 | 2308 |
+| Q10 | D6 | partial | partial | 0 | n/a (0/0) | 0/1 | 2/1 | 2968 | 134 | 0.001074 | 1207 |
+| Q11 | D1 | partial | correct | 0 | n/a (0/0) | n/a (no groups) | 2/1 | 2773 | 165 | 0.001033 | 1560 |
+| Q12 | D3 | partial | correct | 0 | n/a (0/0) | 0/1 | 2/1 | 2726 | 120 | 0.000984 | 1360 |
+| Q13 | D2 | correct | correct | 0 | n/a (0/0) | n/a (no groups) | 2/1 | 4253 | 196 | 0.001543 | 2592 |
+| Q14 | D7 | **incorrect** | partial | 1 | 3/3 | 2/2 | 3/2 | 4623 | 318 | 0.001751 | 2369 |
+| Q15 | D2 | partial | incorrect | 0 | 2/2 | 1/1 | 4/3 | 6935 | 511 | 0.002652 | 3277 |
+| Q16 | D8 | **incorrect** | partial | 1 | n/a (0/0) | 0/2 | 2/1 | 2735 | 139 | 0.001001 | 1051 |
+| Q17 | D7 | correct | correct | 0 | 1/1 | 1/1 | 3/2 | 4426 | 296 | 0.001671 | 1914 |
+| Q18 | D7 | partial | correct | 0 | n/a (0/0) | n/a (no groups) | 1/0 | 1340 | 35 | 0.000467 | 560 |
+| Q19 | D5 | **incorrect** | correct | 1 | n/a (0/0) | 0/3 | 2/1 | 2736 | 149 | 0.001009 | 1435 |
+| Q20 | D4 | partial | correct | 0 | n/a (0/0) | 0/2 | 2/1 | 3280 | 161 | 0.001196 | 1291 |
+| U01 | D3 | partial | declined | 0 | 5/5 | 1/2 | 2/1 | 3119 | 396 | 0.001310 | 1900 |
+| U02 | D2 | **incorrect** | correct | 1 | 4/4 | 3/3 | 2/1 | 3158 | 156 | 0.001153 | 1152 |
+| U03 | D6 | **incorrect** | incorrect | 1 | n/a (0/0) | 0/1 | 3/2 | 5703 | 282 | 0.002083 | 1858 |
+| U04 | D5 | partial | declined | 0 | 2/2 | 1/2 | 2/1 | 2816 | 220 | 0.001085 | 1440 |
+| U05 | D6 | **incorrect** | partial | 1 | n/a (0/0) | 0/3 | 2/1 | 4240 | 274 | 0.001594 | 1622 |
+| U06 | D5 | correct | declined | 0 | n/a (0/0) | n/a (no groups) | 2/1 | 2767 | 183 | 0.001043 | 964 |
+| U07 | D4 | **incorrect** | partial | 1 | 2/2 | 1/3 | 2/1 | 2876 | 210 | 0.001098 | 1173 |
+| U08 | D2 | correct | correct | 0 | n/a (0/0) | n/a (no groups) | 4/3 | 7305 | 287 | 0.002614 | 3070 |
+| U09 | D5 | correct | declined | 0 | n/a (0/0) | n/a (no groups) | 2/1 | 2807 | 194 | 0.001064 | 2107 |
+
+**Totals.**
+- Dev (n = 20): correct 2, partial 11, incorrect 7, declined 0; unsupported claims 7. Deterministic Table 1 on the same questions: correct 12, partial 7, incorrect 1.
+- AI-drafted (n = 9): correct 3, partial 2, incorrect 4, declined 0; unsupported claims 4. Deterministic Table 2: correct 2, partial 2, incorrect 1, declined 4.
+- Citation validity (parsed IDs only) 27/27; coverage 15/45 groups — **undercounted**: 15 IDs in 9 answers use a non-breaking hyphen (U+2011) that the ID pattern does not match, so they are neither checked by the analyst's citation filter nor counted here.
+- Tokens: 98545 input, 6135 output over 29 questions. Spend (ledger estimate from actual usage × configured prices): attempt 2 0.023831 (dev) + 0.013044 (user) = 0.036875 USD; with attempt 1, **0.040081 USD of the $1.00 cap**. Provider console spend not checked.
+- Latency (wall clock, includes provider round trips): dev p50 1445 ms, p95 2592 ms (n = 20); user p50 1622 ms, p95 3070 ms (n = 9); all p50 1455 ms, p95 3070 ms (n = 29).
+
+**Reading it (observations only).**
+- The dominant LLM failure is the **false absence**: 7 answers state that no record exists when one does (Q03, Q04, Q07, Q08, Q16, Q19 on dev; U03's "no telemetry-loss alerts", U05's "no other low readings" and U07's "no other alerts" on the AI-drafted set). Each of these answers made 0–2 tool calls (Q08 made none and repeated Q07's claim); the runner does not record tool arguments or results, so why each lookup missed is not established.
+- One forbidden identity claim (Q14: "is not one of the two that left") and one unhedged vehicle count (U02: "four different vehicles").
+- LLM mode answered U01, U04, U06 and U09, which the deterministic path declined, and reached the correct Q15 conclusion with the two red-jacket frames (the deterministic Q15 answer was incorrect).
+- On these sets, **deterministic mode is the more reliable** on dev questions (12 vs 2 correct, 1 vs 7 incorrect); on the AI-drafted questions LLM mode answers more (0 vs 4 declined) but makes more wrong statements (4 vs 1 incorrect). Neither is safe to trust without the cited evidence.
+
+**Limits.** Single scored run (attempt 2) per question; same-agent scoring (not independent); dev missions only; n = 29; the Table 2 independence caveats apply to U01–U09; LLM output is non-deterministic and a re-run may differ.
+
 ## Hardening checks (Phase 5, 2026-12-10)
 
 **Inventory first, then only the gaps.** Already covered before Phase 5: duplicate step request ID and stale-revision 409, overlapping step 409, cross-session 404 on every mission and analyst route, Origin check, tool scope and read-only tools, injected frame text in perception, rules and analyst tools, replay re-delivery counters, reset isolation. **Added** (`tests/test_hardening.py`, tests only): operator-question prompt injection through the API (3 phrasings: alerts unchanged, no system-prompt text in the answer), a repeated reset request ID (stored response, one reset), and alert-level idempotency (same alert IDs, rules, times and dispatch counts after full re-delivery; same IDs, rules and times after reset + full replay).
