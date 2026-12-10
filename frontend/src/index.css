@@ -115,6 +115,17 @@ h3 {
   outline-offset: 2px;
 }
 
+/* The one entrance moment (the welcome panel); removed under reduced motion below. */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.enter {
+  animation: enter 240ms ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;

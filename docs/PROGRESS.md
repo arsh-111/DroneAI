@@ -175,3 +175,44 @@ Earlier figures in this file (~65 / ~105 / ~170 min) were my estimates, not meas
 **Open:** `.woff2` is served as `application/octet-stream` (D-034); decision needed.
 
 **Not yet redesigned (later slices):** the counters row, the replay toolbar wording ("watermark", "batch"), the alert drawer, Search, Analyst.
+
+## Phase 7 (UI/UX redesign), slices 2–6 — 2026-12-10
+
+**Branch:** `feat/phase-7-ui`, on top of slice 1 (`f94df4c`). The human asked to complete the remaining slices in one go. They are one commit, because the overview restructure spans slices 2–5.
+
+**Slice 2, alerts:**
+- "Needs attention" list with a 3 px severity bar.
+- Alert detail with a "why this fired" sentence built from alert fields only, an observed-span bar drawn from evidence times, evidence frames, "What to do", and technical details behind a disclosure (D-037).
+- Incidents table with plain columns; patrol time and raised-at time both in the property's time zone.
+
+**Slice 3, search and timeline:**
+- Patrol timeline: processed frames, alert markers by shape, the viewed frame.
+- Status sentence instead of the counter cards.
+- Search rows lead with the time; "Visits and activity" tab.
+- The Truck visits path opens Search filtered to trucks.
+
+**Slice 4, analyst:**
+- Shared patrol summary: AI once at the first alert, otherwise built from alert records and saying so.
+- Spend-cap messages.
+- Suggested questions built from mission data.
+- Plain answer details.
+
+**Slice 5, states:**
+- "Server is waking up" after 3 s on first load.
+- Errors in plain words, with the code, request ID and server message under "Technical details".
+- Empty states name the next action.
+- "What this system cannot do" note.
+- Click-count browser test.
+
+**Slice 6, polish and accessibility:**
+- axe (D-036); label-in-name and contrast fixes; solid primary buttons.
+- One entrance moment, removed under reduced motion.
+- Map toggle restyled.
+
+**Tests:** Vitest 98 → 111. Playwright: operator flow plus the click-count test (2 tests).
+
+**Browser checks (headless Chromium):** in `artifacts/phase7/final/` (see the README there).
+
+**Open:**
+- `.woff2` content type (D-034); no decision received, left as documented.
+- The rule-based analyst's answer text comes from the server and still contains rule codes; changing it needs a `sentinel/` change.

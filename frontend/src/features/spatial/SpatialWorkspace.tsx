@@ -61,7 +61,7 @@ export function SpatialWorkspace() {
       aria-selected={mode === m}
       disabled={m === '3d' && !!failure}
       onClick={() => setMode(m)}
-      className={cx('rounded px-2 py-0.5 text-xs disabled:opacity-40', mode === m ? 'bg-primary/15 text-primary' : 'text-muted hover:text-text')}
+      className={cx('rounded-[var(--radius-panel)] px-2 py-0.5 text-xs disabled:opacity-40', mode === m ? 'bg-panel-2 font-semibold text-text ring-1 ring-edge' : 'text-muted hover:text-text')}
     >
       {label}
     </button>

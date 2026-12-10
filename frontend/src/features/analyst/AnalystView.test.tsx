@@ -49,7 +49,7 @@ test('errors keep history and offer retry', async () => {
   ask('Why the alert?')
   expect(await screen.findByRole('alert')).toHaveTextContent('already in progress')
   fail = false
-  fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
   expect(await screen.findByText('2 observed entry episodes.')).toBeInTheDocument()
   expect(screen.getAllByText('Why the alert?')).toHaveLength(2) // original question kept, retried once
 })
@@ -61,4 +61,26 @@ test('cancel stops waiting and suppresses the late answer', async () => {
   fireEvent.click(await screen.findByRole('button', { name: /Cancel/ }))
   expect(screen.queryByText('Analyzing mission evidence…')).not.toBeInTheDocument()
   expect(screen.getByRole('alert')).toHaveTextContent('Cancelled')
+})
+
+test('spend cap reached: the answer is labelled rule-based and says the AI budget is used up', async () => {
+  stubFetch([['POST', /analyst\/query$/, () => answer({ mode: 'deterministic', provider: null, fallback_reason: 'spend_cap' })]])
+  renderWithMission(<AnalystView />)
+  ask('How many visits?')
+  expect(await screen.findByText('Rule-based answers (AI budget used up)')).toBeInTheDocument()
+  expect(screen.getByText(/AI budget for this demo is used up.*You can keep asking/)).toBeInTheDocument()
+  expect(screen.queryByText(/AI analyst/)).not.toBeInTheDocument()
+})
+
+test('suggested questions come from this mission’s records', async () => {
+  stubFetch([
+    ['GET', /\/alerts$/, () => ({ items: [], total: 0, limit: 100, offset: 0 })],
+    ['GET', /\/events$/, () => ({
+      items: [{ event_id: 'E1', kind: 'entry', category: 'truck', attributes: { color: 'blue', make: 'Ford', model: 'F150' }, zone: 'garage', started_at: '2026-12-06T11:59:00+05:30', ended_at: null, observed_span_s: 0, provenance: 'observed', status: 'closed', track_id: 'T1', frame_id: 'F1', mission_id: 'M1' }],
+      total: 1, limit: 100, offset: 0,
+    })],
+  ])
+  renderWithMission(<AnalystView />)
+  expect(await screen.findByRole('button', { name: 'How many distinct visits did the blue Ford F150 make, and when?' })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /loitering/ })).not.toBeInTheDocument() // no alert, no alert question
 })

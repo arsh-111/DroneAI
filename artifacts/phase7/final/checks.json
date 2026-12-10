@@ -1,0 +1,116 @@
+{
+  "views": {
+    "dark-1440": {
+      "overflow": {
+        "welcome": 0,
+        "overview": 0,
+        "incidents": 0,
+        "frames": 0,
+        "analyst": 0
+      },
+      "alertShownIn": "inline panel",
+      "consoleErrors": []
+    },
+    "dark-1280": {
+      "overflow": {
+        "welcome": 0,
+        "overview": 0
+      },
+      "alertShownIn": "inline panel",
+      "consoleErrors": []
+    },
+    "dark-768": {
+      "overflow": {
+        "welcome": 0,
+        "overview": 0
+      },
+      "alertShownIn": "sheet",
+      "consoleErrors": []
+    },
+    "dark-390": {
+      "overflow": {
+        "welcome": 0,
+        "overview": 0,
+        "incidents": 0,
+        "frames": 0,
+        "analyst": 0
+      },
+      "alertShownIn": "sheet",
+      "consoleErrors": []
+    },
+    "light-1440": {
+      "overflow": {
+        "welcome": 0,
+        "overview": 0,
+        "incidents": 0,
+        "frames": 0,
+        "analyst": 0
+      },
+      "alertShownIn": "inline panel",
+      "consoleErrors": []
+    },
+    "light-1280": {
+      "overflow": {
+        "welcome": 0,
+        "overview": 0
+      },
+      "alertShownIn": "inline panel",
+      "consoleErrors": []
+    },
+    "light-768": {
+      "overflow": {
+        "welcome": 0,
+        "overview": 0
+      },
+      "alertShownIn": "sheet",
+      "consoleErrors": []
+    },
+    "light-390": {
+      "overflow": {
+        "welcome": 0,
+        "overview": 0,
+        "incidents": 0,
+        "frames": 0,
+        "analyst": 0
+      },
+      "alertShownIn": "sheet",
+      "consoleErrors": []
+    }
+  },
+  "truckVisits": {
+    "url": "/frames",
+    "matching": "13 frames"
+  },
+  "fonts": {
+    "publicSans400": true,
+    "publicSans600": true,
+    "barlow600": true
+  },
+  "fontContentTypes": [
+    "application/octet-stream",
+    "application/octet-stream",
+    "application/octet-stream"
+  ],
+  "tnum": {
+    "tab1111": 40,
+    "tab0000": 40,
+    "prop1111": 24,
+    "prop0000": 36
+  },
+  "keyboard": {
+    "firstTab": "Skip to content",
+    "afterEnter": "main",
+    "tabsFromMainToRunDemo": 1,
+    "enterOnRunDemoShowsAlert": true
+  },
+  "fontsBlocked": {
+    "publicSans400": false
+  },
+  "insecureOrigin": {
+    "isSecureContext": false,
+    "runDemoShowsAlert": true,
+    "errors": []
+  },
+  "reducedMotionRunningAnimations": 0,
+  "externalRequests": []
+}

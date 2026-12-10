@@ -6,7 +6,7 @@ import type { AnalystResponse } from '../../lib/api/client'
 export type Turn =
   | { kind: 'q'; id: string; text: string }
   | { kind: 'a'; id: string; res: AnalystResponse }
-  | { kind: 'err'; id: string; question: string; message: string }
+  | { kind: 'err'; id: string; question: string; error: unknown }
 
 interface Log {
   turns: Record<string, Turn[]>

@@ -44,6 +44,8 @@ for (const [name, sel] of Object.entries(THEMES)) {
       for (const fg of TEXT) if (ratio(t[fg], t[bg]) < 4.5) fails.push(`${fg} on ${bg}: ${ratio(t[fg], t[bg]).toFixed(2)}`)
     for (const bg of ['ground', 'surface'])
       if (ratio(t.edge, t[bg]) < 3) fails.push(`edge on ${bg}: ${ratio(t.edge, t[bg]).toFixed(2)}`)
+    // Primary buttons: ground-coloured text on a solid signal fill.
+    if (ratio(t.ground, t.signal) < 4.5) fails.push(`ground on signal (primary button): ${ratio(t.ground, t.signal).toFixed(2)}`)
     expect(fails).toEqual([])
   })
 }

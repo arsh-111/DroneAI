@@ -15,6 +15,12 @@ interface UiState {
   focusZone: string | null
   /** Bumped on reset or mission change: responses from an older epoch are dropped. */
   epoch: number
+  /** Alert shown in the overview's detail panel (wide screens; narrow screens use the drawer). */
+  selectedAlert: string | null
+  setSelectedAlert: (id: string | null) => void
+  /** One-shot filter for Search, set by the "Truck visits" demo path. */
+  searchPreset: { object?: string } | null
+  setSearchPreset: (p: { object?: string } | null) => void
   /** A replay request is in flight (one at a time, never overlapping). */
   stepping: boolean
   setStepping: (b: boolean) => void
@@ -38,6 +44,10 @@ export const useUi = create<UiState>((set, get) => ({
   focusZone: null,
   epoch: 0,
   stepping: false,
+  selectedAlert: null,
+  setSelectedAlert: (selectedAlert) => set({ selectedAlert }),
+  searchPreset: null,
+  setSearchPreset: (searchPreset) => set({ searchPreset }),
   setStepping: (stepping) => set({ stepping }),
   setViewIndex: (viewIndex) => set({ viewIndex }),
   setPlaying: (playing) => set({ playing }),
@@ -48,7 +58,7 @@ export const useUi = create<UiState>((set, get) => ({
   setFocusZone: (focusZone) => set({ focusZone }),
   newEpoch: () => {
     const epoch = get().epoch + 1
-    set({ epoch, playing: false, viewIndex: null, drawer: null, focusZone: null })
+    set({ epoch, playing: false, viewIndex: null, drawer: null, focusZone: null, selectedAlert: null })
     return epoch
   },
 }))
