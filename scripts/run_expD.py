@@ -62,6 +62,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--llm", action="store_true", help="use the configured LLM provider (billed)")
     ap.add_argument("--yes", action="store_true", help="confirm billed calls in --llm mode")
+    ap.add_argument("--expected", type=Path, help="separate expected file with required_citations per id")
     args = ap.parse_args(argv)
     if args.llm:
         if not args.yes:
@@ -77,6 +78,7 @@ def main(argv: list[str] | None = None) -> int:
             sys.exit("refusing: deterministic runtime was not forced")
 
     qs = json.loads(args.questions.read_text("utf-8"))["questions"]
+    expected = json.loads(args.expected.read_text("utf-8"))["expected"] if args.expected else {}
     sessions: dict[str, tuple[Repository, str]] = {}
     rows: list[dict] = []
     stopped = None
@@ -92,7 +94,7 @@ def main(argv: list[str] | None = None) -> int:
                       rt.limits.recent_messages)  # fmt: skip
         repo.commit()
         cited = len(r.referenced_ids) + len(r.citations_removed)
-        groups = q.get("required_citations") or []
+        groups = (expected.get(q["id"]) or q).get("required_citations") or []
         keys = citation_keys(repo, mid, ZoneInfo(mission.display_timezone), r.referenced_ids)
         rows.append(
             {
