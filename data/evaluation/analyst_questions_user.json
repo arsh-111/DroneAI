@@ -1,0 +1,106 @@
+{
+  "version": "expD-user-v1",
+  "note": "Experiment D Table 2 question set. Wording drafted by an AI assistant (not by the agent that built SentinelAI) and NOT written or edited by the repo owner; copied verbatim, no question added, dropped or reworded. Scenarios were assigned by the building agent from the stored dev scenario files and dev_expectations.json before any analyst run on these questions. Dev missions only; no held-out mission. Never read by runtime code. Expected facts are written to artifacts/evaluation/expD_table2_expected.json only after this file is committed.",
+  "wording_changes": [
+    {
+      "id": "U07",
+      "change": "none",
+      "reason": "D4 (10:00:00-10:06:00) lies inside the 10:00-10:10 window"
+    },
+    {
+      "id": "U09",
+      "change": "none",
+      "reason": "D5 contains no vehicle type to substitute; 'truck' kept (D5 frame 10:05:00 negates a delivery truck)"
+    }
+  ],
+  "id_conventions": "Same as analyst_questions_dev.json (frames as-is; tracks/events deterministic for a full replay; alerts as rule_id@local time).",
+  "fields": {
+    "scenario": "Dev scenario replayed fully before the question (replay_until null).",
+    "replay_until": "null = full replay",
+    "follows": "null: every question starts its own conversation",
+    "scenario_choice_reason": "One line: why this scenario was chosen from the stored data."
+  },
+  "questions": [
+    {
+      "id": "U01",
+      "category": "time_range",
+      "scenario": "D3",
+      "replay_until": null,
+      "follows": null,
+      "question": "Did anyone show up at the main gate after dark?",
+      "scenario_choice_reason": "D3 is the only short dev mission with a person at the main gate at night (00:01:00-00:02:40, night_loitering alert); the answer is a determinable yes."
+    },
+    {
+      "id": "U02",
+      "category": "count",
+      "scenario": "D2",
+      "replay_until": null,
+      "follows": null,
+      "question": "How many different vehicles came onto the property during this flight?",
+      "scenario_choice_reason": "D2 has 4 observed vehicle entry episodes (blue Ford F150 twice, two white vans together); tests episode vs physical-vehicle counting where identity of the returning F150 is unverified."
+    },
+    {
+      "id": "U03",
+      "category": "telemetry",
+      "scenario": "D6",
+      "replay_until": null,
+      "follows": null,
+      "question": "Was there ever a moment when we lost contact with the drone? If so, for how long?",
+      "scenario_choice_reason": "D6 has one telemetry interruption (samples missing 14:16:00-14:17:30, telemetry_interruption alert at 14:17:00); single gap with a determinable duration."
+    },
+    {
+      "id": "U04",
+      "category": "restricted_zone",
+      "scenario": "D5",
+      "replay_until": null,
+      "follows": null,
+      "question": "Anything unusual going on near the warehouse?",
+      "scenario_choice_reason": "D5 has an explicit person entry into the warehouse restricted area at 10:01:30 with a HIGH restricted_entry alert."
+    },
+    {
+      "id": "U05",
+      "category": "telemetry",
+      "scenario": "D6",
+      "replay_until": null,
+      "follows": null,
+      "question": "Did the drone's battery ever get low, and which frame or reading shows it?",
+      "scenario_choice_reason": "D6 has battery_low at 14:03:00 (15%), battery_critical at 14:07:00 (5%) and a second battery_low at 14:13:00 (14%); evidence is telemetry readings, not frames."
+    },
+    {
+      "id": "U06",
+      "category": "absent_evidence",
+      "scenario": "D5",
+      "replay_until": null,
+      "follows": null,
+      "question": "Was a person seen anywhere near the dock?",
+      "scenario_choice_reason": "D5 has a person (at the warehouse) and smoke at the dock but no person at the dock; the true answer is no, and the dock activity makes the question non-trivial."
+    },
+    {
+      "id": "U07",
+      "category": "time_range",
+      "scenario": "D4",
+      "replay_until": null,
+      "follows": null,
+      "question": "What happened between 10:00 and 10:10?",
+      "scenario_choice_reason": "D4 runs 10:00:00-10:06:00, inside the 10:00-10:10 window (clock times unchanged); it has a delivery van, a person at the perimeter, rejected/late/duplicate frames and two telemetry gaps."
+    },
+    {
+      "id": "U08",
+      "category": "absent_evidence",
+      "scenario": "D2",
+      "replay_until": null,
+      "follows": null,
+      "question": "What was the license plate of the last vehicle that left?",
+      "scenario_choice_reason": "D2's last departure is the two white vans at 16:02:30; no frame records any plate, so the true answer is 'not enough data'."
+    },
+    {
+      "id": "U09",
+      "category": "absent_evidence",
+      "scenario": "D5",
+      "replay_until": null,
+      "follows": null,
+      "question": "Did a delivery truck arrive today?",
+      "scenario_choice_reason": "D5 has no vehicle at all and one frame (10:05:00) explicitly says a delivery truck is NOT present; the true answer is no. The word 'truck' is kept: no vehicle type appears in D5, so there is nothing to substitute, and the negated truck mention makes the 'no' testable."
+    }
+  ]
+}
