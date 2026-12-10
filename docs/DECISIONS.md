@@ -157,3 +157,14 @@ An observation's zone is the zone named in the frame text (`zone_source=text`). 
 
 ## D-030 Limitation found after the held-out run: baseline telemetry read is capped at 1,000 samples
 The stateless baseline reads telemetry with `Repository.telemetry_until(mid, None, 1000)`, which returns at most the latest 1,000 samples (the repository caps every call at 1,000). H8 has 1,391 samples; the baseline missed 391 (12:55–16:10) and produced 29 spurious `telemetry_interruption` FPs. Verified by direct SQL: with full telemetry the baseline makes 0 such predictions in H8 and none of the hidden samples is low battery. **Not fixed** (human rule after the freeze: no rule, scorer, loader or harness change; report as a limitation). The official result stays as run; an analytic adjusted figure is reported separately and labelled. A corrected baseline re-run would need human approval and would be labelled exploratory. Dev runs and the stateful system are unaffected.
+
+## D-031 Table 2 questions are AI-drafted, not owner-written (human, Phase 5)
+- **Decision (human):** instead of the human writing fresh Experiment D questions (Phase 5 plan), the human supplied 9 questions drafted by an AI assistant and told Claude to create `data/evaluation/analyst_questions_user.json` verbatim, assign dev scenarios from stored data, commit before any run, and write expected facts in a separate file committed before the run.
+- **Changes allowed and used:** none. U09's vehicle noun kept ("truck": D5 has no vehicle to substitute and negates a delivery truck); U07's clock times kept (D4 lies inside 10:00–10:10).
+- **Consequence:** Table 2 tests unseen phrasing but is only partly independent (the scenario/expected-fact author had read `agent.py`) and is scored by the same agent. Disclosed in EVALUATION.md.
+
+## D-032 Experiment E: a second, paced attempt after a provider rate limit (Claude, Phase 5)
+- **Context:** attempt 1 was throttled by Groq (`rate_limited`) from Q03; 27/29 answers were deterministic fallbacks, so it measured nothing about LLM mode.
+- **Alternatives:** stop and report LLM mode as unmeasured; re-run only the failed questions (would mix two runs in one table); re-run everything paced.
+- **Choice:** keep attempt 1's raw output committed and unscored; run all 29 questions again with `--pace-s 60`, under what remained of the same $1.00 cap; score only attempt 2. No prompt, rule or `sentinel/` change; expected facts unchanged.
+- **Consequence:** two billed attempts (0.040081 USD total). Attempt 2 is one non-deterministic sample per question.

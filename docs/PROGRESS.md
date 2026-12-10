@@ -109,11 +109,25 @@ Earlier figures in this file (~65 / ~105 / ~170 min) were my estimates, not meas
 
 **Step 7 — spatial:** backend checks 104/104; TS transform vs backend at 66 points within 5 cm; Edge timings and WebGL renderer unverified (extension not connected).
 
-**Blocked:** Table 2 waits for `data/evaluation/analyst_questions_user.json` (absent on 2026-12-10); the LLM-scored table waits for Tables 1 and 2. Frozen tree `cbe3e27` unchanged; guard passes.
+**Step 8 — Table 2 question file (human instruction changed):** the human asked Claude to create `analyst_questions_user.json` from 9 AI-drafted questions given verbatim (not written by the human); scenarios assigned from stored dev data with one-line reasons; committed alone before any run (`b168a33`). U07/U09 wording unchanged (D-031).
+
+**Step 9 — Q15 failure case and Table 1 per-question scoring:** Q15 recorded (cause not shown by the output; fix under future work); `expD_table1_scoring.md` (`fc18fe9`).
+
+**Step 10 — concurrency:** real two-thread step race test added; passes 3/3 runs; a 30-round probe saw the loser hit the lock-busy 409 every round (`7c18f88`, lint fix `6cf8a0c`).
+
+**Step 11 — Table 2 (deterministic, AI-drafted questions):** expected facts committed before the run (`a067ccf`); correct 2, partial 2, incorrect 1 (U03, a wrong "no" in effect), declined 4; unsupported claims 0; validity 15/15; coverage 9/14 (`a6d9ce5`).
+
+**Step 12 — Experiment E (Groq LLM, prompt unchanged, $1.00 shared cap):** attempt 1 rate-limited from Q03 (27/29 fell back; kept, not scored); attempt 2 paced 60 s, 29/29 LLM (D-032). Dev: correct 2, partial 11, incorrect 7; AI-drafted: correct 3, partial 2, incorrect 4. Main failure: false absence. Spend 0.040081 USD total (ledger estimate). Citation counts undercount IDs written with U+2011 hyphens (`828f3af`).
+
+**Step 13 — Edge items:** extension not connected (`list_connected_browsers` returned none) → Edge cold-load/warm-cursor timings, WebGL renderer, Edge version and the three Render browser checks remain **unverified**. Render serves build `70f88df` (master before Phase 5); nothing is claimed about this branch on Render.
+
+**Checks:** `scripts/check.sh` passed (pytest 196, Vitest 88, ESLint 0 errors / 2 warnings, tsc, build, contracts). Frozen tree `cbe3e27` unchanged after every commit; guard passes.
+
+**Time (commit timestamps):** first Phase 5 commit 2026-12-10 01:01, last 12:13 local, ~11.2 h wall clock including the killed Experiment B run, the paced LLM run and waits; not focused-work time.
 
 ### Phase 5 — carried-forward items
 
-- Add zone to the scorer's matching key before the held-out freeze/run (D-022 finding 2).
-- Record the git commit hash of `sentinel/` next to the policy hash at the freeze (D-023: the policy hash covers configuration, not rule code).
-- Experiment D scored runs: deterministic run; an LLM run only with separate human approval.
+- ~~Add zone to the scorer's matching key before the held-out freeze/run (D-022 finding 2).~~ Done (`60c305c`).
+- ~~Record the git commit hash of `sentinel/` next to the policy hash at the freeze.~~ Done (`freeze.json`: tree `cbe3e27`).
+- ~~Experiment D scored runs.~~ Done: Tables 1–2 (deterministic) and Experiment E (Groq).
 

@@ -102,3 +102,10 @@ Proceed with the Phase 0 scaffold and docs on feat/phase-0-architecture, commit 
 - **Claude:** built the console, tests, Playwright harness and Docker smoke; ran the Edge checks and the single Groq question; verified Render facts from its docs (web-fetch).
 - **Found by testing, fixed:** stale view after reset (Playwright), 404 refetch after reset, lost "link not found" notice (Vitest), inaccessible nav labels at 390 px (screenshot review), doubled restricted label (Edge).
 
+## Session 2 — 2026-12-10 — Phase 5
+
+**Human decisions (summarized):** pushed master and deployed Render themselves (no push or Render action by Claude); approved the Phase 5 plan with conditions (scorer fix before freeze, structure-only held-out loader, single held-out run from a clean frozen tree, no rule/threshold/scorer/loader change afterwards); Experiment B recovery after a hung run; Tables 1 and 2 before any LLM-scored run, $1.00 hard cap, prompt unchanged; supplied 9 AI-drafted questions for Table 2 and had Claude create the file (D-031); asked for per-question scoring files, the Q15 failure case without an unshown cause, and a real thread race test.
+
+**AI work:** scorer zone key, held-out loader and freeze record, Experiment A (held-out) and B (scaling) runs and reports, Experiment D Tables 1–2 runner and hand scores, Experiment E (Groq) runs and scores, hardening and race tests, spatial verification, docs.
+
+**AI corrections found by its own checks:** the first Experiment B run hung (unbounded identity check) and was killed and redesigned; the unindexed copy silently recreated its indexes; an unverified Experiment A explanation was written then removed; the Table 1 text gave a Q15 cause the output did not show (removed); twice a commit went through with a lint/format failure because the command chain did not stop on it (fixed in follow-up commits `6cf8a0c`, `a67cf03`); a draft Experiment E paragraph claimed tool lookups "returned nothing", which the output does not show (removed); found that U+2011 hyphens hide cited IDs from the citation check.

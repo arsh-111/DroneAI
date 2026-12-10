@@ -39,6 +39,9 @@ Frozen held-out set: v1, see `docs/HELDOUT_REVIEW.md` and `data/evaluation/MANIF
 
 - **Experiment D Q15 false absence (Phase 5, deterministic analyst):** question (D2, full replay): "Did the man in the red jacket come back on the truck's second visit?" Answer, verbatim: "No matching tracked object was found, so this cannot be answered from the records." The records contain the person: event E0003 / track T0002, red-jacket man near the garage 12:01:00–12:02:00 (frame D2-1206-120100), and no person during the second truck visit (14:02:00–14:03:30). **Why it matters:** an operator reading "no matching tracked object" would conclude the man was never tracked, and so did not return, without being shown the 12:01 sighting at all; the right answer ("he was seen only at 12:01–12:02; no person was seen on the second visit") happens to agree, but the system reached it by asserting a false absence, and the same failure on a different question would hide a real sighting. **Cause:** not established. The stored output shows 1 tool call and 0 referenced IDs; the runner does not record tool arguments, so which lookup failed is not visible. **Not fixed** (frozen tree). Production fix is listed under future work.
 
+- **Experiment E LLM false absences (Phase 5, Groq):** 7 dev and 3 AI-drafted answers state that no record exists when the stored records hold it (e.g. Q07 "no recorded alerts for the loitering rule" with a night_loitering alert at 00:02:40; U07 "no other … alerts" with two telemetry_interruption alerts). An operator reading these would miss real incidents. Cause not established (tool arguments are not logged). Details: `artifacts/evaluation/expE_scoring.md`.
+- **Experiment D Table 2 U03 (deterministic):** "lost contact … for how long?" answered "No activity episodes were recorded for that time range" despite a 150 s telemetry gap — a wrong "no" in effect.
+
 ## Experiment A (required) — stateless vs stateful
 
 - Same held-out scenarios and identical perception outputs for both systems.
@@ -411,3 +414,6 @@ Not distinguishable from outside: whether own-Origin POSTs pass via the same-ori
 
 - **Q15 false absence (Experiment D):** before stating that no object exists, the analyst should fall back to a broader search (observation attributes and frame keyword text) and, if that also finds nothing, say what was searched for ("no tracked object matched 'red jacket'") instead of a bare absence. Record each tool call's arguments in the run log so a failure like Q15 can be traced. Add Q15 as a regression test once fixed.
 - Mission-scoped `telemetry(mission_id, zone)` index for the zone query (Experiment B).
+- **LLM false absence (Experiment E):** require a second, broader lookup before the model may state that a record does not exist, and log tool arguments and result counts per call.
+- **Citation pattern:** normalise Unicode hyphens (e.g. U+2011) before extracting cited IDs, so the analyst's citation check and the evaluation counts see every ID the model writes.
+- **Deterministic intent coverage (Table 2):** 4/9 unseen phrasings were declined; widen the fallback intents and re-test on a fresh question set.
