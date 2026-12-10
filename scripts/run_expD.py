@@ -62,7 +62,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--llm", action="store_true", help="use the configured LLM provider (billed)")
     ap.add_argument("--yes", action="store_true", help="confirm billed calls in --llm mode")
-    ap.add_argument("--expected", type=Path, help="separate expected file with required_citations per id")
+    ap.add_argument(
+        "--expected", type=Path, help="separate expected file with required_citations per id"
+    )
     args = ap.parse_args(argv)
     if args.llm:
         if not args.yes:
