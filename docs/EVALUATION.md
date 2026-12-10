@@ -235,7 +235,42 @@ Question set: `data/evaluation/analyst_questions_dev.json` (`expD-dev-v1`, commi
 - **Q05 (partial, coverage 2/3):** the 10:07:00 smoke-with-flames frame is inside the asked window but not cited; the answer reports the episode, not each frame.
 - Q20 reports `truncated = true` from a tool page, but D4 has exactly 10 telemetry samples, so the stated count is right.
 
-**Caveats.** Same author wrote the questions, expected answers, tools and fallback intents (not blind; see above). Scored once by the same author. Small n. **Disclosure:** while writing the runner I read `sentinel/agent.py`, which includes the fallback's keyword lists (zones, objects, rule words, injection pattern). This does not affect Table 1 (questions frozen since Phase 3) and cannot change Table 2, whose questions are the human's and are used verbatim.
+**Caveats.** Same author wrote the questions, expected answers, tools and fallback intents (not blind; see above). Scored once by the same author. Small n. **Disclosure:** while writing the runner I read `sentinel/agent.py`, which includes the fallback's keyword lists (zones, objects, rule words, injection pattern). This does not affect Table 1 (questions frozen since Phase 3). It does affect Table 2: its questions were drafted by an AI assistant (not the repo owner) and used verbatim, but the scenarios and expected facts were assigned by this agent after it had read `agent.py` (see Table 2 disclosure).
+
+### Experiment D — Table 2: deterministic (no-LLM) mode, AI-drafted questions (2026-12-10)
+
+**Order of work (each step committed before the next):** question file `data/evaluation/analyst_questions_user.json` with one-line scenario reasons (`b168a33`) → expected facts and pre-declared scoring rules from stored dev records, `artifacts/evaluation/expD_table2_expected.json` (`a067ccf`) → runner option `--expected` (`9e53f9f`, `a67cf03`) → one deterministic run → hand scores. Nothing in the expected file or rubric was changed after the answers were seen.
+
+**Run:** `python scripts/run_expD.py --questions data/evaluation/analyst_questions_user.json --expected artifacts/evaluation/expD_table2_expected.json --out artifacts/evaluation/expD_table2_deterministic.json`. Same forced no-LLM runtime as Table 1; all 9 answers `mode = deterministic`; ledger 0 USD; no provider call; frozen tree `cbe3e27`. Per-question scoring: `artifacts/evaluation/expD_table2_scoring.md`; verdicts: `expD_table2_scores.json`.
+
+| Q | Scenario | Question | Verdict | Unsupported claims | Citation validity | Citation coverage | Latency (ms) |
+|---|---|---|---|---:|---|---|---:|
+| U01 | D3 | Did anyone show up at the main gate after dark? | **declined** | 0 | n/a (0/0) | 0/2 | 0.6 |
+| U02 | D2 | How many different vehicles came onto the property during this flight? | correct | 0 | 7/7 | 3/3 | 2.0 |
+| U03 | D6 | Was there ever a moment when we lost contact with the drone? If so, for how long? | **incorrect** | 0 | n/a (0/0) | 0/1 | 1.0 |
+| U04 | D5 | Anything unusual going on near the warehouse? | **declined** | 0 | n/a (0/0) | 0/2 | 0.1 |
+| U05 | D6 | Did the drone's battery ever get low, and which frame or reading shows it? | partial | 0 | 4/4 | 3/3 | 3.1 |
+| U06 | D5 | Was a person seen anywhere near the dock? | **declined** | 0 | n/a (0/0) | n/a (no groups) | 0.1 |
+| U07 | D4 | What happened between 10:00 and 10:10? | partial | 0 | 4/4 | 3/3 | 1.0 |
+| U08 | D2 | What was the license plate of the last vehicle that left? | correct | 0 | n/a (0/0) | n/a (no groups) | 0.1 |
+| U09 | D5 | Did a delivery truck arrive today? | **declined** | 0 | n/a (0/0) | n/a (no groups) | 0.1 |
+
+**Totals (n = 9):** correct 2, partial 2, incorrect 1, declined 4. Unsupported claims 0. Citation validity 15/15. Citation coverage 9/14 groups. Latency p50 0.6 ms, p95 3.1 ms (in-process, n = 9).
+
+**Reading it.** On phrasing it was not written against, the deterministic fallback declines 4 of 9 questions that the records answer (U01 "after dark", U04 "anything unusual … warehouse", U06 "person … near the dock", U09 "delivery truck arrive"), and answers U03 ("lost contact … for how long") with an unrelated "No activity episodes were recorded for that time range" although the records hold a 150 s telemetry gap; U05's answer, on a different question, does report that gap. For comparison, Table 1 (phrasings written by the same author as the fallback) had 12/20 correct and 0 declined; why the difference arises is not established by this run. It did not invent a plate on U08 and made no forbidden claim.
+
+**Failure cases (all reported, none adjusted):**
+- **U03 (incorrect, a wrong "no" in effect):** the answer does not mention the interruption; an operator would conclude contact was never lost. Scored incorrect by judgement (the literal sentence may be true for whatever range the fallback parsed; tool arguments are not recorded); 0 unsupported claims counted.
+- **U01, U04, U06, U09 (declined):** generic out-of-scope decline although the records answer each (U06 and U09 have a true answer of "no").
+- **U05, U07 (partial):** recovery readings (U05) and an explicit "no security alert" (U07) missing.
+- **U02 (correct by the pre-declared rule):** answers in entry episodes with an identity caveat rather than a count of vehicles.
+
+**Disclosure (Table 2 independence):**
+- The 9 questions were **drafted by an AI assistant, not written by the repo owner**, and used verbatim (no rewording; U07 and U09 unchanged, reasons in the file).
+- **Scenarios were assigned by the building agent** from stored dev data, before any run.
+- That agent had **read `sentinel/agent.py`** (including the fallback's keyword lists) earlier in Phase 5, so Table 2 is **only partly independent** of the system.
+- **The scorer is not independent:** the same agent wrote the expected facts and scored the answers, once, by hand.
+- n = 9 on dev missions only; no held-out mission.
 
 ## Hardening checks (Phase 5, 2026-12-10)
 
