@@ -1,0 +1,778 @@
+{
+  "environment": {
+    "python": "3.11.15",
+    "sqlite": "3.53.1",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "cpu_count": 8,
+    "ram_bytes": 16905965568,
+    "storage": "temporary directory on the local disk (file-backed SQLite, default journal)",
+    "seed": 20261210,
+    "cadence_s": 30,
+    "batch_frames_per_txn": 20,
+    "tier_cap_s": 600.0,
+    "loop_max_s": 60.0
+  },
+  "identity_bound": "total + first page (50 IDs) of the first parameter set, per query",
+  "tiers": {
+    "100": {
+      "frames": 100,
+      "complete": true,
+      "queries": {
+        "indexed": {
+          "time_1h": {
+            "reps_requested": 200,
+            "loop_budget_s": 60.0,
+            "cold_ms": 3.958,
+            "capped": null,
+            "reps": 200,
+            "p50_ms": 4.881,
+            "p95_ms": 9.167,
+            "mean_ms": 5.269,
+            "query_plan": {
+              "count": [
+                "SEARCH frames USING COVERING INDEX ix_frames_time (mission_id=? AND captured_at_utc>? AND captured_at_utc<?)"
+              ],
+              "page": [
+                "SEARCH frames USING INDEX ix_frames_time (mission_id=? AND captured_at_utc>? AND captured_at_utc<?)",
+                "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+              ]
+            }
+          },
+          "object_truck": {
+            "reps_requested": 200,
+            "loop_budget_s": 60.0,
+            "cold_ms": 1.825,
+            "capped": null,
+            "reps": 200,
+            "p50_ms": 1.553,
+            "p95_ms": 3.36,
+            "mean_ms": 1.924,
+            "query_plan": {
+              "count": [
+                "SEARCH frames USING COVERING INDEX sqlite_autoindex_frames_1 (mission_id=?)",
+                "SEARCH o EXISTS USING INDEX ix_obs_frame (mission_id=? AND frame_id=?)"
+              ],
+              "page": [
+                "SEARCH frames USING INDEX ix_frames_time (mission_id=?)",
+                "CORRELATED SCALAR SUBQUERY 1",
+                "SEARCH o USING INDEX ix_obs_frame (mission_id=? AND frame_id=?)",
+                "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+              ]
+            }
+          },
+          "object_person_1h": {
+            "reps_requested": 200,
+            "loop_budget_s": 60.0,
+            "cold_ms": 3.732,
+            "capped": null,
+            "reps": 200,
+            "p50_ms": 1.705,
+            "p95_ms": 2.555,
+            "mean_ms": 1.872,
+            "query_plan": {
+              "count": [
+                "SEARCH frames USING INDEX ix_frames_time (mission_id=? AND captured_at_utc>? AND captured_at_utc<?)",
+                "SEARCH o EXISTS USING INDEX ix_obs_frame (mission_id=? AND frame_id=?)"
+              ],
+              "page": [
+                "SEARCH frames USING INDEX ix_frames_time (mission_id=? AND captured_at_utc>? AND captured_at_utc<?)",
+                "CORRELATED SCALAR SUBQUERY 1",
+                "SEARCH o USING INDEX ix_obs_frame (mission_id=? AND frame_id=?)",
+                "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+              ]
+            }
+          },
+          "zone_garage": {
+            "reps_requested": 200,
+            "loop_budget_s": 60.0,
+            "cold_ms": 1.724,
+            "capped": null,
+            "reps": 200,
+            "p50_ms": 3.446,
+            "p95_ms": 5.991,
+            "mean_ms": 3.585,
+            "query_plan": {
+              "count": [
+                "SEARCH frames USING INDEX ix_frames_status_time (mission_id=?)",
+                "CORRELATED SCALAR SUBQUERY 1",
+                "SEARCH o USING INDEX ix_obs_zone_time (mission_id=? AND zone=?)",
+                "LIST SUBQUERY 2",
+                "SCAN telemetry",
+                "CREATE BLOOM FILTER"
+              ],
+              "page": [
+                "SEARCH frames USING INDEX ix_frames_time (mission_id=?)",
+                "CORRELATED SCALAR SUBQUERY 1",
+                "SEARCH o USING INDEX ix_obs_zone_time (mission_id=? AND zone=?)",
+                "LIST SUBQUERY 2",
+                "SCAN telemetry",
+                "CREATE BLOOM FILTER",
+                "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+              ]
+            }
+          }
+        },
+        "unindexed": {
+          "time_1h": {
+            "reps_requested": 200,
+            "loop_budget_s": 60.0,
+            "cold_ms": 6.207,
+            "capped": null,
+            "reps": 200,
+            "p50_ms": 5.81,
+            "p95_ms": 9.325,
+            "mean_ms": 6.094,
+            "query_plan": {
+              "count": [
+                "SEARCH frames USING INDEX sqlite_autoindex_frames_1 (mission_id=?)"
+              ],
+              "page": [
+                "SEARCH frames USING INDEX sqlite_autoindex_frames_1 (mission_id=?)",
+                "USE TEMP B-TREE FOR ORDER BY"
+              ]
+            }
+          },
+          "object_truck": {
+            "reps_requested": 200,
+            "loop_budget_s": 60.0,
+            "cold_ms": 5.763,
+            "capped": null,
+            "reps": 200,
+            "p50_ms": 4.679,
+            "p95_ms": 7.686,
+            "mean_ms": 4.904,
+            "query_plan": {
+              "count": [
+                "SEARCH frames USING COVERING INDEX sqlite_autoindex_frames_1 (mission_id=?)",
+                "SEARCH o EXISTS USING INDEX sqlite_autoindex_observations_1 (mission_id=?)"
+              ],
+              "page": [
+                "SEARCH frames USING INDEX sqlite_autoindex_frames_1 (mission_id=?)",
+                "CORRELATED SCALAR SUBQUERY 1",
+                "SEARCH o USING INDEX sqlite_autoindex_observations_1 (mission_id=?)",
+                "USE TEMP B-TREE FOR ORDER BY"
+              ]
+            }
+          },
+          "object_person_1h": {
+            "reps_requested": 200,
+            "loop_budget_s": 60.0,
+            "cold_ms": 5.153,
+            "capped": null,
+            "reps": 200,
+            "p50_ms": 4.533,
+            "p95_ms": 7.622,
+            "mean_ms": 4.833,
+            "query_plan": {
+              "count": [
+                "SEARCH frames USING INDEX sqlite_autoindex_frames_1 (mission_id=?)",
+                "SEARCH o EXISTS USING INDEX sqlite_autoindex_observations_1 (mission_id=?)"
+              ],
+              "page": [
+                "SEARCH frames USING INDEX sqlite_autoindex_frames_1 (mission_id=?)",
+                "CORRELATED SCALAR SUBQUERY 1",
+                "SEARCH o USING INDEX sqlite_autoindex_observations_1 (mission_id=?)",
+                "USE TEMP B-TREE FOR ORDER BY"
+              ]
+            }
+          },
+          "zone_garage": {
+            "reps_requested": 200,
+            "loop_budget_s": 60.0,
+            "cold_ms": 6.121,
+            "capped": null,
+            "reps": 200,
+            "p50_ms": 5.523,
+            "p95_ms": 8.802,
+            "mean_ms": 5.472,
+            "query_plan": {
+              "count": [
+                "SEARCH frames USING INDEX sqlite_autoindex_frames_1 (mission_id=?)",
+                "CORRELATED SCALAR SUBQUERY 1",
+                "SEARCH o USING INDEX sqlite_autoindex_observations_1 (mission_id=?)",
+                "LIST SUBQUERY 2",
+                "SCAN telemetry",
+                "CREATE BLOOM FILTER"
+              ],
+              "page": [
+                "SEARCH frames USING INDEX sqlite_autoindex_frames_1 (mission_id=?)",
+                "CORRELATED SCALAR SUBQUERY 1",
+                "SEARCH o USING INDEX sqlite_autoindex_observations_1 (mission_id=?)",
+                "LIST SUBQUERY 2",
+                "SCAN telemetry",
+                "CREATE BLOOM FILTER",
+                "USE TEMP B-TREE FOR ORDER BY"
+              ]
+            }
+          }
+        }
+      },
+      "identity": {
+        "time_1h": "identical",
+        "object_truck": "identical",
+        "object_person_1h": "identical",
+        "zone_garage": "identical"
+      },
+      "ingest": {
+        "mission_id": "bench100",
+        "ingest_total_s": 0.169,
+        "frames_per_s": 593.3,
+        "per_frame_ms": {
+          "p50": 0.933,
+          "p95": 2.359,
+          "max": 6.04
+        },
+        "rows": {
+          "frames": 100,
+          "observations": 62,
+          "telemetry": 100,
+          "events": 70,
+          "alerts": 9
+        },
+        "db_bytes": 311296,
+        "db_file_bytes": 311296
+      },
+      "dropped_indexes": [
+        "ix_frames_time",
+        "ix_frames_status_time",
+        "ix_rejected_mission",
+        "ix_obs_frame",
+        "ix_obs_class_time",
+        "ix_obs_category_time",
+        "ix_obs_zone_time",
+        "ix_obs_track",
+        "ix_tracks_state",
+        "ix_events_time",
+        "ix_events_kind_time",
+        "ix_events_track",
+        "ix_alerts_time",
+        "ix_alerts_severity_time",
+        "ix_evidence_ref"
+      ],
+      "unindexed_remaining_indexes": [
+        "sqlite_autoindex_missions_1",
+        "sqlite_autoindex_telemetry_1",
+        "sqlite_autoindex_frames_1",
+        "sqlite_autoindex_observations_1",
+        "sqlite_autoindex_tracks_1",
+        "sqlite_autoindex_events_1",
+        "sqlite_autoindex_alerts_1",
+        "sqlite_autoindex_alerts_2",
+        "sqlite_autoindex_alert_evidence_1",
+        "sqlite_autoindex_health_incidents_1",
+        "sqlite_autoindex_replay_requests_1",
+        "sqlite_autoindex_summaries_1",
+        "sqlite_autoindex_llm_budget_1"
+      ],
+      "identity_bound": "total + first page (50 IDs) of the first parameter set, per query",
+      "elapsed_s": 7.6
+    },
+    "1000": {
+      "frames": 1000,
+      "complete": true,
+      "queries": {
+        "indexed": {
+          "time_1h": {
+            "reps_requested": 200,
+            "loop_budget_s": 60.0,
+            "cold_ms": 4.634,
+            "capped": null,
+            "reps": 200,
+            "p50_ms": 7.844,
+            "p95_ms": 11.932,
+            "mean_ms": 7.971,
+            "query_plan": {
+              "count": [
+                "SEARCH frames USING COVERING INDEX ix_frames_time (mission_id=? AND captured_at_utc>? AND captured_at_utc<?)"
+              ],
+              "page": [
+                "SEARCH frames USING INDEX ix_frames_time (mission_id=? AND captured_at_utc>? AND captured_at_utc<?)",
+                "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+              ]
+            }
+          },
+          "object_truck": {
+            "reps_requested": 200,
+            "loop_budget_s": 60.0,
+            "cold_ms": 10.702,
+            "capped": null,
+            "reps": 200,
+            "p50_ms": 6.496,
+            "p95_ms": 11.421,
+            "mean_ms": 7.232,
+            "query_plan": {
+              "count": [
+                "SEARCH frames USING COVERING INDEX sqlite_autoindex_frames_1 (mission_id=?)",
+                "SEARCH o EXISTS USING INDEX ix_obs_frame (mission_id=? AND frame_id=?)"
+              ],
+              "page": [
+                "SEARCH frames USING INDEX ix_frames_time (mission_id=?)",
+                "CORRELATED SCALAR SUBQUERY 1",
+                "SEARCH o USING INDEX ix_obs_frame (mission_id=? AND frame_id=?)",
+                "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+              ]
+            }
+          },
+          "object_person_1h": {
+            "reps_requested": 200,
+            "loop_budget_s": 60.0,
+            "cold_ms": 3.418,
+            "capped": null,
+            "reps": 200,
+            "p50_ms": 2.843,
+            "p95_ms": 5.346,
+            "mean_ms": 3.153,
+            "query_plan": {
+              "count": [
+                "SEARCH frames USING INDEX ix_frames_time (mission_id=? AND captured_at_utc>? AND captured_at_utc<?)",
+                "SEARCH o EXISTS USING INDEX ix_obs_frame (mission_id=? AND frame_id=?)"
+              ],
+              "page": [
+                "SEARCH frames USING INDEX ix_frames_time (mission_id=? AND captured_at_utc>? AND captured_at_utc<?)",
+                "CORRELATED SCALAR SUBQUERY 1",
+                "SEARCH o USING INDEX ix_obs_frame (mission_id=? AND frame_id=?)",
+                "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+              ]
+            }
+          },
+          "zone_garage": {
+            "reps_requested": 200,
+            "loop_budget_s": 60.0,
+            "cold_ms": 55.685,
+            "capped": null,
+            "reps": 200,
+            "p50_ms": 51.987,
+            "p95_ms": 80.349,
+            "mean_ms": 53.748,
+            "query_plan": {
+              "count": [
+                "SEARCH frames USING INDEX ix_frames_status_time (mission_id=?)",
+                "CORRELATED SCALAR SUBQUERY 1",
+                "SEARCH o USING INDEX ix_obs_zone_time (mission_id=? AND zone=?)",
+                "LIST SUBQUERY 2",
+                "SCAN telemetry",
+                "CREATE BLOOM FILTER"
+              ],
+              "page": [
+                "SEARCH frames USING INDEX ix_frames_time (mission_id=?)",
+                "CORRELATED SCALAR SUBQUERY 1",
+                "SEARCH o USING INDEX ix_obs_zone_time (mission_id=? AND zone=?)",
+                "LIST SUBQUERY 2",
+                "SCAN telemetry",
+                "CREATE BLOOM FILTER",
+                "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+              ]
+            }
+          }
+        },
+        "unindexed": {
+          "time_1h": {
+            "reps_requested": 200,
+            "loop_budget_s": 60.0,
+            "cold_ms": 11.026,
+            "capped": null,
+            "reps": 200,
+            "p50_ms": 8.666,
+            "p95_ms": 14.433,
+            "mean_ms": 9.111,
+            "query_plan": {
+              "count": [
+                "SEARCH frames USING INDEX sqlite_autoindex_frames_1 (mission_id=?)"
+              ],
+              "page": [
+                "SEARCH frames USING INDEX sqlite_autoindex_frames_1 (mission_id=?)",
+                "USE TEMP B-TREE FOR ORDER BY"
+              ]
+            }
+          },
+          "object_truck": {
+            "reps_requested": 200,
+            "loop_budget_s": 60.0,
+            "cold_ms": 297.348,
+            "capped": "loop budget of 60.0 s reached (min of 60 s and the remaining tier budget / loops left)",
+            "reps": 189,
+            "p50_ms": 310.914,
+            "p95_ms": 370.034,
+            "mean_ms": 313.318,
+            "query_plan": {
+              "count": [
+                "SEARCH frames USING COVERING INDEX sqlite_autoindex_frames_1 (mission_id=?)",
+                "SEARCH o EXISTS USING INDEX sqlite_autoindex_observations_1 (mission_id=?)"
+              ],
+              "page": [
+                "SEARCH frames USING INDEX sqlite_autoindex_frames_1 (mission_id=?)",
+                "CORRELATED SCALAR SUBQUERY 1",
+                "SEARCH o USING INDEX sqlite_autoindex_observations_1 (mission_id=?)",
+                "USE TEMP B-TREE FOR ORDER BY"
+              ]
+            }
+          },
+          "object_person_1h": {
+            "reps_requested": 200,
+            "loop_budget_s": 60.0,
+            "cold_ms": 47.299,
+            "capped": null,
+            "reps": 200,
+            "p50_ms": 42.149,
+            "p95_ms": 58.291,
+            "mean_ms": 42.056,
+            "query_plan": {
+              "count": [
+                "SEARCH frames USING INDEX sqlite_autoindex_frames_1 (mission_id=?)",
+                "SEARCH o EXISTS USING INDEX sqlite_autoindex_observations_1 (mission_id=?)"
+              ],
+              "page": [
+                "SEARCH frames USING INDEX sqlite_autoindex_frames_1 (mission_id=?)",
+                "CORRELATED SCALAR SUBQUERY 1",
+                "SEARCH o USING INDEX sqlite_autoindex_observations_1 (mission_id=?)",
+                "USE TEMP B-TREE FOR ORDER BY"
+              ]
+            }
+          },
+          "zone_garage": {
+            "reps_requested": 200,
+            "loop_budget_s": 60.0,
+            "cold_ms": 272.512,
+            "capped": null,
+            "reps": 200,
+            "p50_ms": 262.197,
+            "p95_ms": 339.969,
+            "mean_ms": 268.49,
+            "query_plan": {
+              "count": [
+                "SEARCH frames USING INDEX sqlite_autoindex_frames_1 (mission_id=?)",
+                "CORRELATED SCALAR SUBQUERY 1",
+                "SEARCH o USING INDEX sqlite_autoindex_observations_1 (mission_id=?)",
+                "LIST SUBQUERY 2",
+                "SCAN telemetry",
+                "CREATE BLOOM FILTER"
+              ],
+              "page": [
+                "SEARCH frames USING INDEX sqlite_autoindex_frames_1 (mission_id=?)",
+                "CORRELATED SCALAR SUBQUERY 1",
+                "SEARCH o USING INDEX sqlite_autoindex_observations_1 (mission_id=?)",
+                "LIST SUBQUERY 2",
+                "SCAN telemetry",
+                "CREATE BLOOM FILTER",
+                "USE TEMP B-TREE FOR ORDER BY"
+              ]
+            }
+          }
+        }
+      },
+      "identity": {
+        "time_1h": "identical",
+        "object_truck": "identical",
+        "object_person_1h": "identical",
+        "zone_garage": "identical"
+      },
+      "ingest": {
+        "mission_id": "bench1000",
+        "ingest_total_s": 2.422,
+        "frames_per_s": 412.9,
+        "per_frame_ms": {
+          "p50": 0.893,
+          "p95": 5.699,
+          "max": 23.161
+        },
+        "rows": {
+          "frames": 1000,
+          "observations": 628,
+          "telemetry": 1000,
+          "events": 676,
+          "alerts": 90
+        },
+        "db_bytes": 2179072,
+        "db_file_bytes": 2179072
+      },
+      "dropped_indexes": [
+        "ix_frames_time",
+        "ix_frames_status_time",
+        "ix_rejected_mission",
+        "ix_obs_frame",
+        "ix_obs_class_time",
+        "ix_obs_category_time",
+        "ix_obs_zone_time",
+        "ix_obs_track",
+        "ix_tracks_state",
+        "ix_events_time",
+        "ix_events_kind_time",
+        "ix_events_track",
+        "ix_alerts_time",
+        "ix_alerts_severity_time",
+        "ix_evidence_ref"
+      ],
+      "unindexed_remaining_indexes": [
+        "sqlite_autoindex_missions_1",
+        "sqlite_autoindex_telemetry_1",
+        "sqlite_autoindex_frames_1",
+        "sqlite_autoindex_observations_1",
+        "sqlite_autoindex_tracks_1",
+        "sqlite_autoindex_events_1",
+        "sqlite_autoindex_alerts_1",
+        "sqlite_autoindex_alerts_2",
+        "sqlite_autoindex_alert_evidence_1",
+        "sqlite_autoindex_health_incidents_1",
+        "sqlite_autoindex_replay_requests_1",
+        "sqlite_autoindex_summaries_1",
+        "sqlite_autoindex_llm_budget_1"
+      ],
+      "identity_bound": "total + first page (50 IDs) of the first parameter set, per query",
+      "elapsed_s": 142.2
+    },
+    "10000": {
+      "frames": 10000,
+      "complete": true,
+      "queries": {
+        "indexed": {
+          "time_1h": {
+            "reps_requested": 200,
+            "loop_budget_s": 60.0,
+            "cold_ms": 5.391,
+            "capped": null,
+            "reps": 200,
+            "p50_ms": 6.825,
+            "p95_ms": 11.206,
+            "mean_ms": 7.189,
+            "query_plan": {
+              "count": [
+                "SEARCH frames USING COVERING INDEX ix_frames_time (mission_id=? AND captured_at_utc>? AND captured_at_utc<?)"
+              ],
+              "page": [
+                "SEARCH frames USING INDEX ix_frames_time (mission_id=? AND captured_at_utc>? AND captured_at_utc<?)",
+                "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+              ]
+            }
+          },
+          "object_truck": {
+            "reps_requested": 200,
+            "loop_budget_s": 60.0,
+            "cold_ms": 25.939,
+            "capped": null,
+            "reps": 200,
+            "p50_ms": 21.432,
+            "p95_ms": 28.993,
+            "mean_ms": 21.787,
+            "query_plan": {
+              "count": [
+                "SEARCH frames USING COVERING INDEX sqlite_autoindex_frames_1 (mission_id=?)",
+                "SEARCH o EXISTS USING INDEX ix_obs_frame (mission_id=? AND frame_id=?)"
+              ],
+              "page": [
+                "SEARCH frames USING INDEX ix_frames_time (mission_id=?)",
+                "CORRELATED SCALAR SUBQUERY 1",
+                "SEARCH o USING INDEX ix_obs_frame (mission_id=? AND frame_id=?)",
+                "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+              ]
+            }
+          },
+          "object_person_1h": {
+            "reps_requested": 200,
+            "loop_budget_s": 60.0,
+            "cold_ms": 3.434,
+            "capped": null,
+            "reps": 200,
+            "p50_ms": 3.793,
+            "p95_ms": 6.1,
+            "mean_ms": 3.983,
+            "query_plan": {
+              "count": [
+                "SEARCH frames USING INDEX ix_frames_time (mission_id=? AND captured_at_utc>? AND captured_at_utc<?)",
+                "SEARCH o EXISTS USING INDEX ix_obs_frame (mission_id=? AND frame_id=?)"
+              ],
+              "page": [
+                "SEARCH frames USING INDEX ix_frames_time (mission_id=? AND captured_at_utc>? AND captured_at_utc<?)",
+                "CORRELATED SCALAR SUBQUERY 1",
+                "SEARCH o USING INDEX ix_obs_frame (mission_id=? AND frame_id=?)",
+                "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+              ]
+            }
+          },
+          "zone_garage": {
+            "reps_requested": 200,
+            "loop_budget_s": 60.0,
+            "cold_ms": 3981.872,
+            "capped": "loop budget of 60.0 s reached (min of 60 s and the remaining tier budget / loops left)",
+            "reps": 12,
+            "p50_ms": 4191.268,
+            "p95_ms": 4410.155,
+            "mean_ms": 4267.91,
+            "query_plan": {
+              "count": [
+                "SEARCH frames USING INDEX ix_frames_status_time (mission_id=?)",
+                "CORRELATED SCALAR SUBQUERY 1",
+                "SEARCH o USING INDEX ix_obs_zone_time (mission_id=? AND zone=?)",
+                "LIST SUBQUERY 2",
+                "SCAN telemetry",
+                "CREATE BLOOM FILTER"
+              ],
+              "page": [
+                "SEARCH frames USING INDEX ix_frames_time (mission_id=?)",
+                "CORRELATED SCALAR SUBQUERY 1",
+                "SEARCH o USING INDEX ix_obs_zone_time (mission_id=? AND zone=?)",
+                "LIST SUBQUERY 2",
+                "SCAN telemetry",
+                "CREATE BLOOM FILTER",
+                "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+              ]
+            }
+          }
+        },
+        "unindexed": {
+          "time_1h": {
+            "reps_requested": 200,
+            "loop_budget_s": 60.0,
+            "cold_ms": 15.423,
+            "capped": null,
+            "reps": 200,
+            "p50_ms": 14.189,
+            "p95_ms": 18.364,
+            "mean_ms": 13.887,
+            "query_plan": {
+              "count": [
+                "SEARCH frames USING INDEX sqlite_autoindex_frames_1 (mission_id=?)"
+              ],
+              "page": [
+                "SEARCH frames USING INDEX sqlite_autoindex_frames_1 (mission_id=?)",
+                "USE TEMP B-TREE FOR ORDER BY"
+              ]
+            }
+          },
+          "object_truck": {
+            "reps_requested": 200,
+            "loop_budget_s": 60.0,
+            "cold_ms": 28067.164,
+            "capped": "loop budget of 60.0 s reached (min of 60 s and the remaining tier budget / loops left)",
+            "reps": 0,
+            "p50_ms": null,
+            "p95_ms": null,
+            "mean_ms": null,
+            "query_plan": {
+              "count": [
+                "SEARCH frames USING COVERING INDEX sqlite_autoindex_frames_1 (mission_id=?)",
+                "SEARCH o EXISTS USING INDEX sqlite_autoindex_observations_1 (mission_id=?)"
+              ],
+              "page": [
+                "SEARCH frames USING INDEX sqlite_autoindex_frames_1 (mission_id=?)",
+                "CORRELATED SCALAR SUBQUERY 1",
+                "SEARCH o USING INDEX sqlite_autoindex_observations_1 (mission_id=?)",
+                "USE TEMP B-TREE FOR ORDER BY"
+              ]
+            }
+          },
+          "object_person_1h": {
+            "reps_requested": 200,
+            "loop_budget_s": 60.0,
+            "cold_ms": 373.774,
+            "capped": "loop budget of 60.0 s reached (min of 60 s and the remaining tier budget / loops left)",
+            "reps": 143,
+            "p50_ms": 394.073,
+            "p95_ms": 573.489,
+            "mean_ms": 412.339,
+            "query_plan": {
+              "count": [
+                "SEARCH frames USING INDEX sqlite_autoindex_frames_1 (mission_id=?)",
+                "SEARCH o EXISTS USING INDEX sqlite_autoindex_observations_1 (mission_id=?)"
+              ],
+              "page": [
+                "SEARCH frames USING INDEX sqlite_autoindex_frames_1 (mission_id=?)",
+                "CORRELATED SCALAR SUBQUERY 1",
+                "SEARCH o USING INDEX sqlite_autoindex_observations_1 (mission_id=?)",
+                "USE TEMP B-TREE FOR ORDER BY"
+              ]
+            }
+          },
+          "zone_garage": {
+            "reps_requested": 200,
+            "loop_budget_s": 60.0,
+            "cold_ms": 31206.895,
+            "capped": "loop budget of 60.0 s reached (min of 60 s and the remaining tier budget / loops left)",
+            "reps": 0,
+            "p50_ms": null,
+            "p95_ms": null,
+            "mean_ms": null,
+            "query_plan": {
+              "count": [
+                "SEARCH frames USING INDEX sqlite_autoindex_frames_1 (mission_id=?)",
+                "CORRELATED SCALAR SUBQUERY 1",
+                "SEARCH o USING INDEX sqlite_autoindex_observations_1 (mission_id=?)",
+                "LIST SUBQUERY 2",
+                "SCAN telemetry",
+                "CREATE BLOOM FILTER"
+              ],
+              "page": [
+                "SEARCH frames USING INDEX sqlite_autoindex_frames_1 (mission_id=?)",
+                "CORRELATED SCALAR SUBQUERY 1",
+                "SEARCH o USING INDEX sqlite_autoindex_observations_1 (mission_id=?)",
+                "LIST SUBQUERY 2",
+                "SCAN telemetry",
+                "CREATE BLOOM FILTER",
+                "USE TEMP B-TREE FOR ORDER BY"
+              ]
+            }
+          }
+        }
+      },
+      "identity": {
+        "time_1h": "identical",
+        "object_truck": "identical",
+        "object_person_1h": "identical",
+        "zone_garage": "identical"
+      },
+      "ingest": {
+        "mission_id": "bench10000",
+        "ingest_total_s": 80.353,
+        "frames_per_s": 124.5,
+        "per_frame_ms": {
+          "p50": 1.405,
+          "p95": 48.927,
+          "max": 201.392
+        },
+        "rows": {
+          "frames": 10000,
+          "observations": 6405,
+          "telemetry": 10000,
+          "events": 6559,
+          "alerts": 796
+        },
+        "db_bytes": 27557888,
+        "db_file_bytes": 27557888
+      },
+      "dropped_indexes": [
+        "ix_frames_time",
+        "ix_frames_status_time",
+        "ix_rejected_mission",
+        "ix_obs_frame",
+        "ix_obs_class_time",
+        "ix_obs_category_time",
+        "ix_obs_zone_time",
+        "ix_obs_track",
+        "ix_tracks_state",
+        "ix_events_time",
+        "ix_events_kind_time",
+        "ix_events_track",
+        "ix_alerts_time",
+        "ix_alerts_severity_time",
+        "ix_evidence_ref"
+      ],
+      "unindexed_remaining_indexes": [
+        "sqlite_autoindex_missions_1",
+        "sqlite_autoindex_telemetry_1",
+        "sqlite_autoindex_frames_1",
+        "sqlite_autoindex_observations_1",
+        "sqlite_autoindex_tracks_1",
+        "sqlite_autoindex_events_1",
+        "sqlite_autoindex_alerts_1",
+        "sqlite_autoindex_alerts_2",
+        "sqlite_autoindex_alert_evidence_1",
+        "sqlite_autoindex_health_incidents_1",
+        "sqlite_autoindex_replay_requests_1",
+        "sqlite_autoindex_summaries_1",
+        "sqlite_autoindex_llm_budget_1"
+      ],
+      "identity_bound": "total + first page (50 IDs) of the first parameter set, per query",
+      "elapsed_s": 330.6
+    }
+  }
+}

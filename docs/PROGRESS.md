@@ -97,6 +97,14 @@ Earlier figures in this file (~65 / ~105 / ~170 min) were my estimates, not meas
 
 **Step 1 — scorer fix (D-022):** matching key is now (scenario, rule, zone) within ±30 s; per-rule TP/FP/FN/P/R/F1 added; dev expectations gained `zone` (zone named in the firing frame's text; null for health rules). Dev re-run: identical totals and per-rule results before and after (`artifacts/evaluation/phase5_dev_run.json`).
 
+**Step 2 — held-out loader + freeze (D-028):** loader written from label key names/types only (`scripts/label_structure.py`), guarded `--split heldout`; freeze `02591c1` (`sentinel/` tree `cbe3e27`, policy hash `81aaf117…`).
+
+**Step 3 — Experiment A (held-out, single run):** raw output `9909ad4` committed unedited before analysis. Stateful 8/0/0 (P = R = F1 = 1.0); stateless 8/74/0 (P 0.098, F1 0.178). 29 stateless FPs are a harness artifact (baseline telemetry read capped at 1,000 samples; D-030, not fixed). Freeze wording erratum D-029. Details: EVALUATION.md.
+
+**Step 4 — Experiment B:** first full run killed after ~41 min in the 10k tier (unbounded identity check, uncapped calls); outputs discarded. Script fixed (per-statement deadline, 600 s tier cap, bounded identity, one process per tier) and re-run: all tiers complete; ingest 593 → 125 frames/s (superlinear); indexed time/object queries p95 ≤ 29 ms at 10k; zone query p95 4.4 s at 10k (telemetry scan, misses the 100 ms target; not fixed); unindexed object/zone at 10k ≈ 28–31 s per call (capped, no warm reps).
+
+**Next (waiting for the human):** Table 1 (deterministic, dev questions), Table 2 (waits for `analyst_questions_user.json`), LLM-scored table, hardening, spatial verification.
+
 ### Phase 5 — carried-forward items
 
 - Add zone to the scorer's matching key before the held-out freeze/run (D-022 finding 2).

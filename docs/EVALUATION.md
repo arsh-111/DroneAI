@@ -106,6 +106,57 @@ The code frozen in `sentinel/` tree `cbe3e27` is authoritative. Predictions are 
 
 100 / 1,000 / 10,000 generated text frames (no rendering), separate from demo sessions. Indexed vs unindexed equivalent queries, result sets checked identical. Report ingestion throughput, DB size, time and object query p50/p95 over repeated runs (warm and cold), `EXPLAIN QUERY PLAN`, hardware and versions.
 
+### Experiment B results (2026-12-10)
+
+**Command (one process per tier, each under a hard 700 s process timeout):** `python scripts/bench_index.py --size 100`, then `--size 1000`, then `--size 10000`. Outputs: `artifacts/evaluation/expB_results.json` (merged), `expB_summary.csv`, `expB_tier_{100,1000,10000}.json`. All three tiers completed (`complete: true`).
+
+**Machine:** dev laptop, Intel64 Family 6 Model 140 (8 logical CPUs), 16 GB RAM (16,905,965,568 B), Windows 11 (`platform` reports Windows-10-10.0.26300), Python 3.11.15, SQLite 3.53.1, local disk, file-backed SQLite in a temp directory, default journal mode. Single machine, single run per tier.
+
+**Data:** seeded synthetic text frames (seed 20261210, 30 s cadence, 11 template sentences incl. empty text and negation, 6 zones), each with one telemetry sample, ingested through the real pipeline (validation, perception, tracking, rules, persistence) in transactions of 20 frames. Never a demo session; no rendering.
+
+**Ingest**
+
+| Frames | Ingest time | Throughput | Per-frame p50 / p95 / max | DB size | Rows (obs / events / alerts) |
+|---:|---:|---:|---|---:|---|
+| 100 | 0.17 s | 593 frames/s | 0.93 / 2.36 / 6.0 ms | 0.31 MB | 62 / 70 / 9 |
+| 1,000 | 2.42 s | 413 frames/s | 0.89 / 5.70 / 23.2 ms | 2.18 MB | 628 / 676 / 90 |
+| 10,000 | 80.35 s | 125 frames/s | 1.41 / 48.9 / 201 ms | 27.6 MB | 6,405 / 6,559 / 796 |
+
+Ingest grows **faster than linearly**: 10× the frames took 33× the time from 1k to 10k. The median per-frame cost stays ~1 ms, but the tail grows (p95 5.7 → 48.9 ms), so some per-frame work scans tables that grow with the mission. A bounded profile (ingest only) showed the same: 1k 3.3 s, 2k 7.2 s, 5k 25.9 s. The cause was not profiled further (no `sentinel/` change allowed after the freeze); it is a scaling limit of the prototype, recorded for the report. Throughput also varies between runs (an earlier 100-frame run gave 193 frames/s), so treat single-run figures as rough.
+
+**Queries** — the real `Repository.query_frames` path (count + one page of 50, as the API does). Indexed = the DB as built; unindexed = a copy with all 15 secondary `ix_*` indexes dropped, opened without the schema step so they are not recreated. p50/p95 over up to 200 warm repetitions after one warm-up; cold = the first call on a newly opened connection.
+
+| Frames | Query | Indexed cold / p50 / p95 (ms) | Unindexed cold / p50 / p95 (ms) | Reps idx / unidx |
+|---:|---|---|---|---|
+| 100 | time window 1 h | 4.0 / 4.9 / 9.2 | 6.2 / 5.8 / 9.3 | 200 / 200 |
+| 100 | object = truck | 1.8 / 1.6 / 3.4 | 5.8 / 4.7 / 7.7 | 200 / 200 |
+| 100 | person + 1 h | 3.7 / 1.7 / 2.6 | 5.2 / 4.5 / 7.6 | 200 / 200 |
+| 100 | zone = garage | 1.7 / 3.4 / 6.0 | 6.1 / 5.5 / 8.8 | 200 / 200 |
+| 1,000 | time window 1 h | 4.6 / 7.8 / 11.9 | 11.0 / 8.7 / 14.4 | 200 / 200 |
+| 1,000 | object = truck | 10.7 / 6.5 / 11.4 | 297 / 311 / 370 | 200 / 189 (capped) |
+| 1,000 | person + 1 h | 3.4 / 2.8 / 5.3 | 47.3 / 42.1 / 58.3 | 200 / 200 |
+| 1,000 | zone = garage | 55.7 / 52.0 / 80.3 | 273 / 262 / 340 | 200 / 200 |
+| 10,000 | time window 1 h | 5.4 / 6.8 / 11.2 | 15.4 / 14.2 / 18.4 | 200 / 200 |
+| 10,000 | object = truck | 25.9 / 21.4 / 29.0 | **28,067** / — / — | 200 / **0 (capped)** |
+| 10,000 | person + 1 h | 3.4 / 3.8 / 6.1 | 374 / 394 / 573 | 200 / 143 (capped) |
+| 10,000 | zone = garage | **3,982 / 4,191 / 4,410** | **31,207** / — / — | **12 (capped)** / **0 (capped)** |
+
+**Caps (reported, not extended):** each (variant, query) loop had a budget of min(60 s, remaining tier budget ÷ loops left); every running SQL statement is aborted by SQLite's progress handler at the loop deadline (`tests/test_bench_index.py`). Loops that hit the 60 s budget: 1k unindexed object (189 reps); 10k indexed zone (12 reps); 10k unindexed person + 1 h (143 reps); 10k unindexed object and zone (cold call only, 28.1 s and 31.2 s, **no warm reps, so no p50/p95**). The 600 s tier cap itself was not reached (tiers took 7.6 s, 142 s, 331 s).
+
+**Identity check (bounded):** for each query, the indexed and unindexed cold calls returned the same total and the same first page (50 frame IDs) for the first parameter set — identical in all 12 tier/query pairs. Bound stated in the output (`identity_bound`). Full result lists were not compared (the earlier unbounded version, which paged through every result three times, made the first 10k attempt run > 40 min and was killed; see below).
+
+**EXPLAIN QUERY PLAN notes** (full plans in `expB_results.json`):
+- Time window: indexed uses `ix_frames_time (mission_id, captured_at_utc)` for both count (covering) and page; unindexed falls back to the `(mission_id, frame_id)` primary-key autoindex and sorts with a temp B-tree. At 10k frames this is still cheap (14 ms) because one mission's frames are a single small range.
+- Object: the `EXISTS` subquery uses `ix_obs_frame (mission_id, frame_id)` when indexed; unindexed it can only use the observations autoindex prefix `(mission_id)`, i.e. it scans all of the mission's observations for every frame (frames × observations), which is why it grows from 5 ms to 28 s.
+- **Zone query scans the telemetry table even with indexes:** the zone filter is `EXISTS(observation zone) OR telemetry_sample_id IN (SELECT sample_id FROM telemetry WHERE zone = ?)`; there is no index on `telemetry(zone)` and the subquery is not mission-scoped, so the plan shows `SCAN telemetry` in both variants. Indexed zone p95 is 4.4 s at 10k frames — this **misses the ≤ 100 ms p95 target** for structured queries on 10k frames (CLAUDE.md §7). Time, object and object+time queries meet it (p95 ≤ 29 ms). Not fixed (no `sentinel/` change after the freeze); recorded as a limitation with an obvious fix for later (a `telemetry(mission_id, zone)` index or a join on the frame's own sample).
+- **"Unindexed" is not index-free:** the UNIQUE / PRIMARY KEY constraints keep their `sqlite_autoindex_*` indexes (13 remain, e.g. frames `(mission_id, frame_id)`); dropping them would change the schema's constraints. The comparison is therefore "with vs without the secondary indexes".
+
+**Caveats:** "cold" means a new connection, **the OS file cache was not cleared**, so cold times are optimistic. Single machine, single run per tier, synthetic text frames with an even object mix; real descriptions, multiple missions per DB or concurrent writers would change the numbers. Times include Python object construction in `query_frames`, not only SQLite.
+
+**First attempt (not results):** the first full run (01:22–02:03, killed when the session ended) finished the 100 and 1,000 tiers and was still in the 10,000 tier after ~41 min. Diagnosis from bounded profiles: ingest was not the cause (5k ingest 26 s); the unbounded identity check (paging through every result 3× per query, ~7 s per unindexed call at 5k) and uncapped warm-up/cold calls were. Those outputs were discarded and the script was fixed (per-statement deadline, 600 s tier cap, bounded identity, per-tier files, one process per tier).
+
+**Production path (described, not built):** per-mission or per-site partitioned storage in PostgreSQL with the same composite indexes (and a `telemetry(mission_id, zone)` index), async ingestion workers fed by video/telemetry stream consumers, object storage for frames and renders, a separate read replica for investigation queries, and monitoring on per-frame processing p95 and query p95.
+
 ## Experiment C (optional) — deterministic vs LLM perception
 
 Attempted only after core gates pass and after the Phase 3 call budget is approved. Same held-out descriptions with annotated objects/attributes/actions; precision/recall or exact match, attribute correctness, invalid-output rate, latency, observed tokens/cost, model/config. If skipped, the reason is written here.
