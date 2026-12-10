@@ -131,3 +131,20 @@ Earlier figures in this file (~65 / ~105 / ~170 min) were my estimates, not meas
 - ~~Record the git commit hash of `sentinel/` next to the policy hash at the freeze.~~ Done (`freeze.json`: tree `cbe3e27`).
 - ~~Experiment D scored runs.~~ Done: Tables 1–2 (deterministic) and Experiment E (Groq).
 
+## Phase 6 — 2026-12-10
+
+**Branch:** `feat/phase-6-deployment` from `origin/master` = `80dc8b5` (verified with `git ls-remote`). Plan approved with changes: deploy-only (D-033), build identity from the dashboard, at most 1 billed Groq question after the curl suite, Edge items unverified.
+
+**Live build:** `80dc8b5`, from the human's reading of the Render Deploys tab (live 12:49:54 IST, trigger Auto-Deploy). The app does not report its commit.
+
+**Local release check:** image built from `80dc8b5` (98.6 MB); smoke 26/26 without and with `.env`; no secret value in any image file; no `.env`/brief/labels/DB files (`artifacts/deploy/local_release_check_2026-12-10.json`).
+
+**Hosted suite:** 26/26 (`artifacts/deploy/hosted_smoke_2026-12-10.json`, raw transcript with timestamps and headers). Health: `reasoning_mode llm`, `reasoning_provider groq`. First request 857 ms (not called a cold start).
+
+**Billed question (1, approved):** LLM mode, groq, no fallback, 3,263 / 390 tokens, est. $0.000695–$0.001354 (`artifacts/deploy/hosted_llm_question_2026-12-10.json`). Same content gap as the Q01 failure case.
+
+**Added:** `docs/RELEASE.md`, `scripts/smoke_hosted.sh`, D-033, EVALUATION "Phase 6 re-check", README note.
+
+**Unverified:** cold start, 3D/WebGL fallback in a browser, UI mode label, Edge timings/renderer/version.
+
+**Not started:** proposed Phase 6b (F1–F4).

@@ -168,3 +168,9 @@ The stateless baseline reads telemetry with `Repository.telemetry_until(mid, Non
 - **Alternatives:** stop and report LLM mode as unmeasured; re-run only the failed questions (would mix two runs in one table); re-run everything paced.
 - **Choice:** keep attempt 1's raw output committed and unscored; run all 29 questions again with `--pace-s 60`, under what remained of the same $1.00 cap; score only attempt 2. No prompt, rule or `sentinel/` change; expected facts unchanged.
 - **Consequence:** two billed attempts (0.040081 USD total). Attempt 2 is one non-deterministic sample per question.
+
+## D-033 Phase 6 is deploy-only; analyst/index fixes deferred to a proposed Phase 6b (human, Phase 6)
+- **Decision (human):** Phase 6 changes no `sentinel/` code, so the deployed build (`80dc8b5`, tree `cbe3e27`) equals the evaluated build.
+- **Reason:** F1 (Q15 false absence) and F2 (U03 contact-loss phrasing) would be derived from the evaluated questions; any improvement they show on those same questions is not evidence of generalisation.
+- **Proposed Phase 6b (not started):** F1 Q15 broader lookup before stating absence; F2 contact-loss phrasings routed to the telemetry-gap intent; F3 `telemetry(mission_id, zone)` index; F4 Unicode-hyphen normalisation in the citation filter. Each changes `sentinel/`: the held-out Experiment A result stays the frozen run (`9909ad4`, tree `cbe3e27`), any later held-out run is labelled exploratory, and Tables 1–2/Experiment E stay as recorded (a re-run would be a new, labelled table evaluated on fresh questions).
+- **Live build identity:** taken from the human's reading of the Render dashboard; the app does not report its commit (option A; no `/api/health` change).
