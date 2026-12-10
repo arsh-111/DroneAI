@@ -43,7 +43,7 @@ export default function App() {
       </a>
       {snap.data && id ? (
         <MissionContext.Provider value={{ id, snap: snap.data, tz: snap.data.mission.display_timezone }}>
-          <TopBar replaced={!!boot.data?.replaced} />
+          <TopBar />
           <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row">
             <SideNav view={view} />
             <main id="main" tabIndex={-1} className="min-h-0 min-w-0 flex-1 overflow-y-auto p-3 focus:outline-none">
@@ -119,7 +119,7 @@ function ThemeToggle() {
   )
 }
 
-function TopBar({ replaced }: { replaced: boolean }) {
+function TopBar() {
   const { snap, tz } = useMissionCtx()
   const { view } = useLocation()
   const health = useQuery({ queryKey: ['health'], queryFn: ({ signal }) => api.health(signal), refetchInterval: 30_000 })
@@ -187,7 +187,6 @@ function TopBar({ replaced }: { replaced: boolean }) {
         )}
         <ThemeToggle />
       </span>
-      {replaced && <span className="w-full text-sev-warn">The mission in the link was not found for this session; a new default mission was created.</span>}
       {switchError != null && <ErrorNote error={switchError} />}
     </header>
   )

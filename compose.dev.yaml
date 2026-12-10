@@ -12,9 +12,10 @@ services:
       UV_LINK_MODE: copy
       WATCHFILES_FORCE_POLLING: "true"
       SENTINEL_DATA_DIR: /app/data/runtime
-      # Dev never makes billed LLM calls unless explicitly enabled for an approved check:
-      #   SENTINEL_DEV_LLM_CAP=1.00 docker compose -f compose.dev.yaml up
-      LLM_SPEND_CAP_USD: ${SENTINEL_DEV_LLM_CAP:-0}
+      # Groq answers use LLM_PROVIDER, GROQ_API_KEY, GROQ_MODEL and LLM_SPEND_CAP_USD from .env (the cap
+      # bounds spend; 0 or unset = rule-based answers). Force rule-based for one run:
+      #   SENTINEL_DEV_LLM_CAP=0 docker compose -f compose.dev.yaml up
+      LLM_SPEND_CAP_USD: ${SENTINEL_DEV_LLM_CAP:-${LLM_SPEND_CAP_USD:-0}}
     env_file:
       - path: .env
         required: false

@@ -83,8 +83,8 @@ test('operator flow end to end', async ({ page, browser }) => {
   const other = await browser.newContext()
   const p2 = await other.newPage()
   await p2.goto(`/?m=${missionD2}`)
-  await expect(p2.getByText(/was not found for this session; a new default mission was created/)).toBeVisible({ timeout: 15_000 })
-  expect(new URL(p2.url()).searchParams.get('m')).not.toBe(missionD2)
+  await expect.poll(() => new URL(p2.url()).searchParams.get('m'), { timeout: 15_000 }).not.toBe(missionD2)
+  await expect(p2.getByText(/was not found for this session/)).toHaveCount(0)
   await other.close()
 
   // 7. 390 px: no page-level horizontal overflow.

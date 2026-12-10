@@ -175,3 +175,12 @@ Earlier figures in this file (~65 / ~105 / ~170 min) were my estimates, not meas
 **Open:** `.woff2` is served as `application/octet-stream` (D-034); decision needed.
 
 **Not yet redesigned (later slices):** the counters row, the replay toolbar wording ("watermark", "batch"), the alert drawer, Search, Analyst.
+
+## Phase 7 follow-up (human request, 2026-12-10): silent link recovery, Groq in dev
+
+Slices 2–6 (8c133f1) were reverted by 16f537f at the human's request; the slice 1 UI stays.
+- **Link notice removed:** a `?m=` link to a mission this session does not own (expired session, restarted server, another viewer's link) now starts a new D3 mission and rewrites the URL without the banner. Isolation is unchanged: the foreign mission is still never served.
+- **Groq in dev (D-036):** `compose.dev.yaml` no longer forces `LLM_SPEND_CAP_USD=0`; it uses the value in `.env`.
+- **Test changes (behaviour kept, none deleted):**
+  - `App.test.tsx`, unknown-link test: it now waits for the URL rewrite and asserts the notice is absent, where it used to assert the notice text.
+  - `e2e/console.spec.ts`, step 6: it now polls the URL until `m` changes and asserts the notice is absent, where it used to wait for the notice.

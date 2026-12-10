@@ -188,3 +188,10 @@ The stateless baseline reads telemetry with `Repository.telemetry_until(mid, Non
 ## D-035 Plain-language mode labels and navigation names (Claude, Phase 7 design plan)
 - **Change:** the D-025 label contract keeps its rules (AI only when the answer came from the model; never the model ID; a fallback is never labelled AI), with new wording. "AI analyst (Groq)"; "Rule-based answers (AI off)" for `llm_disabled`, `no_key` and model/provider not configured or supported; "Rule-based answers (AI budget used up)" for `spend_cap`; otherwise "Rule-based answer (AI unavailable: <reason in words>)". Reason codes no longer appear on screen.
 - **Navigation:** Overview, Incidents, Search (was Frame Explorer), Analyst (was AI Analyst). The paths `/`, `/incidents`, `/frames` and `/analyst` are unchanged, so deep links and the smoke suite still work.
+
+## D-036 Dev compose uses the `.env` spend cap, so Groq answers are on by default (human, Phase 7 follow-up)
+- **Before:** `compose.dev.yaml` forced `LLM_SPEND_CAP_USD` to 0, so dev always gave rule-based answers.
+- **Now:** dev uses `.env`'s `LLM_SPEND_CAP_USD`. With `LLM_PROVIDER=groq`, `GROQ_API_KEY` and `GROQ_MODEL` set, analyst questions and summaries call Groq; the server-side cap bounds spend.
+- **Opt out for one run:** `SENTINEL_DEV_LLM_CAP=0 docker compose -f compose.dev.yaml up`.
+- **Consequence:** using the dev console spends real Groq credit. `scripts/check.sh` passes `-e LLM_SPEND_CAP_USD=0` to every container, so Ruff, pytest, Vitest and the contract check make no model call. The dev-compose e2e profile would hit the Groq-enabled dev API, so the README says to run it with `SENTINEL_DEV_LLM_CAP=0`. This supersedes the D-026 note "dev compose defaults to LLM off".
+- **Image runs:** they need `--env-file .env` to get the same behaviour; the production host reads its own environment variables.

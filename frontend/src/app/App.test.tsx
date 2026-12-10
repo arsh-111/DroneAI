@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
 import { snapshot, stubFetch } from '../test/helpers'
 import App from './App'
@@ -29,8 +29,8 @@ test('an unknown mission link creates a fresh D3 mission, says so, and keeps the
       <App />
     </QueryClientProvider>,
   )
-  expect(await screen.findByText(/was not found for this session; a new default mission was created/)).toBeInTheDocument()
-  expect(window.location.pathname + window.location.search).toBe('/incidents?m=NEW')
+  await waitFor(() => expect(window.location.pathname + window.location.search).toBe('/incidents?m=NEW'))
+  expect(screen.queryByText(/was not found for this session/)).not.toBeInTheDocument()
   const create = fetch.mock.calls.find((c) => c[1]?.method === 'POST')
   expect(JSON.parse(String(create?.[1]?.body))).toEqual({ scenario_id: 'D3' })
   expect(screen.getByText('Simulated replay')).toBeInTheDocument()
