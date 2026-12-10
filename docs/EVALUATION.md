@@ -33,6 +33,12 @@ Frozen held-out set: v1, see `docs/HELDOUT_REVIEW.md` and `data/evaluation/MANIF
 - Dev scores (e.g. `artifacts/evaluation/phase2_dev_run.json`, whose raw `f1` field reads 1.0 for the stateful system) are **development checks** on the data the rules were built against. They are never presented as accuracy.
 - H7's label and timing fields were read once for a human-requested paper check (D-022); the held-out set was not run.
 
+## What the results do and do not show
+
+- **Experiment A (held-out) is a consistency check, not an accuracy estimate:** n = 8 expected alerts on synthetic text written by the same author as the rules (not blind). Stateful 8/8 with no false positives shows the frozen rules reproduce the predeclared semantics on those files; it says nothing about real cameras, real operators or unseen phrasing.
+- **Experiment D Tables 1 and 2 and the LLM run (Experiment E) are small, non-independent, hand-scored samples:** 20 + 9 questions on dev missions, scored once by the agent that built the system and wrote the expected facts; one LLM sample per question. They show the kinds of failure that occur, not reliable rates.
+- **Known safety-relevant failures that Phase 5 did not fix:** Q15 (deterministic false absence: "no matching tracked object" when the track exists), U03 (deterministic wrong "no" to a real 150 s loss of contact), and the 10 LLM false-absence answers (e.g. "no loitering alert" when one exists). Each could lead an operator to miss a real incident; all are documented below and under *Future work*. `sentinel/` is unchanged since the freeze (`cbe3e27`).
+
 ## Documented failure cases (for the report)
 
 - **D7 ambiguous association (Phase 2):** at 13:02:00 "A vehicle of unknown colour is parked near the garage" has no stated type or colour, so it is compatible with both active silver-sedan tracks. The tracker attaches it to the most recent one (T0002) and flags both tracks `ambiguous` instead of opening a separate provisional track. Consequence: T0002's episode is extended by 30 s on evidence that may describe a different vehicle; no alert changes in D7, but a vehicle dwell or visit-duration rule would inherit the error. Conservative alternative not taken: open a separate provisional track whenever more than one candidate exists.
@@ -279,8 +285,10 @@ Question set: `data/evaluation/analyst_questions_dev.json` (`expD-dev-v1`, commi
 
 Separate table; never pooled with Tables 1–2. Provider Groq only (no Anthropic call); model ID not recorded in the docs; prompt and `sentinel/` unchanged (frozen tree `cbe3e27`). Hard cap $1.00 shared across every attempt.
 
-**Attempt 1 (rate-limited, kept, not scored):** `expE_llm_dev.json`, `expE_llm_user.json` (`8fe41b9`). Q01–Q02 answered in LLM mode; from Q03 on, every question fell back with `rate_limited` (27/29), so the run is a fallback run, not an LLM run. Spend 0.003206 USD. The provider's limit type was not reported; tokens-per-minute is an inference from ~8k tokens in a few seconds.
-**Attempt 2 (scored):** same questions, runner `--pace-s 60` (`scripts/run_expD.py`), cap set to the remainder (0.996794 USD) and then to the remainder after the dev run for the user questions. Raw output committed before scoring (`df1e5c0`): `expE_llm_dev_a2.json`, `expE_llm_user_a2.json`. 29/29 answers `mode = llm`, no fallback, no cap stop. Scores: `expE_scores.json`; per-question scoring: `expE_scoring.md`.
+**LLM attempts — the single statement of record.**
+- **Attempt 1 is committed but unscored.** Raw output `expE_llm_dev.json`, `expE_llm_user.json` (`8fe41b9`). Groq returned `rate_limited` from Q03 on, so **27 of 29 answers fell back to deterministic mode**; only Q01–Q02 are LLM answers. It measures nothing about LLM mode and is not used in any table. Spend 0.003206 USD. The limit type was not reported by the provider (tokens-per-minute is an inference).
+- **Attempt 2 is the scored run and differs from attempt 1 only in pacing:** 60 s between questions (`--pace-s 60`, `scripts/run_expD.py`). Same 29 questions, prompt, `sentinel/` tree (`cbe3e27`), provider and expected facts; its cap was what remained of the same $1.00. Raw output committed before scoring (`df1e5c0`): `expE_llm_dev_a2.json`, `expE_llm_user_a2.json`; 29/29 `mode = llm`, no fallback, no cap stop. Scores: `expE_scores.json`; per-question scoring: `expE_scoring.md`.
+- **Cost figures are the app's own estimate** (the spend ledger: provider-reported usage tokens × configured prices). They were **not checked in the Groq console**.
 
 | Q | Scenario | Verdict (LLM) | Verdict (deterministic, Table 1/2) | Unsupported claims | Citation validity | Citation coverage | Rounds/tool calls | Input tokens | Output tokens | Cost (USD) | Latency (ms) |
 |---|---|---|---|---:|---|---|---|---:|---:|---:|---:|
@@ -326,6 +334,8 @@ Separate table; never pooled with Tables 1–2. Provider Groq only (no Anthropic
 - One forbidden identity claim (Q14: "is not one of the two that left") and one unhedged vehicle count (U02: "four different vehicles").
 - LLM mode answered U01, U04, U06 and U09, which the deterministic path declined, and reached the correct Q15 conclusion with the two red-jacket frames (the deterministic Q15 answer was incorrect).
 - On these sets, **deterministic mode is the more reliable** on dev questions (12 vs 2 correct, 1 vs 7 incorrect); on the AI-drafted questions LLM mode answers more (0 vs 4 declined) but makes more wrong statements (4 vs 1 incorrect). Neither is safe to trust without the cited evidence.
+
+**Limitation of the analyst's citation filter (found here, not fixed):** the filter extracts cited IDs with an ASCII-hyphen pattern. IDs the model writes with a non-breaking hyphen (U+2011) are not extracted, so they are **never checked against the retrieved records** and are not counted in validity/coverage: 15 IDs in 9 LLM answers (Q05, Q06, Q09, Q15, U04, U05, U07, U08, U09). A fabricated ID written that way would reach the operator unchecked. The pattern is unchanged in this phase; the production fix is under *Future work*.
 
 **Limits.** Single scored run (attempt 2) per question; same-agent scoring (not independent); dev missions only; n = 29; the Table 2 independence caveats apply to U01–U09; LLM output is non-deterministic and a re-run may differ.
 
@@ -415,5 +425,5 @@ Not distinguishable from outside: whether own-Origin POSTs pass via the same-ori
 - **Q15 false absence (Experiment D):** before stating that no object exists, the analyst should fall back to a broader search (observation attributes and frame keyword text) and, if that also finds nothing, say what was searched for ("no tracked object matched 'red jacket'") instead of a bare absence. Record each tool call's arguments in the run log so a failure like Q15 can be traced. Add Q15 as a regression test once fixed.
 - Mission-scoped `telemetry(mission_id, zone)` index for the zone query (Experiment B).
 - **LLM false absence (Experiment E):** require a second, broader lookup before the model may state that a record does not exist, and log tool arguments and result counts per call.
-- **Citation pattern:** normalise Unicode hyphens (e.g. U+2011) before extracting cited IDs, so the analyst's citation check and the evaluation counts see every ID the model writes.
+- **Citation filter (production fix):** normalise Unicode dash and hyphen characters (U+2010–U+2015, including U+2011) to ASCII before extracting cited IDs, and treat any ID-like token that still fails to parse as unverified (remove or flag it), so every ID the operator sees has passed the membership check. Add the 9 Experiment E answers as regression cases.
 - **Deterministic intent coverage (Table 2):** 4/9 unseen phrasings were declined; widen the fallback intents and re-test on a fresh question set.
