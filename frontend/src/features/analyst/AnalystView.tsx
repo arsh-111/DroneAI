@@ -9,6 +9,7 @@ import { useUi } from '../../stores/ui'
 import { useMissionCtx } from '../mission/context'
 import { missionKey } from '../mission/replay'
 import { type Turn, useAnalystLog } from './log'
+import { AnswerText } from './AnswerText'
 
 const SUGGESTED = [
   'How many distinct visits did the blue Ford F150 make, and when?',
@@ -86,8 +87,8 @@ function Answer({ res }: { res: AnalystResponse }) {
           </Tag>
         )}
       </div>
-      {/* Plain text only: model output is never rendered as HTML. */}
-      <p className="whitespace-pre-wrap text-[13px] leading-relaxed">{res.answer}</p>
+      {/* Model output is never rendered as HTML: AnswerText builds React elements from the text. */}
+      <AnswerText text={res.answer} />
       {res.citations_removed.length > 0 && (
         <p className="text-xs text-sev-warn">Removed unsupported citations: {res.citations_removed.join(', ')}</p>
       )}

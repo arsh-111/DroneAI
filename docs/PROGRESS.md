@@ -222,3 +222,9 @@ Slices 2–6 (8c133f1) were reverted by 16f537f at the human's request; the slic
 - **Tests:** Vitest 102 → 103.
   - Changed: the Run demo test now also asserts one frame per step (its frame count was 20 before).
   - New: the Truck visits test asserts the pause of 800 ms ÷ speed between frames and the jump to Search at the end.
+
+## Phase 7 change (human request, 2026-12-10): analyst table alignment and natural-language answers (D-038)
+- The answer view renders the model's Markdown subset as real elements, so tables are aligned and no raw pipes appear on screen.
+- The analyst prompt gains a writing-style paragraph asking for natural-language answers.
+- **Tests:** Vitest 103 → 106 (new `AnswerText.test.tsx`: tables, lists and headings, and no HTML injection). Existing tests are unchanged.
+- **Unverified:** a real Groq answer under the new prompt (billed; awaiting approval).

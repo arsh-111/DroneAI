@@ -209,3 +209,20 @@ The stateless baseline reads telemetry with `Repository.telemetry_until(mid, Non
 - **Consequences:**
   - The dev evaluation run covers one more scenario.
   - `react-dom/server` renders the 3D billboard icons; it sits only in the lazy Cesium chunk.
+
+## D-038 Analyst answers in natural language; readable rendering of model formatting (human request, Phase 7)
+- **Problem:** Groq answers came back as Markdown, for example a bold title, a 7-column pipe table with raw rule and zone IDs, and an internal tool name in inline code. The UI printed this as plain text, so the table's pipes did not line up.
+- **Prompt change (`sentinel/prompts.py`, human-requested; it supersedes the standing "no prompt change, no sentinel/ change" rule for this edit):** one paragraph was added before the summary paragraph. It asks the analyst to:
+  - write plain, natural language for an operator;
+  - use readable rule and zone names and local times;
+  - avoid raw records, field names, JSON, code formatting, tables and tool names;
+  - use a short bulleted list only when several items are relevant;
+  - put supporting IDs in parentheses after each fact.
+
+  The rest of the CLAUDE.md §6 template is unchanged, including grounding, the untrusted-data rule, uncertainty and "never invent". `CLAUDE.md` itself still shows the original template; this decision records the difference.
+- **Rendering (`AnswerText.tsx`, `answer.ts`):** pipe tables, bullet and numbered lists, headings, `**bold**` and inline code become real elements. Tables scroll inside their own box, and short rows are padded so the cells line up. Only React elements are created; model text is never rendered as HTML. This is a defence in case the model still emits a table.
+- **Consequences:**
+  - The `sentinel/` tree hash changes from `cbe3e27`.
+  - The Groq Experiment D/E scores in EVALUATION.md apply to the earlier prompt and are not re-scored here.
+  - A real Groq answer under the new prompt is unverified until the human approves a billed call.
+  - Deterministic (no-key) answers are unaffected, and their tests are unchanged.
