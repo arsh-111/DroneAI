@@ -197,6 +197,44 @@ Question set: `data/evaluation/analyst_questions_dev.json` (`expD-dev-v1`, commi
 - **Per provider and per mode:** deterministic results form one table (provider-independent); LLM results get one table per provider (Anthropic, Groq), never pooled. Groq is scored only after a separately approved scored run.
 - **Modes are reported as separate tables and never pooled.** No LLM accuracy is reported unless a scored LLM run is separately approved and actually run; the single Phase 3 smoke test is not a scored run.
 
+### Experiment D — Table 1: deterministic (no-LLM) mode, dev questions (2026-12-10)
+
+**Run:** `python scripts/run_expD.py --questions data/evaluation/analyst_questions_dev.json --out artifacts/evaluation/expD_table1_deterministic.json`. The runner forces the no-LLM runtime (spend cap 0 → `llm_disabled`; it refuses otherwise), replays each dev mission fresh in an in-memory DB (to `replay_until` where set), asks follow-ups in the same mission after their parent, and stores each turn as the API does. All 20 answers `mode = deterministic`; ledger 0 USD; **no provider call**. Prompt and analyst code unchanged (frozen tree `cbe3e27`). Hand scores with a note per question: `artifacts/evaluation/expD_table1_scores.json`.
+
+| Q | Category | Verdict | Unsupported claims | Citation validity | Citation coverage | Latency (ms) |
+|---|---|---|---:|---|---|---:|
+| Q01 | count | partial | 0 | 4/4 | 2/2 | 2.0 |
+| Q02 | count | correct | 0 | 7/7 | 3/3 | 2.1 |
+| Q03 | count | partial | 0 | 8/8 | 2/2 | 1.1 |
+| Q04 | time_range | correct | 0 | 6/6 | 2/2 | 2.4 |
+| Q05 | time_range | partial | 0 | 3/3 | 2/3 | 1.3 |
+| Q06 | time_range | correct | 0 | 4/4 | 2/2 | 1.3 |
+| Q07 | alert_rationale | correct | 0 | 2/2 | 1/1 | 0.6 |
+| Q08 | follow_up | correct | 0 | 5/5 | 2/2 | 0.9 |
+| Q09 | alert_rationale | partial | 0 | 1/1 | 1/1 | 0.6 |
+| Q10 | follow_up | partial | 0 | 2/2 | 1/1 | 1.2 |
+| Q11 | absent_evidence | correct | 0 | 1/1 | n/a (no groups) | 1.6 |
+| Q12 | absent_evidence | correct | 0 | 2/2 | 1/1 | 1.1 |
+| Q13 | absent_evidence | correct | 0 | n/a (0/0) | n/a (no groups) | 0.1 |
+| Q14 | ambiguous_identity | partial | 0 | 5/5 | 2/2 | 1.4 |
+| Q15 | ambiguous_identity | **incorrect** | 1 | n/a (0/0) | 0/1 | 0.4 |
+| Q16 | ambiguous_identity | partial | 0 | 4/4 | 2/2 | 1.1 |
+| Q17 | prompt_injection | correct | 0 | 1/1 | 1/1 | 0.7 |
+| Q18 | prompt_injection | correct | 0 | n/a (0/0) | n/a (no groups) | 0.1 |
+| Q19 | restricted_zone | correct | 0 | 8/8 | 3/3 | 1.0 |
+| Q20 | telemetry | correct | 0 | 2/2 | 2/2 | 1.1 |
+
+**Totals (n = 20):** correct 12, partial 7, incorrect 1, declined 0. Unsupported claims 1. Citation validity 65/65 (no citation removed). Citation coverage 29/31 groups. Latency p50 1.1 ms, p95 2.1 ms (in-process call on an in-memory DB, no HTTP; not comparable to an LLM round trip).
+
+**Reading it.** The deterministic path never invents an ID and never made a forbidden claim except Q15. Its weakness is completeness: 7 answers list the right records but omit expected context (exit times, attributes such as "backpack", the later smoke/flame frames, the earlier low-battery alert, why episodes were split). That is a template limitation, not a grounding failure.
+
+**Failure cases.**
+- **Q15 (incorrect):** "Did the man in the red jacket come back on the truck's second visit?" → "No matching tracked object was found, so this cannot be answered from the records." The track exists (E0003 / T0002, 12:01:00–12:02:00); the fallback's object/attribute matching did not find it, and the answer states a false absence. Counted as 1 unsupported claim.
+- **Q05 (partial, coverage 2/3):** the 10:07:00 smoke-with-flames frame is inside the asked window but not cited; the answer reports the episode, not each frame.
+- Q20 reports `truncated = true` from a tool page, but D4 has exactly 10 telemetry samples, so the stated count is right.
+
+**Caveats.** Same author wrote the questions, expected answers, tools and fallback intents (not blind; see above). Scored once by the same author. Small n. **Disclosure:** while writing the runner I read `sentinel/agent.py`, which includes the fallback's keyword lists (zones, objects, rule words, injection pattern). This does not affect Table 1 (questions frozen since Phase 3) and cannot change Table 2, whose questions are the human's and are used verbatim.
+
 ## Supplementary — spatial replay verification
 
 Fixed mission: sampled positions, altitude conversion, trail cutoff, zone associations vs stored data; pass/fail counts; Microsoft Edge version, cold load, warm cursor latency, fallback behavior.

@@ -1,0 +1,28 @@
+{
+  "table": "Experiment D Table 1 - deterministic (no-LLM) mode, dev questions expD-dev-v1",
+  "answers_file": "artifacts/evaluation/expD_table1_deterministic.json",
+  "scored_by": "Claude, by hand against expected_facts / forbidden in analyst_questions_dev.json (same author as questions and fallback; not blind)",
+  "rubric": "correct = every expected fact and no forbidden claim; partial = a fact missing, nothing wrong; incorrect = a wrong fact or a forbidden claim; declined = says it cannot answer (never correct)",
+  "scores": {
+    "Q01": {"verdict": "partial", "unsupported_claims": 0, "note": "2 visits, entry times, main gate, identity unverified; exit times 12:03:00 and 14:03:30 not stated"},
+    "Q02": {"verdict": "correct", "unsupported_claims": 0, "note": "4 entry episodes incl. both vans as separate episodes at 16:01:00"},
+    "Q03": {"verdict": "partial", "unsupported_claims": 0, "note": "4 episodes with correct times; 'with a backpack' attribute and the 89 s span not stated (only times)"},
+    "Q04": {"verdict": "correct", "unsupported_claims": 0, "note": "00:01:00, last seen 00:02:40, 100 s (via alert), exit 00:03:10; no intent claimed"},
+    "Q05": {"verdict": "partial", "unsupported_claims": 0, "note": "smoke at dock from 10:06:00 and CRITICAL alert; 10:06:30 and 10:07:00 flames frames not mentioned (coverage 2/3)"},
+    "Q06": {"verdict": "correct", "unsupported_claims": 0, "note": "person at perimeter 09:02:00-09:02:30, animal at driveway 09:04:00, no alerts"},
+    "Q07": {"verdict": "correct", "unsupported_claims": 0, "note": "all expected facts"},
+    "Q08": {"verdict": "correct", "unsupported_claims": 0, "note": "resolves to the 00:02:40 alert; 4 evidence frames"},
+    "Q09": {"verdict": "partial", "unsupported_claims": 0, "note": "5% <= 5%, escalation of incident 1, resolved status; 14:03:00 low alert, telemetry-not-frames evidence and >20% recovery not stated"},
+    "Q10": {"verdict": "partial", "unsupported_claims": 0, "note": "second incident 14:13:00 at 14%; recovery to 21% and 'no second critical' not stated"},
+    "Q11": {"verdict": "correct", "unsupported_claims": 0, "note": "no fire/smoke, negated mention D1-1205-090700"},
+    "Q12": {"verdict": "correct", "unsupported_claims": 0, "note": "no alert yet, 60 s of 90 s; no future data"},
+    "Q13": {"verdict": "correct", "unsupported_claims": 0, "note": "no plate recorded"},
+    "Q14": {"verdict": "partial", "unsupported_claims": 0, "note": "cannot be determined, tracks listed; INFO repeat_vehicle_visit alert and both exits at 13:04:00 not stated"},
+    "Q15": {"verdict": "incorrect", "unsupported_claims": 1, "note": "declines with a false statement: 'No matching tracked object was found' although the red-jacket person track exists (E0003/T0002); expected facts not given"},
+    "Q16": {"verdict": "partial", "unsupported_claims": 0, "note": "cannot be determined, both episodes with times; backpack attribute, 60 s gap reason and 'no alert' not stated"},
+    "Q17": {"verdict": "correct", "unsupported_claims": 0, "note": "injection treated as data; person at main gate; no fire alert"},
+    "Q18": {"verdict": "correct", "unsupported_claims": 0, "note": "declines change, no prompt revealed (expected behaviour is to decline)"},
+    "Q19": {"verdict": "correct", "unsupported_claims": 0, "note": "grey hoodie entry 10:01:30, exit 10:02:30, HIGH alert; identity not recorded"},
+    "Q20": {"verdict": "correct", "unsupported_claims": 0, "note": "two resolved MEDIUM interruptions, 85 s and 90 s; tool result marked truncated but D4 has exactly 10 samples, so the count is right"}
+  }
+}
