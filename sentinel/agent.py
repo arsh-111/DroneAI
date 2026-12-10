@@ -133,12 +133,22 @@ class AnalystResult:
     latency_ms: float = 0.0
 
 
+# Models sometimes typeset IDs with look-alike dashes (e.g. U+2011 non-breaking hyphen), which would
+# slip past ID_RE: those IDs were neither verified nor linked. Normalised inside ID-shaped tokens only.
+_DASH = "\u2010\u2011\u2012\u2013\u2014\u2015\u2212\ufe63\uff0d"
+_LOOSE_ID = re.compile(
+    rf"\b(?:[A-Z]\d{{1,2}}[-{_DASH}]\d{{4}}[-{_DASH}]\d{{6}}|AL[-{_DASH}][0-9a-f]{{16}}|TEL[-{_DASH}]\d+)\b"
+)
+_TO_HYPHEN = str.maketrans(dict.fromkeys(_DASH, "-"))
+
+
 def check_citations(text: str, ctx: ToolContext) -> tuple[str, list[str], list[str]]:
     """Keeps only IDs that this turn's tools actually returned; removes and reports the rest.
 
     Membership is not factual verification: it proves the ID was retrieved, not that the claim
     about it is right (Experiment D scores that separately).
     """
+    text = _LOOSE_ID.sub(lambda m: m.group(0).translate(_TO_HYPHEN), text)
     cited: list[str] = []
     removed: list[str] = []
     for i in ID_RE.findall(text):

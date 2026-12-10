@@ -87,6 +87,19 @@ def test_check_citations_unit(repo, d2):
     assert cited == ["D2-1206-115900"] and removed == ["T9999"] and "T9999" not in text
 
 
+def test_check_citations_normalises_look_alike_dashes(repo, d2):
+    # Groq wrote IDs with U+2011 non-breaking hyphens; they must be verified (and linked) like any ID.
+    ctx = ToolContext(repo, d2)
+    run_tool(ctx, "search_frames", {"frame_id": "D2-1206-115900"})
+    nb = "\u2011"
+    text, cited, removed = check_citations(
+        f"Frame D2{nb}1206{nb}115900 at 11:59 \u2013 12:00; alert AL{nb}0123456789abcdef.", ctx
+    )
+    assert cited == ["D2-1206-115900"] and removed == ["AL-0123456789abcdef"]
+    assert "Frame D2-1206-115900 at 11:59 \u2013 12:00" in text  # prose dashes untouched
+    assert "0123456789abcdef" not in text
+
+
 # ---- bounds ---------------------------------------------------------------------------------------
 
 

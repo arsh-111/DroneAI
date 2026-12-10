@@ -228,3 +228,9 @@ Slices 2–6 (8c133f1) were reverted by 16f537f at the human's request; the slic
 - The analyst prompt gains a writing-style paragraph asking for natural-language answers.
 - **Tests:** Vitest 103 → 106 (new `AnswerText.test.tsx`: tables, lists and headings, and no HTML injection). Existing tests are unchanged.
 - **Unverified:** a real Groq answer under the new prompt (billed; awaiting approval).
+
+## Phase 7 change (human request, 2026-12-10): clickable records in analyst answers (D-039)
+- **Root cause of "No supporting records were retrieved" on Groq answers:** the model writes IDs with U+2011 hyphens, so the server never recognised them. They are now normalised inside IDs before the citation check.
+- Verified alert and frame IDs in the answer text are now links that open the alert or frame drawer. Unverified IDs stay plain text.
+- **Tests:** pytest 197 → 198 (look-alike dashes). Vitest 106 → 107 (link behaviour).
+- **Unverified:** a real Groq answer with links (billed; awaiting approval).

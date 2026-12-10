@@ -88,7 +88,12 @@ function Answer({ res }: { res: AnalystResponse }) {
         )}
       </div>
       {/* Model output is never rendered as HTML: AnswerText builds React elements from the text. */}
-      <AnswerText text={res.answer} />
+      <AnswerText
+        text={res.answer}
+        links={Object.fromEntries(
+          res.evidence.filter((e) => e.kind === 'frame' || e.kind === 'alert').map((e) => [e.id, e.kind as 'frame' | 'alert']),
+        )}
+      />
       {res.citations_removed.length > 0 && (
         <p className="text-xs text-sev-warn">Removed unsupported citations: {res.citations_removed.join(', ')}</p>
       )}

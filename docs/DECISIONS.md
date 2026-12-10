@@ -226,3 +226,12 @@ The stateless baseline reads telemetry with `Repository.telemetry_until(mid, Non
   - The Groq Experiment D/E scores in EVALUATION.md apply to the earlier prompt and are not re-scored here.
   - A real Groq answer under the new prompt is unverified until the human approves a billed call.
   - Deterministic (no-key) answers are unaffected, and their tests are unchanged.
+
+## D-039 Clickable record IDs in analyst answers; look-alike dashes in IDs normalised (human request, Phase 7)
+- **Found:** the Groq answers wrote IDs with U+2011 non-breaking hyphens (for example `AL‑d4a0…`). `ID_RE` matches only `-`, so `check_citations` saw no IDs. As a result:
+  - the UI showed "No supporting records were retrieved";
+  - cited IDs were not checked against this turn's retrievals at all, a grounding gap.
+- **Fix (`sentinel/agent.py`):** look-alike dashes (U+2010–2015, U+2212, U+FE63, U+FF0D) are normalised to `-`, but only inside ID-shaped tokens and before the check. Prose dashes are untouched. A test was added to `tests/test_agent.py`.
+- **Links:** IDs in the answer text become buttons only when they appear in the server's verified evidence. Alert IDs open the alert drawer and frame IDs open the frame drawer. Event, track and telemetry IDs stay text, because there is no drawer for them; they are still listed in the evidence chips. Unverified IDs are never linked.
+- **Prompt (`sentinel/prompts.py`, human-requested):** one sentence extended. It asks for IDs exactly as the tools return them (plain hyphens): alert IDs when discussing alerts, frame IDs when the operator asks for evidence, records or frames.
+- **Evaluation note:** Groq answers before this fix may have carried non-ASCII-hyphen IDs that the citation check could not see. Whether that affected the scored Experiment D/E Groq run (prompt tree `cbe3e27`) has not been re-checked here.
