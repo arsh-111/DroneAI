@@ -184,3 +184,32 @@ Slices 2–6 (8c133f1) were reverted by 16f537f at the human's request; the slic
 - **Test changes (behaviour kept, none deleted):**
   - `App.test.tsx`, unknown-link test: it now waits for the URL rewrite and asserts the notice is absent, where it used to assert the notice text.
   - `e2e/console.spec.ts`, step 6: it now polls the URL until `m` changes and asserts the notice is absent, where it used to wait for the notice.
+
+## Phase 7 follow-up 2 (human-approved plan, 2026-12-10): every alert type in the demo, rule icons on the map
+
+- **New dev scenario D9 "Full night patrol"** (`data/scenarios/dev/D9_full_night_patrol.json`), a data file only with no engine change. Replayed with the deterministic pipeline, it fires each of the 7 rules exactly once:
+  - loitering at the main gate, 00:02:40;
+  - restricted warehouse entry, 00:08:30;
+  - repeat blue F150 visit, 00:12:00;
+  - smoke at the garage, 00:15:30 (the negated 00:14:30 frame does not fire);
+  - low battery, 00:18:00;
+  - critical battery, 00:21:00;
+  - telemetry interruption, 00:25:00.
+
+  It records 2 vehicle visits. These expectations are in `dev_expectations.json`, so the existing per-scenario test checks D9 exactly.
+- **Default mission and Run demo now use D9** (human decision 1). Run demo replays the whole mission and then opens the earliest alert. D3 is still selectable.
+- **Rule icons on the 2D and 3D maps** (`features/spatial/incidents.ts`). Each rule has its own icon: person for loitering, lock for restricted entry, truck for repeat visits, flame for smoke, a battery icon for each battery rule, and broken wi-fi for telemetry interruption.
+  - Each icon sits on a disc in its severity colour; Critical adds an outer ring.
+  - Zone alerts sit at the zone centroid ("approximate zone location").
+  - Drone-health alerts sit at the drone's last accepted position at or before the alert time ("drone position at alert"; human decision 2).
+  - Markers that share a spot are spread apart.
+  - The 3D view shows icons only, because seven text labels overlapped; the same labels are the clickable buttons below the map.
+- **Tests:** pytest 196 → 197 (the D9 expectations case). Vitest 98 → 102: the new `incidents.test.tsx` covers the icon for every rule, the marker placement rules, the marker spread and the 2D markers. The Playwright flow now checks 7 marker buttons.
+- **Changed tests (behaviour kept, none deleted):**
+  - `test_sessions.py` and `test_simulator.py`: the scenario lists now include D9.
+  - `App.test.tsx`: the default scenario is now D9, and the test name was updated.
+  - `demo.test.tsx`: Run demo now replays to the end. This is the approved behaviour change; the test still checks the step protocol, the reuse of the mission and that the earliest alert opens.
+  - `SpatialWorkspace.test.tsx`: the marker button is now named by its rule; the fixture ref gains `rule_id` and `severity`.
+  - `e2e` step 1: D9 replaces D3. Step 2: it checks 7 markers, and the frame-heading regex now expects D9.
+- **Evidence:** `artifacts/phase7/incidents/2d-markers.png` and `3d-markers.png` (headless Chromium against the local image, with the Cesium canvas rendered).
+- **Note:** `python -m sentinel.evaluation --split dev` now includes D9. The held-out set, its labels and Experiment A are untouched.

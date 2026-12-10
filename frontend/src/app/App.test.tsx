@@ -15,7 +15,7 @@ const APP_TIMEOUT = 15_000
 
 const health = { status: 'ok', version: '0.0.1', reasoning_mode: 'deterministic', reasoning_provider: null, reasoning_reason: 'llm_disabled' }
 
-test('an unknown mission link creates a fresh D3 mission, says so, and keeps the deep link view', async () => {
+test('an unknown mission link quietly creates a fresh D9 mission and keeps the deep link view', async () => {
   window.history.replaceState(null, '', '/incidents?m=FOREIGN')
   const fetch = stubFetch([
     ['GET', /^\/api\/health$/, () => health],
@@ -32,7 +32,7 @@ test('an unknown mission link creates a fresh D3 mission, says so, and keeps the
   await waitFor(() => expect(window.location.pathname + window.location.search).toBe('/incidents?m=NEW'))
   expect(screen.queryByText(/was not found for this session/)).not.toBeInTheDocument()
   const create = fetch.mock.calls.find((c) => c[1]?.method === 'POST')
-  expect(JSON.parse(String(create?.[1]?.body))).toEqual({ scenario_id: 'D3' })
+  expect(JSON.parse(String(create?.[1]?.body))).toEqual({ scenario_id: 'D9' })
   expect(screen.getByText('Simulated replay')).toBeInTheDocument()
   expect(await screen.findByText('Rule-based answers (AI off)')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: /Incidents/ })).toHaveAttribute('aria-current', 'page')

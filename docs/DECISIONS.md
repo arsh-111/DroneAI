@@ -195,3 +195,17 @@ The stateless baseline reads telemetry with `Repository.telemetry_until(mid, Non
 - **Opt out for one run:** `SENTINEL_DEV_LLM_CAP=0 docker compose -f compose.dev.yaml up`.
 - **Consequence:** using the dev console spends real Groq credit. `scripts/check.sh` passes `-e LLM_SPEND_CAP_USD=0` to every container, so Ruff, pytest, Vitest and the contract check make no model call. The dev-compose e2e profile would hit the Groq-enabled dev API, so the README says to run it with `SENTINEL_DEV_LLM_CAP=0`. This supersedes the D-026 note "dev compose defaults to LLM off".
 - **Image runs:** they need `--env-file .env` to get the same behaviour; the production host reads its own environment variables.
+
+## D-037 Full-patrol demo scenario D9 and rule icons on the map (human-approved plan, Phase 7 follow-up 2)
+- **Problem:** the demo and default mission (D3) only ever showed the loitering alert. The other six rules existed, but only in D2, D5 and D6.
+- **Choice:** a new dev scenario, D9, puts all seven rules into one 30-minute night patrol. It is the default mission and the Run demo scenario. It is a data file only, so the policy, the engine and the held-out data are unchanged.
+- **Map markers:** each rule has a distinct icon on a disc in its severity colour, with a text label in the 2D view and in the button list. Severity is never shown by colour alone.
+  - Zone alerts use the zone centroid ("approximate zone location").
+  - Drone-health alerts have no zone. They are placed at the drone's last accepted position at or before the alert time ("drone position at alert"). That position comes from stored telemetry, so it is never invented.
+  - An alert with an unknown zone, or with no earlier accepted position, gets no marker but is still in the incident list.
+- **Rejected alternatives:**
+  - Switching scenarios to see each alert hides the point of the demo.
+  - Adding zones to health alerts in the backend would be a `sentinel/` change, which is out of scope.
+- **Consequences:**
+  - The dev evaluation run covers one more scenario.
+  - `react-dom/server` renders the 3D billboard icons; it sits only in the lazy Cesium chunk.

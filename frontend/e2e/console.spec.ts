@@ -25,21 +25,22 @@ test('operator flow end to end', async ({ page, browser }) => {
   const failed: string[] = []
   page.on('response', (r) => r.status() >= 400 && failed.push(`${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`))
 
-  // 1. Default D3 mission, honest labels, deterministic mode.
+  // 1. Default D9 mission (every rule fires once), honest labels, deterministic mode.
   await page.goto('/')
   await expect(page.getByText('Simulated replay')).toBeVisible()
-  await expect(page.getByLabel('Scenario')).toHaveValue('D3')
+  await expect(page.getByLabel('Scenario')).toHaveValue('D9')
   await expect(page.getByText('Rule-based answers (AI off)')).toBeVisible()
   const missionA = new URL(page.url()).searchParams.get('m')
   expect(missionA).toBeTruthy()
 
-  // 2. Step to the loitering alert and open its evidence.
+  // 2. Step through the mission, check all seven rule markers on the map, open the loitering evidence.
   await processAll(page)
-  await page.getByRole('button', { name: /Potential nighttime loitering/ }).click()
+  await expect(page.getByLabel('Incident markers').getByRole('button')).toHaveCount(7)
+  await page.getByRole('button', { name: /Potential nighttime loitering(?!:)/ }).click()
   const drawer = page.getByRole('dialog')
   await expect(drawer.getByText('night_loitering · policy-v1')).toBeVisible()
   await drawer.getByRole('button', { name: 'Open frame' }).first().click()
-  await expect(drawer.getByRole('heading', { name: /^Frame D3-/ })).toBeVisible()
+  await expect(drawer.getByRole('heading', { name: /^Frame D9-/ })).toBeVisible()
   await expect(drawer.getByRole('img', { name: /not camera footage/ })).toBeVisible()
   await page.screenshot({ path: `${shots}/1-evidence-drawer.png` })
   await page.keyboard.press('Escape')

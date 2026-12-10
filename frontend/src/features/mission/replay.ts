@@ -7,7 +7,7 @@ import { ApiError, api, type MissionSnapshot } from '../../lib/api/client'
 import { useUi } from '../../stores/ui'
 import { useAnalystLog } from '../analyst/log'
 
-export const DEFAULT_SCENARIO = 'D3'
+export const DEFAULT_SCENARIO = 'D9' // full night patrol: every alert rule fires once (D-037)
 export const missionKey = (id: string) => ['mission', id] as const
 
 /** Keys refreshed after a replay step. Frame details (immutable per frame) are kept. */

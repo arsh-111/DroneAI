@@ -1,12 +1,13 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Component, type ReactNode, Suspense, lazy, useCallback, useState } from 'react'
+import { Component, type ReactNode, Suspense, lazy, useCallback, useMemo, useState } from 'react'
 import { Button, ErrorNote, Panel, Skeleton, cx } from '../../components/ui'
 import { api } from '../../lib/api/client'
 import { useUi } from '../../stores/ui'
 import { useMissionCtx } from '../mission/context'
-import { useViewedFrame } from '../mission/hooks'
+import { useAlerts, useViewedFrame } from '../mission/hooks'
 import { missionKey } from '../mission/replay'
 import { SvgProperty } from './SvgProperty'
+import { incidentMarkers } from './incidents'
 
 // Cesium (~4 MB) loads only when the 3D view is opened.
 const CesiumView = lazy(() => import('./CesiumView'))
@@ -40,6 +41,12 @@ class LoadBoundary extends Component<{ onFail: (r: string) => void; children: Re
 export function SpatialWorkspace() {
   const { tz } = useMissionCtx()
   const q = useSpatial()
+  const alerts = useAlerts()
+  // Alert times place drone-health markers; only alerts already in the (cursor-bounded) snapshot are drawn.
+  const markers = useMemo(() => {
+    const times = Object.fromEntries((alerts.data?.items ?? []).map((a) => [a.alert_id, a.event_time]))
+    return q.data ? incidentMarkers(q.data, times) : []
+  }, [q.data, alerts.data])
   const mode = useUi((s) => s.spatialMode)
   const setMode = useUi((s) => s.setSpatialMode)
   const [failure, setFailure] = useState<string | null>(null)
@@ -89,11 +96,12 @@ export function SpatialWorkspace() {
           <SvgProperty
             data={q.data}
             tz={tz}
+            markers={markers}
             drawing={
               is3d ? (
                 <LoadBoundary onFail={onFail}>
                   <Suspense fallback={<Skeleton className="aspect-[16/10] w-full" />}>
-                    <CesiumView data={q.data} onFail={onFail} onReady={onReady} command={command} />
+                    <CesiumView data={q.data} markers={markers} onFail={onFail} onReady={onReady} command={command} />
                   </Suspense>
                 </LoadBoundary>
               ) : undefined

@@ -6,7 +6,7 @@ import { useMissionCtx } from './context'
 import { runDemo, runTruckVisits } from './demo'
 
 const STEPS = [
-  'Run demo replays the night patrol until the first alert fires and opens it.',
+  'Run demo replays a full night patrol, where every alert type fires once, and opens the first alert.',
   'Read why it fired and check the evidence frames behind it.',
   'Use Truck visits to replay a day patrol, then search its truck sightings.',
   'Ask the analyst about the patrol; every answer cites its frames.',

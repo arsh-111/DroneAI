@@ -1,12 +1,13 @@
 // 2D property schematic from the same synthetic scene + accepted trail as the 3D view.
 // Functional fallback: every action is also reachable from the buttons below the drawing.
-import { Crosshair, MapPin } from 'lucide-react'
+import { Crosshair } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Button, Tag, cx } from '../../components/ui'
 import type { SpatialResponse } from '../../lib/api/client'
 import { fmtTime, titleCase } from '../../lib/format'
 import { useUi } from '../../stores/ui'
 import { toEnu, zoneCentroid, zoneLabel } from './geo'
+import { type IncidentMarker, ruleIcon, sevFill } from './incidents'
 
 export interface TrailPoint {
   e: number
@@ -36,7 +37,7 @@ export function trailPoints(data: SpatialResponse): TrailPoint[] {
 }
 
 /** 2D drawing plus the shared controls; `drawing` (the 3D view) replaces only the SVG. */
-export function SvgProperty({ data, tz, drawing }: { data: SpatialResponse; tz: string; drawing?: ReactNode }) {
+export function SvgProperty({ data, tz, markers, drawing }: { data: SpatialResponse; tz: string; markers: IncidentMarker[]; drawing?: ReactNode }) {
   const { scene, snapshot } = data
   const focusZone = useUi((s) => s.focusZone)
   const setFocusZone = useUi((s) => s.setFocusZone)
@@ -55,9 +56,6 @@ export function SvgProperty({ data, tz, drawing }: { data: SpatialResponse; tz: 
     if (p.gapBefore || segments.length === 0) segments.push([p])
     else segments[segments.length - 1].push(p)
   }
-  const incidents = snapshot.incident_refs
-    .map((r) => ({ id: r.alert_id ?? '', zone: r.zone ?? null, c: zoneCentroid(scene, r.zone) }))
-    .filter((r) => r.id)
 
   return (
     <div className="flex flex-col gap-2">
@@ -104,17 +102,17 @@ export function SvgProperty({ data, tz, drawing }: { data: SpatialResponse; tz: 
             <line key={`gap${i}`} x1={prev.e} y1={-prev.n} x2={s[0].e} y2={-s[0].n} stroke="#f5b74a" strokeWidth="0.6" strokeDasharray="1.5 1.5" />
           )
         })}
-        {incidents.map(
-          (r) =>
-            r.c && (
-              <g key={r.id} className="cursor-pointer" onClick={() => openDrawer({ kind: 'alert', id: r.id })}>
-                <circle cx={r.c[0]} cy={-r.c[1] - 6} r="3.2" fill="#f87171" stroke="#0b111b" strokeWidth="0.6" />
-                <text x={r.c[0]} y={-r.c[1] - 4.8} fontSize="3.6" textAnchor="middle" fill="#0b111b" fontWeight="bold">
-                  !
-                </text>
-              </g>
-            ),
-        )}
+        {markers.map((m) => {
+          const Icon = ruleIcon(m.ruleId)
+          return (
+            <g key={m.id} className="cursor-pointer" onClick={() => openDrawer({ kind: 'alert', id: m.id })} data-rule={m.ruleId}>
+              <title>{m.label}</title>
+              <circle cx={m.e} cy={-m.n - 7} r="4.2" fill={sevFill(m.severity)} stroke="#0b111b" strokeWidth="0.6" />
+              {m.severity === 'CRITICAL' && <circle cx={m.e} cy={-m.n - 7} r="5" fill="none" stroke="#e5edf7" strokeWidth="0.5" />}
+              <Icon x={m.e - 3} y={-m.n - 10} width={6} height={6} color="#0b111b" strokeWidth={2.4} aria-hidden />
+            </g>
+          )
+        })}
         {last && (
           <g>
             <circle cx={last.e} cy={-last.n} r="2.6" fill={lastIsStale ? 'none' : '#e5edf7'} stroke="#e5edf7" strokeWidth="0.8" />
@@ -149,13 +147,16 @@ export function SvgProperty({ data, tz, drawing }: { data: SpatialResponse; tz: 
           </button>
         ))}
       </div>
-      {incidents.length > 0 && (
+      {markers.length > 0 && (
         <div className="flex flex-wrap gap-1" aria-label="Incident markers">
-          {incidents.map((r) => (
-            <Button key={r.id} variant="ghost" className="!px-1.5 !py-0.5 text-[11px]" onClick={() => openDrawer({ kind: 'alert', id: r.id })}>
-              <MapPin size={11} aria-hidden /> {r.zone ? `${titleCase(r.zone)} · approximate zone location` : 'zone unknown (no marker)'}
-            </Button>
-          ))}
+          {markers.map((m) => {
+            const Icon = ruleIcon(m.ruleId)
+            return (
+              <Button key={m.id} variant="ghost" className="!px-1.5 !py-0.5 text-[11px]" onClick={() => openDrawer({ kind: 'alert', id: m.id })}>
+                <Icon size={11} aria-hidden /> {m.label}
+              </Button>
+            )
+          })}
         </div>
       )}
     </div>

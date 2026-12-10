@@ -6,9 +6,9 @@ import { api, type MissionSnapshot } from '../../lib/api/client'
 import { useUi } from '../../stores/ui'
 import { missionKey, stepMission } from './replay'
 
-export const DEMO_SCENARIO = 'D3'
+export const DEMO_SCENARIO = 'D9'
 export const TRUCK_SCENARIO = 'D2'
-const BATCH = 5 // small steps so the replay stops close to the first alert
+const BATCH = 20
 
 /** Reuse the current mission when it is the wanted scenario, otherwise create one and open it. */
 async function missionFor(qc: QueryClient, snap: MissionSnapshot, scenario: string): Promise<MissionSnapshot> {
@@ -30,9 +30,9 @@ async function stepUntil(qc: QueryClient, s: MissionSnapshot, stop: (s: MissionS
   return cur
 }
 
-/** Replay D3 until the first alert exists, then open that alert's evidence. */
+/** Replay all of D9 (every alert rule fires once), then open the earliest alert's evidence. */
 export async function runDemo(qc: QueryClient, snap: MissionSnapshot): Promise<void> {
-  const s = await stepUntil(qc, await missionFor(qc, snap, DEMO_SCENARIO), (c) => c.alerts_total > 0, BATCH)
+  const s = await stepUntil(qc, await missionFor(qc, snap, DEMO_SCENARIO), () => false, BATCH)
   const id = s.mission.mission_id
   const page = await api.alerts(id, { limit: 100 })
   const first = [...page.items].sort((a, b) => Date.parse(a.event_time) - Date.parse(b.event_time))[0]
@@ -41,6 +41,6 @@ export async function runDemo(qc: QueryClient, snap: MissionSnapshot): Promise<v
 
 /** Replay all of D2 (two truck visits), then open Search. */
 export async function runTruckVisits(qc: QueryClient, snap: MissionSnapshot): Promise<void> {
-  const s = await stepUntil(qc, await missionFor(qc, snap, TRUCK_SCENARIO), () => false, 20)
+  const s = await stepUntil(qc, await missionFor(qc, snap, TRUCK_SCENARIO), () => false, BATCH)
   navigate('frames', s.mission.mission_id)
 }

@@ -196,5 +196,66 @@
       }
     ],
     "vehicle_visits": 0
+  },
+  "D9": {
+    "expected_alerts": [
+      {
+        "rule_id": "night_loitering",
+        "at": "2026-12-10T00:02:40+05:30",
+        "frame": "D9-1210-000240",
+        "reason": "observed span 100 s >= 90 s at 00:02:40 local",
+        "zone": "main_gate"
+      },
+      {
+        "rule_id": "restricted_entry",
+        "at": "2026-12-10T00:08:30+05:30",
+        "frame": "D9-1210-000830",
+        "reason": "explicit entry into the warehouse restricted area, zone named in text",
+        "zone": "warehouse"
+      },
+      {
+        "rule_id": "repeat_vehicle_visit",
+        "at": "2026-12-10T00:12:00+05:30",
+        "frame": "D9-1210-001200",
+        "reason": "second sequential blue Ford F150 entry, same local day",
+        "zone": "main_gate"
+      },
+      {
+        "rule_id": "fire_smoke",
+        "at": "2026-12-10T00:15:30+05:30",
+        "frame": "D9-1210-001530",
+        "reason": "first non-negated smoke; 00:16:00 is the same episode",
+        "zone": "garage"
+      },
+      {
+        "rule_id": "battery_low",
+        "at": "2026-12-10T00:18:00+05:30",
+        "reason": "battery 15 <= 15",
+        "zone": null
+      },
+      {
+        "rule_id": "battery_critical",
+        "at": "2026-12-10T00:21:00+05:30",
+        "reason": "battery 5 <= 5, escalation linked to the low-battery incident",
+        "zone": null
+      },
+      {
+        "rule_id": "telemetry_interruption",
+        "at": "2026-12-10T00:25:00+05:30",
+        "frame": "D9-1210-002500",
+        "reason": "last valid sample 00:23:30; frame at 00:25:00 is 90 s later (00:24:30 is exactly 60 s: no alert)",
+        "zone": null
+      }
+    ],
+    "must_not_alert": [
+      {
+        "rule_id": "fire_smoke",
+        "frames": [
+          "D9-1210-001430"
+        ],
+        "reason": "negated smoke/fire"
+      }
+    ],
+    "vehicle_visits": 2
   }
 }

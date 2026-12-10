@@ -28,6 +28,6 @@ test('3D failure falls back to the 2D schematic with a notice; actions still wor
   expect(screen.getByRole('tab', { name: '3D property' })).toBeDisabled()
   expect(screen.getByRole('img', { name: /property schematic/ })).toBeInTheDocument()
   // Incident marker action reachable without the canvas, labelled as approximate.
-  fireEvent.click(screen.getByRole('button', { name: /Main gate · approximate zone location/ }))
+  fireEvent.click(screen.getByRole('button', { name: /Potential nighttime loitering: approximate zone location/ }))
   expect(useUi.getState().drawer).toEqual({ kind: 'alert', id: 'AL-1' })
 })
