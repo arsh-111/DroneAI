@@ -243,7 +243,7 @@ Question set: `data/evaluation/analyst_questions_dev.json` (`expD-dev-v1`, commi
 
 **Result:** 16/16 passed (3 new + 13 existing), `artifacts/evaluation/hardening.json` (run on frozen tree `cbe3e27`; the record's `commit` is the HEAD before the new test file was committed). No bug found in `sentinel/`.
 
-**Limits:** the "concurrent step returns 409" check holds the mission lock in the test and then issues the request; it does not race two real threads. Injection checks cover deterministic mode only; the LLM path's injection behaviour is covered by fake-provider unit tests, not by a live model.
+**Limits:** the original "concurrent step returns 409" check (`test_overlapping_replay_is_refused`) holds the mission lock in the test and then issues the request; it does not race two real threads. **Added after `hardening.json` was recorded:** `test_two_threads_racing_the_same_step_advance_the_mission_once` releases two threads through a barrier to post the same step at the same revision (5 rounds per run); it asserts exactly one 200 and one 409 and that the revision advances once. Passed 3/3 consecutive runs. A separate 30-round probe (scratch, not committed) found the loser hit the lock-busy 409 ("A replay request for this mission is already…") in 30/30 rounds, so the threads did overlap in the handler. This covers one process with one worker (the deployed configuration); multi-process races are not tested. Injection checks cover deterministic mode only; the LLM path's injection behaviour is covered by fake-provider unit tests, not by a live model.
 
 ## Supplementary — spatial replay verification
 
