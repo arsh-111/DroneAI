@@ -247,6 +247,28 @@ Question set: `data/evaluation/analyst_questions_dev.json` (`expD-dev-v1`, commi
 
 Fixed mission: sampled positions, altitude conversion, trail cutoff, zone associations vs stored data; pass/fail counts; Microsoft Edge version, cold load, warm cursor latency, fallback behavior.
 
+
+### Results (Phase 5, 2026-12-10)
+
+**Command:** `python scripts/verify_spatial.py` (deterministic mode, real API via TestClient, dev missions D2, D3, D5, D6), then `npx vitest run src/features/spatial` in the dev web container. Outputs: `artifacts/evaluation/spatial_verification.json`, generated fixture `frontend/src/features/spatial/geo.fixture.ts`, test `geo.fixture.test.ts`.
+
+| Check | Result |
+|---|---|
+| Trail cutoff at 6 inspection times per mission (before first sample, first sample, between samples, mid-mission, watermark, 1 h after watermark): no sample after min(at, watermark), and the trail equals the stored telemetry up to the cutoff (latest 500, the route's `TRAIL_LIMIT`) | 24/24 pass |
+| `inspection_time` is clamped to the processed watermark | 24/24 pass |
+| `incident_refs` equal the stored alerts with event time ≤ cutoff (alert IDs and zones) — no future alerts | 24/24 pass |
+| Marker label "Approximate zone location" present iff the alert has a zone | 24/24 pass |
+| Alert zones are scene zones or null (e.g. D5 `restricted_entry:warehouse`, `fire_smoke:dock`; D6 health alerts null → no marker) | 4/4 pass |
+| Altitude datum: ellipsoid height = synthetic ground (50 m) + altitude above ground, for every trail sample | 4/4 pass |
+| **Backend total** | **104/104 pass** |
+| TS `toEnu` vs backend exact ECEF transform at 66 sampled points (trail positions from the 4 missions + every zone vertex), tolerance 5 cm | 66/66 pass |
+| TS `ellipsoidHeight` vs backend `altitude_to_ellipsoid` (0, 12.5, 35, 120 m) | pass |
+| TS `zoneCentroid` vs backend `zone_centroid`, all zones | pass |
+
+**Checker bug found and fixed (script only):** the first run reported 4 D2 cutoff "failures" because the checker used the capped full-mission trail (latest 500 samples) as its reference; D2 has more samples than that. Every returned sample was already ≤ its cutoff. The reference is now the stored telemetry table. No backend change.
+
+**Unverified (Edge extension not connected):** Edge cold load and warm cursor timings for the 3D view on this run, and the WebGL renderer string / GPU. Earlier Phase 4 Edge measurements stand as recorded above. This validates presentation consistency with stored data, not localization accuracy.
+
 ## Test browser
 
 Microsoft Edge 158.0.4370.61 (Chromium 158.0.8127.108), Windows 11, driven via the Claude-in-Chrome extension; Playwright later uses the `msedge` channel.
