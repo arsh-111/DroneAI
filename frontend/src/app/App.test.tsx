@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
 import { snapshot, stubFetch } from '../test/helpers'
 import App from './App'
@@ -58,24 +58,4 @@ test('fresh mission: skip link is the first tab stop, navigation has text labels
   expect(tabbable[0]).toHaveAttribute('href', '#main')
   expect(document.getElementById('main')).not.toBeNull()
   for (const name of ['Overview', 'Incidents', 'Search', 'Analyst']) expect(screen.getByRole('link', { name })).toBeVisible()
-}, APP_TIMEOUT)
-
-test('slow first load: after 3 s the page says the server is waking up', async () => {
-  vi.useFakeTimers({ shouldAdvanceTime: true })
-  try {
-    stubFetch([
-      ['GET', /^\/api\/health$/, () => health],
-      ['POST', /^\/api\/v1\/missions$/, () => new Promise(() => undefined)], // server still waking
-    ])
-    render(
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-        <App />
-      </QueryClientProvider>,
-    )
-    expect(await screen.findByText('Preparing a simulated patrol for you…')).toBeInTheDocument()
-    await act(async () => vi.advanceTimersByTime(3100))
-    expect(screen.getByText(/The server is waking up/)).toBeInTheDocument()
-  } finally {
-    vi.useRealTimers()
-  }
 }, APP_TIMEOUT)

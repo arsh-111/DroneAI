@@ -6,7 +6,7 @@ import { type Page, expect, test } from '@playwright/test'
 const shots = '../artifacts/phase4/playwright'
 
 async function processAll(page: Page) {
-  await page.getByLabel('Frames per step').selectOption('20')
+  await page.getByLabel('Batch size').selectOption('20')
   const complete = page.getByText('replay complete')
   const ready = page.locator('button[aria-label="Process next 20 frames"]:not([disabled])')
   for (let i = 0; i < 20; i++) {
@@ -35,21 +35,16 @@ test('operator flow end to end', async ({ page, browser }) => {
 
   // 2. Step to the loitering alert and open its evidence.
   await processAll(page)
-  // 1280 px wide: the alert opens in the inline detail panel; frames open in the sheet.
-  await page.locator('section[aria-labelledby="needs-attention"]').getByRole('button', { name: /Potential nighttime loitering/ }).click()
-  const detail = page.getByRole('region', { name: 'Alert detail' })
-  await expect(detail.getByText(/the rule's threshold is 90 s/)).toBeVisible()
-  await detail.getByText('Technical details').click()
-  await expect(detail.getByText('night_loitering')).toBeVisible()
-  await detail.getByRole('button', { name: /^Open frame/ }).first().click()
+  await page.getByRole('button', { name: /Potential nighttime loitering/ }).click()
   const drawer = page.getByRole('dialog')
+  await expect(drawer.getByText('night_loitering · policy-v1')).toBeVisible()
+  await drawer.getByRole('button', { name: 'Open frame' }).first().click()
   await expect(drawer.getByRole('heading', { name: /^Frame D3-/ })).toBeVisible()
   await expect(drawer.getByRole('img', { name: /not camera footage/ })).toBeVisible()
   await page.screenshot({ path: `${shots}/1-evidence-drawer.png` })
   await page.keyboard.press('Escape')
 
   // 3D (if this headless browser has WebGL) or the documented fallback; never a blank view.
-  await page.getByRole('tab', { name: 'Map' }).click()
   await page.getByRole('tab', { name: '3D property' }).click()
   await expect(page.locator('.cesium-widget canvas').or(page.getByText(/Showing the 2D schematic/))).toBeVisible({ timeout: 30_000 })
   const has3d = await page.locator('.cesium-widget canvas').isVisible()
@@ -61,8 +56,8 @@ test('operator flow end to end', async ({ page, browser }) => {
   await expect(page.getByLabel('Scenario')).toHaveValue('D2')
   await processAll(page)
   await page.getByRole('link', { name: 'Search' }).click()
-  await page.getByLabel('Text in description').fill('truck')
-  await page.getByRole('button', { name: /Search recognised objects: Truck/ }).click()
+  await page.getByLabel('Keyword').fill('truck')
+  await page.getByRole('button', { name: /Search extracted objects: Truck/ }).click()
   await expect(page.getByText('13 frames')).toBeVisible()
   await expect(page.getByRole('button', { name: /D2-1206-140200/ })).toBeVisible()
   await page.screenshot({ path: `${shots}/3-explorer-truck.png` })
@@ -79,7 +74,7 @@ test('operator flow end to end', async ({ page, browser }) => {
 
   // 5. Reset only this mission.
   await page.getByRole('link', { name: /Overview/ }).click()
-  await page.getByRole('button', { name: 'Reset replay' }).click()
+  await page.getByRole('button', { name: 'Reset this mission replay' }).click()
   await expect(page.getByText('No frame processed yet')).toBeVisible()
   await expect(page.getByText('replay complete')).toHaveCount(0)
   const missionD2 = new URL(page.url()).searchParams.get('m')
@@ -103,27 +98,4 @@ test('operator flow end to end', async ({ page, browser }) => {
   expect(remote, 'no third-party network requests').toEqual([])
   expect(failed, 'no failed API/asset responses').toEqual([])
   expect(errors.filter((e) => !/WebGL|webgl/.test(e)), 'no console errors').toEqual([])
-})
-
-// Phase 7 requirement F: welcome screen to the first alert with its evidence in at most 3 clicks.
-test('welcome screen to first alert evidence in at most 3 clicks, wide and phone', async ({ browser }) => {
-  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
-    const ctx = await browser.newContext({ viewport })
-    const page = await ctx.newPage()
-    let clicks = 0
-    const click = async (l: ReturnType<Page['locator']>) => {
-      clicks += 1
-      await l.click()
-    }
-    await page.goto('/')
-    await click(page.getByRole('button', { name: 'Run demo' }))
-    // Wide: the inline detail panel. Phone: the sheet.
-    const where = viewport.width >= 1280 ? page.getByRole('region', { name: 'Alert detail' }) : page.getByRole('dialog')
-    await expect(where.getByText(/Based on \d+ evidence frames?/)).toBeVisible({ timeout: 60_000 })
-    await click(where.getByRole('button', { name: /^Open frame/ }).first())
-    await expect(page.getByRole('dialog').getByRole('img', { name: /not camera footage/ })).toBeVisible()
-    test.info().annotations.push({ type: 'clicks', description: `${viewport.width}px: ${clicks}` })
-    expect(clicks).toBeLessThanOrEqual(3)
-    await ctx.close()
-  }
 })

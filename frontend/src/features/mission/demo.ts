@@ -4,7 +4,6 @@ import type { QueryClient } from '@tanstack/react-query'
 import { navigate } from '../../app/router'
 import { api, type MissionSnapshot } from '../../lib/api/client'
 import { useUi } from '../../stores/ui'
-import { openAlert } from '../incidents/openAlert'
 import { missionKey, stepMission } from './replay'
 
 export const DEMO_SCENARIO = 'D3'
@@ -37,12 +36,11 @@ export async function runDemo(qc: QueryClient, snap: MissionSnapshot): Promise<v
   const id = s.mission.mission_id
   const page = await api.alerts(id, { limit: 100 })
   const first = [...page.items].sort((a, b) => Date.parse(a.event_time) - Date.parse(b.event_time))[0]
-  if (first) openAlert(first.alert_id, true)
+  if (first) useUi.getState().openDrawer({ kind: 'alert', id: first.alert_id })
 }
 
 /** Replay all of D2 (two truck visits), then open Search. */
 export async function runTruckVisits(qc: QueryClient, snap: MissionSnapshot): Promise<void> {
   const s = await stepUntil(qc, await missionFor(qc, snap, TRUCK_SCENARIO), () => false, 20)
-  useUi.getState().setSearchPreset({ object: 'truck' })
   navigate('frames', s.mission.mission_id)
 }

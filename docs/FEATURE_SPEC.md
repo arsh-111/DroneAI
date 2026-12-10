@@ -26,4 +26,4 @@ A responsive console with synchronized spatial replay (CesiumJS 3D or SVG fallba
 Acceptance:
 - Primary flow: observe mission → detect incident → inspect evidence → search history → ask the analyst.
 - Every answer and summary is labeled with the mode that produced it (`LLM` or `Deterministic fallback`); the fallback is a first-class mode that works when the key is missing, invalid, rate-limited or times out.
-- All data is labeled `Simulated replay` (top bar, every view); images are labeled `SIMULATED — NOT CAMERA FOOTAGE`.
+- All data is labeled `SIMULATION / REPLAY`; images are labeled `SIMULATED — NOT CAMERA FOOTAGE`.

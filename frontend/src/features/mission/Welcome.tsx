@@ -33,7 +33,7 @@ export function Welcome({ running, setRunning }: { running: DemoRun; setRunning:
     }
   }
   return (
-    <section aria-labelledby="welcome-title" className="enter border border-line bg-panel px-4 py-4 sm:px-5">
+    <section aria-labelledby="welcome-title" className="border border-line bg-panel px-4 py-4 sm:px-5">
       <h1 id="welcome-title" className="font-display text-2xl font-semibold">
         Review a simulated drone patrol
       </h1>

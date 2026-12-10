@@ -63,29 +63,13 @@ export default function App() {
               <ErrorNote error={boot.error ?? snap.error} onRetry={() => (boot.isError ? boot.refetch() : snap.refetch())} />
             </div>
           ) : (
-            <Starting />
+            <div className="mt-3 space-y-3" aria-busy="true">
+              <p className="text-muted">Preparing a simulated patrol for you…</p>
+              <Skeleton className="h-24 max-w-3xl" />
+            </div>
           )}
         </main>
       )}
-    </div>
-  )
-}
-
-/** First load. After 3 s say plainly that the server may be waking up; the page continues by itself. */
-function Starting() {
-  const [slow, setSlow] = useState(false)
-  useEffect(() => {
-    const t = setTimeout(() => setSlow(true), 3000)
-    return () => clearTimeout(t)
-  }, [])
-  return (
-    <div className="mt-3 max-w-xl space-y-3" aria-busy="true">
-      <p role="status">
-        {slow
-          ? 'The server is waking up. After a quiet spell the first visit can take a little while; this page continues on its own.'
-          : 'Preparing a simulated patrol for you…'}
-      </p>
-      <Skeleton className="h-24" />
     </div>
   )
 }
