@@ -4,10 +4,12 @@ import { useRef, useState } from 'react'
 import { Button, ErrorNote, Panel, Tag, cx, inputCls } from '../../components/ui'
 import { api, type AnalystResponse, type EvidenceRef } from '../../lib/api/client'
 import { modeLabel } from '../../lib/format'
+import { uuid } from '../../lib/uuid'
 import { useUi } from '../../stores/ui'
 import { useMissionCtx } from '../mission/context'
 import { missionKey } from '../mission/replay'
 import { type Turn, useAnalystLog } from './log'
+import { AnswerText } from './AnswerText'
 
 const SUGGESTED = [
   'How many distinct visits did the blue Ford F150 make, and when?',
@@ -85,8 +87,13 @@ function Answer({ res }: { res: AnalystResponse }) {
           </Tag>
         )}
       </div>
-      {/* Plain text only: model output is never rendered as HTML. */}
-      <p className="whitespace-pre-wrap text-[13px] leading-relaxed">{res.answer}</p>
+      {/* Model output is never rendered as HTML: AnswerText builds React elements from the text. */}
+      <AnswerText
+        text={res.answer}
+        links={Object.fromEntries(
+          res.evidence.filter((e) => e.kind === 'frame' || e.kind === 'alert').map((e) => [e.id, e.kind as 'frame' | 'alert']),
+        )}
+      />
       {res.citations_removed.length > 0 && (
         <p className="text-xs text-sev-warn">Removed unsupported citations: {res.citations_removed.join(', ')}</p>
       )}
@@ -119,13 +126,13 @@ export function AnalystView() {
     ctrl.current = c
     setPending(true)
     setText('')
-    push(id, { kind: 'q', id: crypto.randomUUID(), text: q })
+    push(id, { kind: 'q', id: uuid(), text: q })
     try {
       const res = await api.ask(id, q, c.signal)
       if (useUi.getState().epoch === epoch) push(id, { kind: 'a', id: res.request_id, res })
     } catch (e) {
       if (!c.signal.aborted && useUi.getState().epoch === epoch)
-        push(id, { kind: 'err', id: crypto.randomUUID(), question: q, message: e instanceof Error ? e.message : 'Request failed' })
+        push(id, { kind: 'err', id: uuid(), question: q, message: e instanceof Error ? e.message : 'Request failed' })
     } finally {
       if (ctrl.current === c) {
         ctrl.current = null
@@ -137,7 +144,7 @@ export function AnalystView() {
     ctrl.current?.abort()
     ctrl.current = null
     setPending(false)
-    push(id, { kind: 'err', id: crypto.randomUUID(), question: '', message: 'Cancelled. The server may still finish; its answer is not shown.' })
+    push(id, { kind: 'err', id: uuid(), question: '', message: 'Cancelled. The server may still finish; its answer is not shown.' })
   }
 
   return (

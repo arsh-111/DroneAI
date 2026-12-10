@@ -80,7 +80,7 @@ export const spatial = (): SpatialResponse =>
     },
     snapshot: {
       mission_id: 'M1', revision: 1, processed_watermark: null, inspection_time: null, trail: [],
-      incident_refs: [{ alert_id: 'AL-1', zone: 'main_gate' }],
+      incident_refs: [{ alert_id: 'AL-1', rule_id: 'night_loitering', severity: 'HIGH', zone: 'main_gate' }],
     },
   }) as unknown as SpatialResponse
 

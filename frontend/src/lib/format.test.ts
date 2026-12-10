@@ -1,10 +1,14 @@
 import { localToIso, modeLabel } from './format'
 
-test('mode label contract (D-025)', () => {
-  expect(modeLabel('llm', 'groq', null)).toBe('AI: Groq')
-  expect(modeLabel('deterministic', null, 'rate_limited')).toBe('Deterministic (no LLM): rate_limited')
-  // A fallback is never labelled AI, even if a provider is named.
-  expect(modeLabel('deterministic', 'groq', 'provider_error')).toBe('Deterministic (no LLM): provider_error')
+test('mode label contract (D-025, plain words)', () => {
+  expect(modeLabel('llm', 'groq', null)).toBe('AI analyst (Groq)')
+  expect(modeLabel('deterministic', null, 'llm_disabled')).toBe('Rule-based answers (AI off)')
+  expect(modeLabel('deterministic', null, 'spend_cap')).toBe('Rule-based answers (AI budget used up)')
+  expect(modeLabel('deterministic', null, 'rate_limited')).toBe('Rule-based answer (AI unavailable: the provider is rate limiting)')
+  // A fallback is never labelled AI, even if a provider is named; reason codes never reach the screen.
+  const fb = modeLabel('deterministic', 'groq', 'provider_error')
+  expect(fb).toBe('Rule-based answer (AI unavailable: the provider returned an error)')
+  expect(fb).not.toMatch(/provider_error|AI analyst/)
 })
 
 test('local HH:MM resolves on the mission day, rolling past midnight', () => {

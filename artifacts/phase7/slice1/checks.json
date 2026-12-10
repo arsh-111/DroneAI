@@ -1,0 +1,110 @@
+{
+  "dark-1440": {
+    "dataTheme": "dark",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "runDemoOpenedAlert": true,
+    "overflowAfterDemoPx": 0
+  },
+  "dark-1280": {
+    "dataTheme": "dark",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "runDemoOpenedAlert": true,
+    "overflowAfterDemoPx": 0
+  },
+  "dark-768": {
+    "dataTheme": "dark",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "runDemoOpenedAlert": true,
+    "overflowAfterDemoPx": 0
+  },
+  "dark-390": {
+    "dataTheme": "dark",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "runDemoOpenedAlert": true,
+    "overflowAfterDemoPx": 0
+  },
+  "light-1440": {
+    "dataTheme": "light",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "runDemoOpenedAlert": true,
+    "overflowAfterDemoPx": 0
+  },
+  "light-1280": {
+    "dataTheme": "light",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "runDemoOpenedAlert": true,
+    "overflowAfterDemoPx": 0
+  },
+  "light-768": {
+    "dataTheme": "light",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "runDemoOpenedAlert": true,
+    "overflowAfterDemoPx": 0
+  },
+  "light-390": {
+    "dataTheme": "light",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "runDemoOpenedAlert": true,
+    "overflowAfterDemoPx": 0
+  },
+  "fonts": {
+    "loaded": [
+      "Public Sans 400",
+      "Public Sans 600",
+      "Barlow Semi Condensed 600"
+    ],
+    "publicSans400": true,
+    "publicSans600": true,
+    "barlow600": true,
+    "bodyFamily": "\"Public Sans\", system-ui, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "headingFamily": "\"Barlow Semi Condensed\", \"Bahnschrift SemiCondensed\", \"Arial Narrow\", system-ui, sans-serif"
+  },
+  "fontResponses": [
+    {
+      "url": "/assets/public-sans-latin-600-normal-Fru-LXNs.woff2",
+      "status": 200,
+      "type": "application/octet-stream"
+    },
+    {
+      "url": "/assets/barlow-semi-condensed-latin-600-normal-BkLiAYu4.woff2",
+      "status": 200,
+      "type": "application/octet-stream"
+    },
+    {
+      "url": "/assets/public-sans-latin-400-normal-8Rpg0ruU.woff2",
+      "status": 200,
+      "type": "application/octet-stream"
+    }
+  ],
+  "tnum": {
+    "tabular_1111": 40,
+    "tabular_0000": 40,
+    "proportional_1111": 24,
+    "proportional_0000": 36
+  },
+  "keyboard": {
+    "firstTab": "Skip to content",
+    "afterEnter": "main",
+    "tabsFromMainToRunDemo": 1,
+    "enterOnRunDemoOpensAlert": true
+  },
+  "fontsBlocked": {
+    "publicSans400": false,
+    "loaded": 0
+  },
+  "insecureOrigin": {
+    "origin": "http://172.17.0.3:8000",
+    "isSecureContext": false,
+    "runDemoOpenedAlert": true,
+    "errors": []
+  },
+  "externalRequests": []
+}

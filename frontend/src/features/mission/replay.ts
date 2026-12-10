@@ -7,7 +7,7 @@ import { ApiError, api, type MissionSnapshot } from '../../lib/api/client'
 import { useUi } from '../../stores/ui'
 import { useAnalystLog } from '../analyst/log'
 
-export const DEFAULT_SCENARIO = 'D3'
+export const DEFAULT_SCENARIO = 'D9' // full night patrol: every alert rule fires once (D-037)
 export const missionKey = (id: string) => ['mission', id] as const
 
 /** Keys refreshed after a replay step. Frame details (immutable per frame) are kept. */
@@ -20,7 +20,8 @@ export function invalidateDerived(qc: QueryClient, id: string) {
   })
 }
 
-/** Resolve ?m=: existing owned mission, or a fresh default one (a foreign/expired ID is never retried). */
+/** Resolve ?m=: existing owned mission, or a fresh default one. A link to a mission this session does not
+ * own (expired session, restarted server, another viewer's link) quietly starts a new mission. */
 export function useBootstrap(urlMissionId: string | null) {
   const qc = useQueryClient()
   return useQuery({
@@ -29,19 +30,17 @@ export function useBootstrap(urlMissionId: string | null) {
     retry: false,
     queryFn: async ({ signal }) => {
       let snap: MissionSnapshot | null = null
-      let replaced = false
       if (urlMissionId) {
         try {
           snap = await api.mission(urlMissionId, signal)
         } catch (e) {
           if (!(e instanceof ApiError && e.status === 404)) throw e
-          replaced = true
         }
       }
       snap ??= await api.createMission(DEFAULT_SCENARIO)
-      const result = { missionId: snap.mission.mission_id, replaced }
+      const result = { missionId: snap.mission.mission_id }
       qc.setQueryData(missionKey(result.missionId), snap)
-      // The URL is then rewritten to ?m=<new id>: seed that key so the notice survives and no refetch runs.
+      // The URL is then rewritten to ?m=<new id>: seed that key so no refetch runs.
       qc.setQueryData(['bootstrap', result.missionId], result)
       return result
     },
@@ -118,6 +117,9 @@ export async function resetMission(qc: QueryClient, id: string): Promise<Mission
   return r.snapshot
 }
 
+/** Pause between frames during playback at 1x; divided by the selected speed. */
+export const FRAME_MS = 800
+
 /** Sequential play loop: awaits each step, stops on done or error; no timer survives unmount. */
 export function usePlayLoop(id: string | null, onError: (e: unknown) => void) {
   const qc = useQueryClient()
@@ -143,7 +145,7 @@ export function usePlayLoop(id: string | null, onError: (e: unknown) => void) {
         }
         return
       }
-      timer = setTimeout(tick, 800 / speed)
+      timer = setTimeout(tick, FRAME_MS / speed)
     }
     void tick()
     return () => {

@@ -131,3 +131,106 @@ Earlier figures in this file (~65 / ~105 / ~170 min) were my estimates, not meas
 - ~~Record the git commit hash of `sentinel/` next to the policy hash at the freeze.~~ Done (`freeze.json`: tree `cbe3e27`).
 - ~~Experiment D scored runs.~~ Done: Tables 1–2 (deterministic) and Experiment E (Groq).
 
+## Phase 6 — 2026-12-10
+
+**Branch:** `feat/phase-6-deployment` from `origin/master` = `80dc8b5` (verified with `git ls-remote`). Plan approved with changes: deploy-only (D-033), build identity from the dashboard, at most 1 billed Groq question after the curl suite, Edge items unverified.
+
+**Live build:** `80dc8b5`, from the human's reading of the Render Deploys tab (live 12:49:54 IST, trigger Auto-Deploy). The app does not report its commit.
+
+**Local release check:** image built from `80dc8b5` (98.6 MB); smoke 26/26 without and with `.env`; no secret value in any image file; no `.env`/brief/labels/DB files (`artifacts/deploy/local_release_check_2026-12-10.json`).
+
+**Hosted suite:** 26/26 (`artifacts/deploy/hosted_smoke_2026-12-10.json`, raw transcript with timestamps and headers). Health: `reasoning_mode llm`, `reasoning_provider groq`. First request 857 ms (not called a cold start).
+
+**Billed question (1, approved):** LLM mode, groq, no fallback, 3,263 / 390 tokens, est. $0.000695–$0.001354 (`artifacts/deploy/hosted_llm_question_2026-12-10.json`). Same content gap as the Q01 failure case.
+
+**Added:** `docs/RELEASE.md`, `scripts/smoke_hosted.sh`, D-033, EVALUATION "Phase 6 re-check", README note.
+
+**Unverified:** cold start, 3D/WebGL fallback in a browser, UI mode label, Edge timings/renderer/version.
+
+**Not started:** proposed Phase 6b (F1–F4).
+
+## Phase 7 (UI/UX redesign), slice 1 — 2026-12-10
+
+**Branch:** `feat/phase-7-ui` from local `master` = `7ec10c8`. Design plan and fonts approved with conditions (D-034). Slice 1 of 6: tokens, themes, layout shell, top bar, navigation, welcome state with Run demo, skip link, overflow, randomUUID fix, contrast test, audit screenshots.
+
+**Done:**
+- Dark and light theme tokens in `src/index.css`; system preference plus a saved toggle, applied before first render.
+- Self-hosted fonts (D-034).
+- Skip link as the first tab stop.
+- Navigation with text labels at every width: a side rail from 1024 px, a tab row below that.
+- Plain top bar and plain mode labels (D-035).
+- Welcome state with Run demo (D3 replayed to the first alert, then the alert opens) and Truck visits (D2 replayed, then Search opens).
+- Severity shapes: triangle for High, octagon for Critical, circle for Medium, i for Info.
+- `lib/uuid.ts`, so the app works on plain-http origins.
+
+**Tests:** Vitest 88 → 98: contrast ×3, severity shapes ×3, uuid ×2, Run demo ×1, shell ×1. Playwright operator flow passes against the local image.
+
+**Browser checks (headless Chromium, `artifacts/phase7/slice1/checks.json`):**
+- 0 px overflow at 1440/1280/768/390 in both themes.
+- Run demo opens the first alert at every width and on a non-secure origin.
+- No external requests.
+- Tabular figures work.
+- The app works with fonts blocked.
+
+**Open:** `.woff2` is served as `application/octet-stream` (D-034); decision needed.
+
+**Not yet redesigned (later slices):** the counters row, the replay toolbar wording ("watermark", "batch"), the alert drawer, Search, Analyst.
+
+## Phase 7 follow-up (human request, 2026-12-10): silent link recovery, Groq in dev
+
+Slices 2–6 (8c133f1) were reverted by 16f537f at the human's request; the slice 1 UI stays.
+- **Link notice removed:** a `?m=` link to a mission this session does not own (expired session, restarted server, another viewer's link) now starts a new D3 mission and rewrites the URL without the banner. Isolation is unchanged: the foreign mission is still never served.
+- **Groq in dev (D-036):** `compose.dev.yaml` no longer forces `LLM_SPEND_CAP_USD=0`; it uses the value in `.env`.
+- **Test changes (behaviour kept, none deleted):**
+  - `App.test.tsx`, unknown-link test: it now waits for the URL rewrite and asserts the notice is absent, where it used to assert the notice text.
+  - `e2e/console.spec.ts`, step 6: it now polls the URL until `m` changes and asserts the notice is absent, where it used to wait for the notice.
+
+## Phase 7 follow-up 2 (human-approved plan, 2026-12-10): every alert type in the demo, rule icons on the map
+
+- **New dev scenario D9 "Full night patrol"** (`data/scenarios/dev/D9_full_night_patrol.json`), a data file only with no engine change. Replayed with the deterministic pipeline, it fires each of the 7 rules exactly once:
+  - loitering at the main gate, 00:02:40;
+  - restricted warehouse entry, 00:08:30;
+  - repeat blue F150 visit, 00:12:00;
+  - smoke at the garage, 00:15:30 (the negated 00:14:30 frame does not fire);
+  - low battery, 00:18:00;
+  - critical battery, 00:21:00;
+  - telemetry interruption, 00:25:00.
+
+  It records 2 vehicle visits. These expectations are in `dev_expectations.json`, so the existing per-scenario test checks D9 exactly.
+- **Default mission and Run demo now use D9** (human decision 1). Run demo replays the whole mission and then opens the earliest alert. D3 is still selectable.
+- **Rule icons on the 2D and 3D maps** (`features/spatial/incidents.ts`). Each rule has its own icon: person for loitering, lock for restricted entry, truck for repeat visits, flame for smoke, a battery icon for each battery rule, and broken wi-fi for telemetry interruption.
+  - Each icon sits on a disc in its severity colour; Critical adds an outer ring.
+  - Zone alerts sit at the zone centroid ("approximate zone location").
+  - Drone-health alerts sit at the drone's last accepted position at or before the alert time ("drone position at alert"; human decision 2).
+  - Markers that share a spot are spread apart.
+  - The 3D view shows icons only, because seven text labels overlapped; the same labels are the clickable buttons below the map.
+- **Tests:** pytest 196 → 197 (the D9 expectations case). Vitest 98 → 102: the new `incidents.test.tsx` covers the icon for every rule, the marker placement rules, the marker spread and the 2D markers. The Playwright flow now checks 7 marker buttons.
+- **Changed tests (behaviour kept, none deleted):**
+  - `test_sessions.py` and `test_simulator.py`: the scenario lists now include D9.
+  - `App.test.tsx`: the default scenario is now D9, and the test name was updated.
+  - `demo.test.tsx`: Run demo now replays to the end. This is the approved behaviour change; the test still checks the step protocol, the reuse of the mission and that the earliest alert opens.
+  - `SpatialWorkspace.test.tsx`: the marker button is now named by its rule; the fixture ref gains `rule_id` and `severity`.
+  - `e2e` step 1: D9 replaces D3. Step 2: it checks 7 markers, and the frame-heading regex now expects D9.
+- **Evidence:** `artifacts/phase7/incidents/2d-markers.png` and `3d-markers.png` (headless Chromium against the local image, with the Cesium canvas rendered).
+- **Note:** `python -m sentinel.evaluation --split dev` now includes D9. The held-out set, its labels and Experiment A are untouched.
+
+## Phase 7 fix (human bug report, 2026-12-10): demo buttons replayed everything at once
+
+- **Cause:** Truck visits (D2) and Run demo (D9) sent 20-frame batches back to back with no pause. D2 finished in about a second and jumped to Search.
+- **Fix:** both buttons now step one frame at a time at the Play button's pace (`FRAME_MS` = 800 ms ÷ the selected speed). At 1× this takes about 42 s for D2's 53 frames and 49 s for D9's 61 frames; at 4× it is about 4× shorter.
+- **Interruptions:** a reset, a mission change or a competing replay request stops the run. In that case the run neither jumps to Search nor opens an alert.
+- **Tests:** Vitest 102 → 103.
+  - Changed: the Run demo test now also asserts one frame per step (its frame count was 20 before).
+  - New: the Truck visits test asserts the pause of 800 ms ÷ speed between frames and the jump to Search at the end.
+
+## Phase 7 change (human request, 2026-12-10): analyst table alignment and natural-language answers (D-038)
+- The answer view renders the model's Markdown subset as real elements, so tables are aligned and no raw pipes appear on screen.
+- The analyst prompt gains a writing-style paragraph asking for natural-language answers.
+- **Tests:** Vitest 103 → 106 (new `AnswerText.test.tsx`: tables, lists and headings, and no HTML injection). Existing tests are unchanged.
+- **Unverified:** a real Groq answer under the new prompt (billed; awaiting approval).
+
+## Phase 7 change (human request, 2026-12-10): clickable records in analyst answers (D-039)
+- **Root cause of "No supporting records were retrieved" on Groq answers:** the model writes IDs with U+2011 hyphens, so the server never recognised them. They are now normalised inside IDs before the citation check.
+- Verified alert and frame IDs in the answer text are now links that open the alert or frame drawer. Unverified IDs stay plain text.
+- **Tests:** pytest 197 → 198 (look-alike dashes). Vitest 106 → 107 (link behaviour).
+- **Unverified:** a real Groq answer with links (billed; awaiting approval).

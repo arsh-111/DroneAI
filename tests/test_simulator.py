@@ -92,5 +92,6 @@ def test_dev_scenarios_are_listed_and_valid():
         "D6",
         "D7",
         "D8",
+        "D9",
     ]
     assert load_scenario("D2").split == "dev"

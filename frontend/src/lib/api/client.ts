@@ -1,5 +1,6 @@
 // Single typed fetch client. Relative URLs only: same origin in prod, Vite proxy in dev.
 // DTO types are generated from FastAPI's OpenAPI schema (schema.d.ts; drift-checked in check.sh).
+import { uuid } from '../uuid'
 import type { components } from './schema'
 
 type S = components['schemas']
@@ -69,7 +70,7 @@ export function qs(params: Record<string, string | number | null | undefined>): 
   return s ? `?${s}` : ''
 }
 
-export const newRequestId = () => crypto.randomUUID().replaceAll('-', '')
+export const newRequestId = () => uuid().replaceAll('-', '')
 
 const m = (id: string) => `/api/v1/missions/${encodeURIComponent(id)}`
 

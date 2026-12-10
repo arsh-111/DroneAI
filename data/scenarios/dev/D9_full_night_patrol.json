@@ -1,0 +1,131 @@
+{
+  "scenario_id": "D9",
+  "title": "Full night patrol: loitering, truck visits, restricted entry, smoke, battery and telemetry",
+  "split": "dev",
+  "property_id": "prop-1",
+  "property_version": 1,
+  "timezone": "Asia/Kolkata",
+  "seed": 209,
+  "cadence_s": 30,
+  "start": "2026-12-10T00:00:00+05:30",
+  "end": "2026-12-10T00:30:00+05:30",
+  "patrol_windows": [
+    [
+      "2026-12-10T00:00:00+05:30",
+      "2026-12-10T00:30:00+05:30"
+    ]
+  ],
+  "battery": [
+    [
+      "2026-12-10T00:00:00+05:30",
+      42
+    ],
+    [
+      "2026-12-10T00:18:00+05:30",
+      15
+    ],
+    [
+      "2026-12-10T00:21:00+05:30",
+      5
+    ]
+  ],
+  "telemetry_missing": [
+    [
+      "2026-12-10T00:24:00+05:30",
+      "2026-12-10T00:25:30+05:30"
+    ]
+  ],
+  "filler": [
+    "Driveway clear, no activity.",
+    "Perimeter fence intact; no people or vehicles visible.",
+    "Garage area quiet.",
+    "Dock pad clear.",
+    "No activity along the perimeter."
+  ],
+  "frames": [
+    {
+      "at": "2026-12-10T00:01:00+05:30",
+      "text": "A person in a dark jacket is standing at the main gate."
+    },
+    {
+      "at": "2026-12-10T00:01:30+05:30",
+      "text": "Person in a dark jacket still at the main gate."
+    },
+    {
+      "at": "2026-12-10T00:02:00+05:30",
+      "text": "Person in a dark jacket at the main gate, looking around."
+    },
+    {
+      "at": "2026-12-10T00:02:40+05:30",
+      "text": "Person in a dark jacket still standing at the main gate."
+    },
+    {
+      "at": "2026-12-10T00:03:10+05:30",
+      "text": "Main gate clear; the person walked away."
+    },
+    {
+      "at": "2026-12-10T00:05:00+05:30",
+      "text": "A blue Ford F150 enters through the main gate."
+    },
+    {
+      "at": "2026-12-10T00:05:30+05:30",
+      "text": "Blue Ford F150 parked near the garage."
+    },
+    {
+      "at": "2026-12-10T00:06:00+05:30",
+      "text": "Blue Ford F150 parked near the garage."
+    },
+    {
+      "at": "2026-12-10T00:06:30+05:30",
+      "text": "Blue Ford F150 exits through the main gate."
+    },
+    {
+      "at": "2026-12-10T00:08:00+05:30",
+      "text": "A person in a grey hoodie walks along the driveway toward the warehouse."
+    },
+    {
+      "at": "2026-12-10T00:08:30+05:30",
+      "text": "Person in a grey hoodie enters the warehouse restricted area through a side door."
+    },
+    {
+      "at": "2026-12-10T00:09:00+05:30",
+      "text": "Person in grey hoodie inside the warehouse area."
+    },
+    {
+      "at": "2026-12-10T00:09:30+05:30",
+      "text": "Person in grey hoodie leaves the warehouse."
+    },
+    {
+      "at": "2026-12-10T00:10:00+05:30",
+      "text": "Nobody near the warehouse now."
+    },
+    {
+      "at": "2026-12-10T00:12:00+05:30",
+      "text": "A blue Ford F150 drives in through the main gate."
+    },
+    {
+      "at": "2026-12-10T00:12:30+05:30",
+      "text": "Blue Ford F150 parked near the garage."
+    },
+    {
+      "at": "2026-12-10T00:13:00+05:30",
+      "text": "Blue Ford F150 leaves through the main gate."
+    },
+    {
+      "at": "2026-12-10T00:14:30+05:30",
+      "text": "No smoke or fire visible near the garage."
+    },
+    {
+      "at": "2026-12-10T00:15:30+05:30",
+      "text": "Thin smoke rising from behind the garage."
+    },
+    {
+      "at": "2026-12-10T00:16:00+05:30",
+      "text": "Smoke still rising near the garage."
+    },
+    {
+      "at": "2026-12-10T00:25:00+05:30",
+      "text": "Perimeter quiet; no activity."
+    }
+  ]
+}

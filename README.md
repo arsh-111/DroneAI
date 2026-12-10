@@ -26,7 +26,7 @@ Browser smoke (headless Chromium in the Playwright image, against the running de
 docker compose -f compose.dev.yaml --profile e2e run --rm --no-deps e2e
 ```
 
-To enable the live analyst in dev for an approved check: `SENTINEL_DEV_LLM_CAP=1.00 docker compose -f compose.dev.yaml up`.
+Dev uses Groq answers when `.env` sets `LLM_PROVIDER=groq`, `GROQ_API_KEY`, `GROQ_MODEL` and `LLM_SPEND_CAP_USD` > 0; this spends real credit, bounded by the cap. For rule-based answers only (no billed calls), including the e2e run above: prefix the command with `SENTINEL_DEV_LLM_CAP=0`. `scripts/check.sh` always pins the cap to 0.
 
 ## Local development without containers
 
@@ -67,11 +67,11 @@ For a containerized dev server, set `SENTINEL_API_PROXY` to the backend URL reac
 ## One-image run
 
 ```bash
-docker build -t sentinelai .
+docker build -t sentinelai .     # add --load if your buildx builder uses the docker-container driver
 docker run --rm -p 8000:8000 --env-file .env sentinelai   # omit --env-file for no-key mode
 # http://localhost:8000  (health: /api/health; platform PORT env is respected)
 ```
 
 ## Docs
 
-`docs/FEATURE_SPEC.md` · `docs/ARCHITECTURE.md` · `docs/EVALUATION.md` · `docs/DECISIONS.md` · `docs/AI_USAGE.md` · `docs/PROGRESS.md`
+`docs/FEATURE_SPEC.md` · `docs/ARCHITECTURE.md` · `docs/EVALUATION.md` · `docs/DECISIONS.md` · `docs/AI_USAGE.md` · `docs/PROGRESS.md` · `docs/RELEASE.md` (deploy, smoke, rollback)

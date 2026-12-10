@@ -288,6 +288,7 @@ Separate table; never pooled with Tables 1–2. Provider Groq only (no Anthropic
 **LLM attempts — the single statement of record.**
 - **Attempt 1 is committed but unscored.** Raw output `expE_llm_dev.json`, `expE_llm_user.json` (`8fe41b9`). Groq returned `rate_limited` from Q03 on, so **27 of 29 answers fell back to deterministic mode**; only Q01–Q02 are LLM answers. It measures nothing about LLM mode and is not used in any table. Spend 0.003206 USD. The limit type was not reported by the provider (tokens-per-minute is an inference).
 - **Attempt 2 is the scored run and differs from attempt 1 only in pacing:** 60 s between questions (`--pace-s 60`, `scripts/run_expD.py`). Same 29 questions, prompt, `sentinel/` tree (`cbe3e27`), provider and expected facts; its cap was what remained of the same $1.00. Raw output committed before scoring (`df1e5c0`): `expE_llm_dev_a2.json`, `expE_llm_user_a2.json`; 29/29 `mode = llm`, no fallback, no cap stop. Scores: `expE_scores.json`; per-question scoring: `expE_scoring.md`.
+- **Prompt changed after this run (D-038, 2026-12-10):** a writing-style paragraph was added to the analyst instruction at the human's request (natural language, readable rule and zone names, no tables, no tool names). The Groq scores above apply to the earlier prompt (`sentinel/` tree `cbe3e27`), not to the current one; the new prompt has not been re-scored.
 - **Cost figures are the app's own estimate** (the spend ledger: provider-reported usage tokens × configured prices). They were **not checked in the Groq console**.
 
 | Q | Scenario | Verdict (LLM) | Verdict (deterministic, Table 1/2) | Unsupported claims | Citation validity | Citation coverage | Rounds/tool calls | Input tokens | Output tokens | Cost (USD) | Latency (ms) |
@@ -419,6 +420,31 @@ Deployed by the human (Render, Docker, free tier) from `master` `70f88df` (check
 | **Mode label in the UI** (`AI: Groq`) | **UNVERIFIED** — health reports Groq; the UI label was not observed |
 
 Not distinguishable from outside: whether own-Origin POSTs pass via the same-origin rule (Host passed through unchanged) or via `SENTINEL_ALLOWED_ORIGINS`; either way they work.
+
+### Phase 6 re-check — live build `80dc8b5` (2026-12-10)
+
+**Which build:** commit `80dc8b5`, from the **human's reading of the Render dashboard** Deploys tab (live 12:49:54 IST, trigger Auto-Deploy). The app does not report its commit (`/api/health` → version `0.0.1`). The hosted SPA bundle `/assets/index-CLMpkWK7.js` (sha256 `3fa9da7d…`) and the Cesium worker are byte-identical to a local build of `80dc8b5`, which is consistent with the dashboard but not proof.
+
+**Run:** `bash scripts/smoke_hosted.sh https://droneai.onrender.com artifacts/deploy/hosted_smoke_2026-12-10.json`, from the dev laptop (India), 2026-12-10T07:33:32.254+00:00 → 2026-12-10T07:33:42.837+00:00 UTC, 25 requests, raw transcript with UTC timestamps and full response headers (session cookie value redacted). **26/26 checks passed.** Health returned `reasoning_mode: llm`, `reasoning_provider: groq`.
+
+| Item | Status | Evidence |
+|---|---|---|
+| Health 200 `ok`, response headers recorded | **Verified** | transcript seq 1 (headers incl. `x-render-origin-server: uvicorn`, `x-request-id`) |
+| SPA index, hashed bundle, deep links `/incidents` `/frames` `/analyst` | **Verified** | seq 2–6 |
+| Cesium worker, widget CSS, asset JSON served with correct types | **Verified** (delivery only) | seq 7–9 |
+| Real 404s (unknown API path, missing hashed asset, missing worker), not SPA HTML | **Verified** | seq 10–12 |
+| Mission create 201; cookie `HttpOnly; Max-Age=7200; Path=/; SameSite=lax; Secure` | **Verified** | seq 14 |
+| Step 200; same request ID → identical response; stale revision 409; foreign Origin 403; cross-session 404 | **Verified** | seq 15–19 |
+| Anonymous flow: replay D3 to the end, night_loitering alert, alert detail with evidence, evidence frame, frame search by object and keyword | **Verified** | seq 20–25 |
+| One billed analyst question (approved; D2 full replay; "How many distinct visits did the blue Ford F150 make today, and when?") | **Verified LLM mode**: `mode llm`, provider `groq`, no fallback; 2 rounds, 1 tool call; 3263 input / 390 output tokens; server latency 1660 ms (client 2011 ms) | `artifacts/deploy/hosted_llm_question_2026-12-10.json` (1 analyst request) |
+| Its spend | **Estimate only**: $0.000695–$0.001354 at the configured Groq prices (the client cannot see which configured model is live); the app's ledger is on Render and the Groq console was not checked | — |
+| Its content | Same as the recorded Q01 failure case: correct 2 visits and times, cites visit events E0001/E0005, no "identity unverified" caveat. Unscored (n = 1). | same file |
+| Timings | first request (health) 857 ms — **not a cold start** (deployed minutes earlier; Render health-checks every 5 s); other API calls median 342 ms, max 819 ms, n = 14; replay steps median 337 ms, max 393 ms, n = 5; static median 357 ms, max 812 ms, n = 10; network round trip included | transcript |
+| Local image from `80dc8b5`, with and without `.env` | **Verified** 26/26 each; no secret value in any image file; no `.env`/brief/labels/DB files | `artifacts/deploy/local_release_check_2026-12-10.json`, `local_smoke_*_2026-12-10.json` |
+| **Cold-start time** | **UNVERIFIED** — needs 15+ min idle, confirmed by the human | — |
+| **3D loading or WebGL fallback in a browser** | **UNVERIFIED** — Edge extension not connected | — |
+| **UI mode label** (`AI: Groq`) | **UNVERIFIED** — health and the API response report Groq; the label was not observed | — |
+| **Edge timings, WebGL renderer string, Edge version** | **UNVERIFIED** | — |
 
 ## Future work (not built)
 

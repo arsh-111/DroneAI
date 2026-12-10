@@ -1,0 +1,749 @@
+{
+ "base_url": "https://droneai.onrender.com",
+ "run_started_utc": "2026-12-10T07:34:01.201+00:00",
+ "run_ended_utc": "2026-12-10T07:34:03.701+00:00",
+ "mode": "ask",
+ "health_reasoning": {
+  "version": "0.0.1",
+  "reasoning_mode": "llm",
+  "reasoning_provider": "groq",
+  "reasoning_reason": null
+ },
+ "checks_passed": 6,
+ "checks_total": 6,
+ "checks": [
+  {
+   "check": "health 200 status ok",
+   "pass": true,
+   "observed": {
+    "status": "ok",
+    "version": "0.0.1",
+    "reasoning_mode": "llm",
+    "reasoning_provider": "groq",
+    "reasoning_reason": null
+   },
+   "request_seq": 1
+  },
+  {
+   "check": "mission create 201",
+   "pass": true,
+   "observed": 201,
+   "request_seq": 2
+  },
+  {
+   "check": "cookie HttpOnly + SameSite=lax + Secure (https)",
+   "pass": true,
+   "observed": {
+    "HttpOnly": true,
+    "SameSite=lax": true,
+    "Secure": true
+   },
+   "request_seq": 2
+  },
+  {
+   "check": "replay reached the end",
+   "pass": true,
+   "observed": true,
+   "request_seq": 5
+  },
+  {
+   "check": "analyst 200",
+   "pass": true,
+   "observed": 200,
+   "request_seq": 6
+  },
+  {
+   "check": "analyst mode llm (no fallback)",
+   "pass": true,
+   "observed": {
+    "mode": "llm",
+    "provider": "groq",
+    "fallback_reason": null,
+    "input_tokens": 3263,
+    "output_tokens": 390
+   },
+   "request_seq": 6
+  }
+ ],
+ "transcript": [
+  {
+   "seq": 1,
+   "t_utc": "2026-12-10T07:34:01.201+00:00",
+   "note": "first request; timing reported, not called a cold start",
+   "method": "GET",
+   "path": "/api/health",
+   "request_headers": {
+    "Accept": "*/*",
+    "User-Agent": "sentinel-smoke/1"
+   },
+   "request_body": null,
+   "status": 200,
+   "elapsed_ms": 382.0,
+   "response_headers": [
+    [
+     "Date",
+     "Thu, 10 Dec 2026 07:34:00 GMT"
+    ],
+    [
+     "Content-Type",
+     "application/json"
+    ],
+    [
+     "Transfer-Encoding",
+     "chunked"
+    ],
+    [
+     "Connection",
+     "close"
+    ],
+    [
+     "cf-cache-status",
+     "DYNAMIC"
+    ],
+    [
+     "rndr-id",
+     "24095384-3617-4e8a"
+    ],
+    [
+     "Server",
+     "cloudflare"
+    ],
+    [
+     "vary",
+     "Accept-Encoding"
+    ],
+    [
+     "x-render-origin-server",
+     "uvicorn"
+    ],
+    [
+     "x-request-id",
+     "58ad34a9ae2847dfb9e3a81b4472a8ec"
+    ],
+    [
+     "CF-RAY",
+     "a67a908a5d5e8eee-BOM"
+    ],
+    [
+     "alt-svc",
+     "h3=\":443\"; ma=86400"
+    ]
+   ],
+   "body": {
+    "status": "ok",
+    "version": "0.0.1",
+    "reasoning_mode": "llm",
+    "reasoning_provider": "groq",
+    "reasoning_reason": null
+   }
+  },
+  {
+   "seq": 2,
+   "t_utc": "2026-12-10T07:34:01.583+00:00",
+   "note": "mission create",
+   "method": "POST",
+   "path": "/api/v1/missions",
+   "request_headers": {
+    "Accept": "*/*",
+    "User-Agent": "sentinel-smoke/1",
+    "Content-Type": "application/json",
+    "Origin": "https://droneai.onrender.com"
+   },
+   "request_body": {
+    "scenario_id": "D2"
+   },
+   "status": 201,
+   "elapsed_ms": 582.8,
+   "response_headers": [
+    [
+     "Date",
+     "Thu, 10 Dec 2026 07:34:00 GMT"
+    ],
+    [
+     "Content-Type",
+     "application/json"
+    ],
+    [
+     "Transfer-Encoding",
+     "chunked"
+    ],
+    [
+     "Connection",
+     "close"
+    ],
+    [
+     "cf-cache-status",
+     "DYNAMIC"
+    ],
+    [
+     "rndr-id",
+     "4fefee0e-7559-4cda"
+    ],
+    [
+     "Server",
+     "cloudflare"
+    ],
+    [
+     "Set-Cookie",
+     "sid=<redacted>; HttpOnly; Max-Age=7200; Path=/; SameSite=lax; Secure"
+    ],
+    [
+     "vary",
+     "Accept-Encoding"
+    ],
+    [
+     "x-render-origin-server",
+     "uvicorn"
+    ],
+    [
+     "x-request-id",
+     "667b6074c34b422e9e90a7056cb37aad"
+    ],
+    [
+     "CF-RAY",
+     "a67a908c7b5980c7-BOM"
+    ],
+    [
+     "alt-svc",
+     "h3=\":443\"; ma=86400"
+    ]
+   ],
+   "body": {
+    "mission": {
+     "mission_id": "JZ1FepD-EVMuqi9r2fJvRw",
+     "scenario_id": "D2",
+     "property_id": "prop-1",
+     "property_version": 1,
+     "display_timezone": "Asia/Kolkata",
+     "started_at": "2026-12-06T11:55:00+05:30",
+     "ended_at": "2026-12-06T16:06:00+05:30",
+     "simulated": true,
+     "policy_version": "policy-v1",
+     "revision": 0,
+     "cursor": 0
+    },
+    "counters": {
+     "frames_accepted": 0,
+     "frames_late": 0,
+     "frames_duplicate_ignored": 0,
+     "frames_rejected": 0,
+     "telemetry_accepted": 0,
+     "telemetry_duplicate_ignored": 0,
+     "telemetry_rejected": 0,
+     "processed_watermark": null,
+     "telemetry_watermark": null
+    },
+    "latest_telemetry": null,
+    "latest_frame_id": null,
+    "deliveries_consumed": 0,
+    "deliveries_total": 556,
+    "frames_total": 53,
+    "done": false,
+    "events_total": 0,
+    "alerts_total": 0,
+    "alerts_open": 0
+   }
+  },
+  {
+   "seq": 3,
+   "t_utc": "2026-12-10T07:34:02.167+00:00",
+   "note": "replay to end",
+   "method": "POST",
+   "path": "/api/v1/missions/JZ1FepD-EVMuqi9r2fJvRw/replay/step",
+   "request_headers": {
+    "Accept": "*/*",
+    "User-Agent": "sentinel-smoke/1",
+    "Content-Type": "application/json",
+    "Origin": "https://droneai.onrender.com",
+    "Cookie": "sid=<redacted>"
+   },
+   "request_body": {
+    "request_id": "smoke-run-0000",
+    "expected_revision": 0,
+    "frames": 20
+   },
+   "status": 200,
+   "elapsed_ms": 525.2,
+   "response_headers": [
+    [
+     "Date",
+     "Thu, 10 Dec 2026 07:34:01 GMT"
+    ],
+    [
+     "Content-Type",
+     "application/json"
+    ],
+    [
+     "Transfer-Encoding",
+     "chunked"
+    ],
+    [
+     "Connection",
+     "close"
+    ],
+    [
+     "cf-cache-status",
+     "DYNAMIC"
+    ],
+    [
+     "rndr-id",
+     "ddd3c47e-f371-4e1a"
+    ],
+    [
+     "Server",
+     "cloudflare"
+    ],
+    [
+     "Set-Cookie",
+     "sid=<redacted>; HttpOnly; Max-Age=7200; Path=/; SameSite=lax; Secure"
+    ],
+    [
+     "vary",
+     "Accept-Encoding"
+    ],
+    [
+     "x-render-origin-server",
+     "uvicorn"
+    ],
+    [
+     "x-request-id",
+     "203a3fdfde514501bc55ea3fd8549fce"
+    ],
+    [
+     "CF-RAY",
+     "a67a90901bdf9abc-BOM"
+    ],
+    [
+     "alt-svc",
+     "h3=\":443\"; ma=86400"
+    ]
+   ],
+   "body": {
+    "request_id": "smoke-run-0000",
+    "action": "step",
+    "step": {
+     "frames_processed": 20,
+     "telemetry_processed": 20,
+     "statuses": {
+      "telemetry:accepted": 20,
+      "frame:accepted": 20
+     }
+    },
+    "snapshot": {
+     "mission": {
+      "mission_id": "JZ1FepD-EVMuqi9r2fJvRw",
+      "scenario_id": "D2",
+      "property_id": "prop-1",
+      "property_version": 1,
+      "display_timezone": "Asia/Kolkata",
+      "started_at": "2026-12-06T11:55:00+05:30",
+      "ended_at": "2026-12-06T16:06:00+05:30",
+      "simulated": true,
+      "policy_version": "policy-v1",
+      "revision": 1,
+      "cursor": 40
+     },
+     "counters": {
+      "frames_accepted": 20,
+      "frames_late": 0,
+      "frames_duplicate_ignored": 0,
+      "frames_rejected": 0,
+      "telemetry_accepted": 20,
+      "telemetry_duplicate_ignored": 0,
+      "telemetry_rejected": 0,
+      "processed_watermark": "2026-12-06T12:04:30+05:30",
+      "telemetry_watermark": "2026-12-06T12:04:30+05:30"
+     },
+     "latest_telemetry": {
+      "observed_at": "2026-12-06T12:04:30+05:30",
+      "lat": -29.999058,
+      "lon": -19.9980309,
+      "altitude_m": 35.0,
+      "heading_deg": 180.0,
+      "battery_percent": 90.0,
+      "zone": "perimeter",
+      "drone_state": "patrolling",
+      "sample_id": 20
+     },
+     "latest_frame_id": "D2-1206-120430",
+     "deliveries_consumed": 40,
+     "deliveries_total": 556,
+     "frames_total": 53,
+     "done": false,
+     "events_total": 4,
+     "alerts_total": 0,
+     "alerts_open": 0
+    }
+   }
+  },
+  {
+   "seq": 4,
+   "t_utc": "2026-12-10T07:34:02.693+00:00",
+   "note": "replay to end",
+   "method": "POST",
+   "path": "/api/v1/missions/JZ1FepD-EVMuqi9r2fJvRw/replay/step",
+   "request_headers": {
+    "Accept": "*/*",
+    "User-Agent": "sentinel-smoke/1",
+    "Content-Type": "application/json",
+    "Origin": "https://droneai.onrender.com",
+    "Cookie": "sid=<redacted>"
+   },
+   "request_body": {
+    "request_id": "smoke-run-0001",
+    "expected_revision": 1,
+    "frames": 20
+   },
+   "status": 200,
+   "elapsed_ms": 506.8,
+   "response_headers": [
+    [
+     "Date",
+     "Thu, 10 Dec 2026 07:34:01 GMT"
+    ],
+    [
+     "Content-Type",
+     "application/json"
+    ],
+    [
+     "Transfer-Encoding",
+     "chunked"
+    ],
+    [
+     "Connection",
+     "close"
+    ],
+    [
+     "cf-cache-status",
+     "DYNAMIC"
+    ],
+    [
+     "rndr-id",
+     "d800704a-62b1-4049"
+    ],
+    [
+     "Server",
+     "cloudflare"
+    ],
+    [
+     "Set-Cookie",
+     "sid=<redacted>; HttpOnly; Max-Age=7200; Path=/; SameSite=lax; Secure"
+    ],
+    [
+     "vary",
+     "Accept-Encoding"
+    ],
+    [
+     "x-render-origin-server",
+     "uvicorn"
+    ],
+    [
+     "x-request-id",
+     "b06c3469422c44beb4335b6ae2f48f2f"
+    ],
+    [
+     "CF-RAY",
+     "a67a90934fecf27f-BOM"
+    ],
+    [
+     "alt-svc",
+     "h3=\":443\"; ma=86400"
+    ]
+   ],
+   "body": {
+    "request_id": "smoke-run-0001",
+    "action": "step",
+    "step": {
+     "frames_processed": 20,
+     "telemetry_processed": 247,
+     "statuses": {
+      "telemetry:accepted": 247,
+      "frame:accepted": 20
+     }
+    },
+    "snapshot": {
+     "mission": {
+      "mission_id": "JZ1FepD-EVMuqi9r2fJvRw",
+      "scenario_id": "D2",
+      "property_id": "prop-1",
+      "property_version": 1,
+      "display_timezone": "Asia/Kolkata",
+      "started_at": "2026-12-06T11:55:00+05:30",
+      "ended_at": "2026-12-06T16:06:00+05:30",
+      "simulated": true,
+      "policy_version": "policy-v1",
+      "revision": 2,
+      "cursor": 307
+     },
+     "counters": {
+      "frames_accepted": 40,
+      "frames_late": 0,
+      "frames_duplicate_ignored": 0,
+      "frames_rejected": 0,
+      "telemetry_accepted": 267,
+      "telemetry_duplicate_ignored": 0,
+      "telemetry_rejected": 0,
+      "processed_watermark": "2026-12-06T14:08:00+05:30",
+      "telemetry_watermark": "2026-12-06T14:08:00+05:30"
+     },
+     "latest_telemetry": {
+      "observed_at": "2026-12-06T14:08:00+05:30",
+      "lat": -29.9995326,
+      "lon": -19.9988458,
+      "altitude_m": 35.0,
+      "heading_deg": 43.9,
+      "battery_percent": 90.0,
+      "zone": "garage",
+      "drone_state": "patrolling",
+      "sample_id": 267
+     },
+     "latest_frame_id": "D2-1206-140800",
+     "deliveries_consumed": 307,
+     "deliveries_total": 556,
+     "frames_total": 53,
+     "done": false,
+     "events_total": 7,
+     "alerts_total": 1,
+     "alerts_open": 1
+    }
+   }
+  },
+  {
+   "seq": 5,
+   "t_utc": "2026-12-10T07:34:03.199+00:00",
+   "note": "replay to end",
+   "method": "POST",
+   "path": "/api/v1/missions/JZ1FepD-EVMuqi9r2fJvRw/replay/step",
+   "request_headers": {
+    "Accept": "*/*",
+    "User-Agent": "sentinel-smoke/1",
+    "Content-Type": "application/json",
+    "Origin": "https://droneai.onrender.com",
+    "Cookie": "sid=<redacted>"
+   },
+   "request_body": {
+    "request_id": "smoke-run-0002",
+    "expected_revision": 2,
+    "frames": 20
+   },
+   "status": 200,
+   "elapsed_ms": 500.8,
+   "response_headers": [
+    [
+     "Date",
+     "Thu, 10 Dec 2026 07:34:02 GMT"
+    ],
+    [
+     "Content-Type",
+     "application/json"
+    ],
+    [
+     "Transfer-Encoding",
+     "chunked"
+    ],
+    [
+     "Connection",
+     "close"
+    ],
+    [
+     "cf-cache-status",
+     "DYNAMIC"
+    ],
+    [
+     "rndr-id",
+     "2268e184-5ba1-4c3b"
+    ],
+    [
+     "Server",
+     "cloudflare"
+    ],
+    [
+     "Set-Cookie",
+     "sid=<redacted>; HttpOnly; Max-Age=7200; Path=/; SameSite=lax; Secure"
+    ],
+    [
+     "vary",
+     "Accept-Encoding"
+    ],
+    [
+     "x-render-origin-server",
+     "uvicorn"
+    ],
+    [
+     "x-request-id",
+     "72cf633634a6413f93f9406d68266d26"
+    ],
+    [
+     "CF-RAY",
+     "a67a90967b8295ae-BOM"
+    ],
+    [
+     "alt-svc",
+     "h3=\":443\"; ma=86400"
+    ]
+   ],
+   "body": {
+    "request_id": "smoke-run-0002",
+    "action": "step",
+    "step": {
+     "frames_processed": 13,
+     "telemetry_processed": 236,
+     "statuses": {
+      "telemetry:accepted": 236,
+      "frame:accepted": 13
+     }
+    },
+    "snapshot": {
+     "mission": {
+      "mission_id": "JZ1FepD-EVMuqi9r2fJvRw",
+      "scenario_id": "D2",
+      "property_id": "prop-1",
+      "property_version": 1,
+      "display_timezone": "Asia/Kolkata",
+      "started_at": "2026-12-06T11:55:00+05:30",
+      "ended_at": "2026-12-06T16:06:00+05:30",
+      "simulated": true,
+      "policy_version": "policy-v1",
+      "revision": 3,
+      "cursor": 556
+     },
+     "counters": {
+      "frames_accepted": 53,
+      "frames_late": 0,
+      "frames_duplicate_ignored": 0,
+      "frames_rejected": 0,
+      "telemetry_accepted": 503,
+      "telemetry_duplicate_ignored": 0,
+      "telemetry_rejected": 0,
+      "processed_watermark": "2026-12-06T16:06:00+05:30",
+      "telemetry_watermark": "2026-12-06T16:06:00+05:30"
+     },
+     "latest_telemetry": {
+      "observed_at": "2026-12-06T16:06:00+05:30",
+      "lat": -29.9990177,
+      "lon": -19.9996151,
+      "altitude_m": 35.0,
+      "heading_deg": 307.9,
+      "battery_percent": 90.0,
+      "zone": "warehouse",
+      "drone_state": "patrolling",
+      "sample_id": 503
+     },
+     "latest_frame_id": "D2-1206-160600",
+     "deliveries_consumed": 556,
+     "deliveries_total": 556,
+     "frames_total": 53,
+     "done": true,
+     "events_total": 13,
+     "alerts_total": 1,
+     "alerts_open": 1
+    }
+   }
+  },
+  {
+   "seq": 6,
+   "t_utc": "2026-12-10T07:34:03.701+00:00",
+   "note": "the one analyst question",
+   "method": "POST",
+   "path": "/api/v1/missions/JZ1FepD-EVMuqi9r2fJvRw/analyst/query",
+   "request_headers": {
+    "Accept": "*/*",
+    "User-Agent": "sentinel-smoke/1",
+    "Content-Type": "application/json",
+    "Origin": "https://droneai.onrender.com",
+    "Cookie": "sid=<redacted>"
+   },
+   "request_body": {
+    "question": "How many distinct visits did the blue Ford F150 make today, and when?",
+    "request_id": "smoke-ask-0001"
+   },
+   "status": 200,
+   "elapsed_ms": 2010.7,
+   "response_headers": [
+    [
+     "Date",
+     "Thu, 10 Dec 2026 07:34:04 GMT"
+    ],
+    [
+     "Content-Type",
+     "application/json"
+    ],
+    [
+     "Transfer-Encoding",
+     "chunked"
+    ],
+    [
+     "Connection",
+     "close"
+    ],
+    [
+     "cf-cache-status",
+     "DYNAMIC"
+    ],
+    [
+     "rndr-id",
+     "b6bb6253-31be-4334"
+    ],
+    [
+     "Server",
+     "cloudflare"
+    ],
+    [
+     "Set-Cookie",
+     "sid=<redacted>; HttpOnly; Max-Age=7200; Path=/; SameSite=lax; Secure"
+    ],
+    [
+     "vary",
+     "Accept-Encoding"
+    ],
+    [
+     "x-render-origin-server",
+     "uvicorn"
+    ],
+    [
+     "x-request-id",
+     "7582eca296c24b39bc554be72626db7b"
+    ],
+    [
+     "CF-RAY",
+     "a67a9099bc62ff67-BOM"
+    ],
+    [
+     "alt-svc",
+     "h3=\":443\"; ma=86400"
+    ]
+   ],
+   "body": {
+    "request_id": "smoke-ask-0001",
+    "question": "How many distinct visits did the blue Ford F150 make today, and when?",
+    "answer": "The system recorded **two distinct visits** by a blue Ford F150 on 2026‑12‑06:\n\n| Visit # | Zone      | Start time (local)      | End time (local) |\n|---------|-----------|------------------------|------------------|\n| 1       | driveway  | 2026‑12‑06 11:59 00 +05:30 | 2026‑12‑06 12:03 00 +05:30 |\n| 2       | garage    | 2026‑12‑06 14:02 00 +05:30 | 2026‑12‑06 14:03 30 +05:30 |\n\nThese entries come from activity‑episode records (event IDs E0001 and E0005) classified as “visit” for a vehicle with attributes color = blue, make = Ford, model = F150. No other blue Ford F150 visits are present in the processed data.",
+    "mode": "llm",
+    "provider": "groq",
+    "fallback_reason": null,
+    "retry_after_s": null,
+    "evidence": [
+     {
+      "kind": "event",
+      "id": "E0001",
+      "at": "2026-12-06 11:59:00",
+      "summary": "visit truck at driveway"
+     },
+     {
+      "kind": "event",
+      "id": "E0005",
+      "at": "2026-12-06 14:02:00",
+      "summary": "visit truck at garage"
+     }
+    ],
+    "citations_removed": [],
+    "truncated": false,
+    "rounds": 2,
+    "tool_calls": 1,
+    "input_tokens": 3263,
+    "output_tokens": 390,
+    "latency_ms": 1660.4,
+    "mission_revision": 3
+   }
+  }
+ ]
+}

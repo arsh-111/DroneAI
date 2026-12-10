@@ -17,15 +17,19 @@ import { SpatialWorkspace } from '../spatial/SpatialWorkspace'
 import { useMissionCtx } from './context'
 import { useAlerts, useViewedFrame } from './hooks'
 import { resetMission, stepMission, usePlayLoop } from './replay'
+import { type DemoRun, Welcome } from './Welcome'
 
 export function Overview() {
   const [error, setError] = useState<unknown>(null)
   const onError = useCallback((e: unknown) => setError(e), [])
-  const { id } = useMissionCtx()
+  const { id, snap } = useMissionCtx()
+  const [demo, setDemo] = useState<DemoRun>(null)
   usePlayLoop(id, onError)
+  const fresh = snap.counters.frames_accepted + snap.counters.frames_late === 0
   return (
     <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_340px]">
       <div className="flex min-w-0 flex-col gap-3">
+        {(fresh || demo) && <Welcome running={demo} setRunning={setDemo} />}
         <Counters />
         {error != null && <ErrorNote error={error} onRetry={() => setError(null)} />}
         <ReplayToolbar onError={onError} />

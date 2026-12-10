@@ -4,12 +4,15 @@
 import * as Cesium from 'cesium'
 import 'cesium/Build/Cesium/Widgets/widgets.css'
 import { useEffect, useRef } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import type { SpatialResponse } from '../../lib/api/client'
 import { useUi } from '../../stores/ui'
 import { ellipsoidHeight, zoneCentroid, zoneLabel } from './geo'
+import { type IncidentMarker, ruleIcon, sevFill } from './incidents'
 
 interface Props {
   data: SpatialResponse
+  markers: IncidentMarker[]
   onFail: (reason: string) => void
   onReady?: (ms: number) => void
   /** Bumped by the parent's "Reset view" / "Focus drone" buttons. */
@@ -73,7 +76,22 @@ function buildStatic(viewer: Cesium.Viewer, scene: Scene) {
   })
 }
 
-function updateDynamic(viewer: Cesium.Viewer, data: SpatialResponse) {
+/** Billboard image (data URI): the same severity disc and rule icon as the 2D schematic. */
+const images = new Map<string, string>()
+function markerImage(ruleId: string, severity: string): string {
+  const key = `${ruleId}|${severity}`
+  const hit = images.get(key)
+  if (hit) return hit
+  const Icon = ruleIcon(ruleId)
+  const icon = renderToStaticMarkup(<Icon size={20} color="#0b111b" strokeWidth={2.25} />)
+  const ring = severity === 'CRITICAL' ? '<circle cx="16" cy="16" r="15" fill="none" stroke="#e5edf7" stroke-width="2"/>' : ''
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="13.5" fill="${sevFill(severity)}" stroke="#0b111b" stroke-width="1.5"/>${ring}<g transform="translate(6 6)">${icon}</g></svg>`
+  const uri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+  images.set(key, uri)
+  return uri
+}
+
+function updateDynamic(viewer: Cesium.Viewer, data: SpatialResponse, markers: IncidentMarker[]) {
   const { scene, snapshot } = data
   const enu = enuFrame(scene)
   const pos = snapshot.trail
@@ -90,21 +108,29 @@ function updateDynamic(viewer: Cesium.Viewer, data: SpatialResponse) {
     if (drone) drone.position = new Cesium.ConstantPositionProperty(last)
     else viewer.entities.add({ id: 'drone', position: last, point: { pixelSize: 12, color: Cesium.Color.WHITE, outlineColor: Cesium.Color.fromCssColorString('#60A5FA'), outlineWidth: 2 }, label: { text: 'drone', font: '12px system-ui', pixelOffset: new Cesium.Cartesian2(0, -18), disableDepthTestDistance: Number.POSITIVE_INFINITY } })
   } else if (drone) viewer.entities.remove(drone)
-  // Incident markers: zone centroid only ("Approximate zone location"); unknown zone -> no marker.
+  // Incident markers (incidents.ts): zone centroid ("approximate zone location") or, for drone-health
+  // alerts, the drone's accepted position at the alert time. Updated in place by stable ID.
   const want = new Set<string>()
-  for (const r of snapshot.incident_refs) {
-    const c = zoneCentroid(scene, r.zone)
-    if (!r.alert_id || !c) continue
-    const id = `incident:${r.alert_id}`
+  for (const m of markers) {
+    const id = `incident:${m.id}`
     want.add(id)
-    if (!viewer.entities.getById(id))
-      viewer.entities.add({ id, position: enu(c[0], c[1], 14), point: { pixelSize: 14, color: Cesium.Color.fromCssColorString('#F87171'), outlineColor: Cesium.Color.BLACK, outlineWidth: 1, disableDepthTestDistance: Number.POSITIVE_INFINITY }, label: { text: '! approx. zone', font: '11px system-ui', pixelOffset: new Cesium.Cartesian2(0, -16), fillColor: Cesium.Color.fromCssColorString('#F87171'), disableDepthTestDistance: Number.POSITIVE_INFINITY } })
+    const position = enu(m.e, m.n, 14)
+    const existing = viewer.entities.getById(id)
+    if (existing) existing.position = new Cesium.ConstantPositionProperty(position)
+    else
+      viewer.entities.add({
+        id,
+        name: m.label,
+        position,
+        // No in-canvas text: seven labels overlap; the same labels are the buttons below the map.
+        billboard: { image: markerImage(m.ruleId, m.severity), width: 30, height: 30, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+      })
   }
   for (const e of [...viewer.entities.values]) if (e.id.startsWith('incident:') && !want.has(e.id)) viewer.entities.remove(e)
   viewer.scene.requestRender()
 }
 
-export default function CesiumView({ data, onFail, onReady, command }: Props) {
+export default function CesiumView({ data, markers, onFail, onReady, command }: Props) {
   const el = useRef<HTMLDivElement>(null)
   const viewerRef = useRef<Cesium.Viewer | null>(null)
   const focusZone = useUi((s) => s.focusZone)
@@ -160,8 +186,8 @@ export default function CesiumView({ data, onFail, onReady, command }: Props) {
 
   useEffect(() => {
     const v = viewerRef.current
-    if (v && !v.isDestroyed()) updateDynamic(v, data)
-  }, [data])
+    if (v && !v.isDestroyed()) updateDynamic(v, data, markers)
+  }, [data, markers])
 
   useEffect(() => {
     const v = viewerRef.current

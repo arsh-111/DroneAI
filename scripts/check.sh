@@ -3,7 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1
-C="docker compose -f compose.dev.yaml run --rm --no-deps -T"
+# Checks never make billed model calls, whatever .env says.
+C="docker compose -f compose.dev.yaml run --rm --no-deps -T -e LLM_SPEND_CAP_USD=0"
 echo "== backend: ruff + pytest"
 $C api sh -c "uv sync --frozen -q && uv run ruff check . && uv run ruff format --check . && uv run pytest -q"
 echo "== frontend: eslint + tsc + vitest + build"

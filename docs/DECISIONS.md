@@ -168,3 +168,70 @@ The stateless baseline reads telemetry with `Repository.telemetry_until(mid, Non
 - **Alternatives:** stop and report LLM mode as unmeasured; re-run only the failed questions (would mix two runs in one table); re-run everything paced.
 - **Choice:** keep attempt 1's raw output committed and unscored; run all 29 questions again with `--pace-s 60`, under what remained of the same $1.00 cap; score only attempt 2. No prompt, rule or `sentinel/` change; expected facts unchanged.
 - **Consequence:** two billed attempts (0.040081 USD total). Attempt 2 is one non-deterministic sample per question.
+
+## D-033 Phase 6 is deploy-only; analyst/index fixes deferred to a proposed Phase 6b (human, Phase 6)
+- **Decision (human):** Phase 6 changes no `sentinel/` code, so the deployed build (`80dc8b5`, tree `cbe3e27`) equals the evaluated build.
+- **Reason:** F1 (Q15 false absence) and F2 (U03 contact-loss phrasing) would be derived from the evaluated questions; any improvement they show on those same questions is not evidence of generalisation.
+- **Proposed Phase 6b (not started):** F1 Q15 broader lookup before stating absence; F2 contact-loss phrasings routed to the telemetry-gap intent; F3 `telemetry(mission_id, zone)` index; F4 Unicode-hyphen normalisation in the citation filter. Each changes `sentinel/`: the held-out Experiment A result stays the frozen run (`9909ad4`, tree `cbe3e27`), any later held-out run is labelled exploratory, and Tables 1–2/Experiment E stay as recorded (a re-run would be a new, labelled table evaluated on fresh questions).
+- **Live build identity:** taken from the human's reading of the Render dashboard; the app does not report its commit (option A; no `/api/health` change).
+
+## D-034 Self-hosted fonts: Public Sans and Barlow Semi Condensed (human-approved, Phase 7)
+- **Packages (devDependencies, exact pins, installed with `--ignore-scripts`):** `@fontsource/public-sans@5.3.0` and `@fontsource/barlow-semi-condensed@5.3.0`, both published 2026-07-19. 5.3.1 was skipped because it was published 2026-12-06, less than 14 days ago.
+- **Licence:** SIL OFL 1.1, as stated in each package's `package.json` ("license": "OFL-1.1") and in its LICENSE file ("Copyright 2015 The Public Sans Project Authors"; "Copyright 2017 The Barlow Project Authors").
+- **`npm audit`:** 0 vulnerabilities in the project and no advisories for either package (2026-12-10).
+- **Weights shipped:** Public Sans 400 and 600; Barlow Semi Condensed 600 only. Latin subset, woff2 only, declared by our own `@font-face` rules in `src/index.css`; the packages' CSS, which also references `.woff`, is not imported.
+- **Sizes (Latin woff2, as built into `dist/assets` and served by the image):** Public Sans 400 = 14,632 B; Public Sans 600 = 14,592 B; Barlow Semi Condensed 600 = 22,984 B. **Total font weight added to dist: 52,208 B.**
+- **Fallback:** `font-display: swap` with the stacks `system-ui, "Segoe UI", Roboto` (body) and `"Bahnschrift SemiCondensed", "Arial Narrow", system-ui` (headings). With every `.woff2` blocked, the app still renders and works (headless Chromium: `artifacts/phase7/slice1/dark-1440-6-fonts-blocked.png`).
+- **Verified from the built image, not the source:** no external font or other third-party request; all three files return 200 with the exact byte sizes; Public Sans tabular figures work (tabular "1111" = "0000" = 40 px wide, proportional 24 vs 36 px). Evidence: `artifacts/phase7/slice1/checks.json`.
+- **Open finding:** the image serves `.woff2` as `application/octet-stream`, not `font/woff2`. Python's `mimetypes` in the runtime image has no woff2 entry. Chromium loads the fonts regardless (`document.fonts.check` is true for all three), because MIME checks apply to scripts and styles, not fonts. Fixing it would need a `sentinel/` change or an OS package in the image, both outside the approved scope, so it is left for the human to decide.
+
+## D-035 Plain-language mode labels and navigation names (Claude, Phase 7 design plan)
+- **Change:** the D-025 label contract keeps its rules (AI only when the answer came from the model; never the model ID; a fallback is never labelled AI), with new wording. "AI analyst (Groq)"; "Rule-based answers (AI off)" for `llm_disabled`, `no_key` and model/provider not configured or supported; "Rule-based answers (AI budget used up)" for `spend_cap`; otherwise "Rule-based answer (AI unavailable: <reason in words>)". Reason codes no longer appear on screen.
+- **Navigation:** Overview, Incidents, Search (was Frame Explorer), Analyst (was AI Analyst). The paths `/`, `/incidents`, `/frames` and `/analyst` are unchanged, so deep links and the smoke suite still work.
+
+## D-036 Dev compose uses the `.env` spend cap, so Groq answers are on by default (human, Phase 7 follow-up)
+- **Before:** `compose.dev.yaml` forced `LLM_SPEND_CAP_USD` to 0, so dev always gave rule-based answers.
+- **Now:** dev uses `.env`'s `LLM_SPEND_CAP_USD`. With `LLM_PROVIDER=groq`, `GROQ_API_KEY` and `GROQ_MODEL` set, analyst questions and summaries call Groq; the server-side cap bounds spend.
+- **Opt out for one run:** `SENTINEL_DEV_LLM_CAP=0 docker compose -f compose.dev.yaml up`.
+- **Consequence:** using the dev console spends real Groq credit. `scripts/check.sh` passes `-e LLM_SPEND_CAP_USD=0` to every container, so Ruff, pytest, Vitest and the contract check make no model call. The dev-compose e2e profile would hit the Groq-enabled dev API, so the README says to run it with `SENTINEL_DEV_LLM_CAP=0`. This supersedes the D-026 note "dev compose defaults to LLM off".
+- **Image runs:** they need `--env-file .env` to get the same behaviour; the production host reads its own environment variables.
+
+## D-037 Full-patrol demo scenario D9 and rule icons on the map (human-approved plan, Phase 7 follow-up 2)
+- **Problem:** the demo and default mission (D3) only ever showed the loitering alert. The other six rules existed, but only in D2, D5 and D6.
+- **Choice:** a new dev scenario, D9, puts all seven rules into one 30-minute night patrol. It is the default mission and the Run demo scenario. It is a data file only, so the policy, the engine and the held-out data are unchanged.
+- **Map markers:** each rule has a distinct icon on a disc in its severity colour, with a text label in the 2D view and in the button list. Severity is never shown by colour alone.
+  - Zone alerts use the zone centroid ("approximate zone location").
+  - Drone-health alerts have no zone. They are placed at the drone's last accepted position at or before the alert time ("drone position at alert"). That position comes from stored telemetry, so it is never invented.
+  - An alert with an unknown zone, or with no earlier accepted position, gets no marker but is still in the incident list.
+- **Rejected alternatives:**
+  - Switching scenarios to see each alert hides the point of the demo.
+  - Adding zones to health alerts in the backend would be a `sentinel/` change, which is out of scope.
+- **Consequences:**
+  - The dev evaluation run covers one more scenario.
+  - `react-dom/server` renders the 3D billboard icons; it sits only in the lazy Cesium chunk.
+
+## D-038 Analyst answers in natural language; readable rendering of model formatting (human request, Phase 7)
+- **Problem:** Groq answers came back as Markdown, for example a bold title, a 7-column pipe table with raw rule and zone IDs, and an internal tool name in inline code. The UI printed this as plain text, so the table's pipes did not line up.
+- **Prompt change (`sentinel/prompts.py`, human-requested; it supersedes the standing "no prompt change, no sentinel/ change" rule for this edit):** one paragraph was added before the summary paragraph. It asks the analyst to:
+  - write plain, natural language for an operator;
+  - use readable rule and zone names and local times;
+  - avoid raw records, field names, JSON, code formatting, tables and tool names;
+  - use a short bulleted list only when several items are relevant;
+  - put supporting IDs in parentheses after each fact.
+
+  The rest of the CLAUDE.md §6 template is unchanged, including grounding, the untrusted-data rule, uncertainty and "never invent". `CLAUDE.md` itself still shows the original template; this decision records the difference.
+- **Rendering (`AnswerText.tsx`, `answer.ts`):** pipe tables, bullet and numbered lists, headings, `**bold**` and inline code become real elements. Tables scroll inside their own box, and short rows are padded so the cells line up. Only React elements are created; model text is never rendered as HTML. This is a defence in case the model still emits a table.
+- **Consequences:**
+  - The `sentinel/` tree hash changes from `cbe3e27`.
+  - The Groq Experiment D/E scores in EVALUATION.md apply to the earlier prompt and are not re-scored here.
+  - A real Groq answer under the new prompt is unverified until the human approves a billed call.
+  - Deterministic (no-key) answers are unaffected, and their tests are unchanged.
+
+## D-039 Clickable record IDs in analyst answers; look-alike dashes in IDs normalised (human request, Phase 7)
+- **Found:** the Groq answers wrote IDs with U+2011 non-breaking hyphens (for example `AL‑d4a0…`). `ID_RE` matches only `-`, so `check_citations` saw no IDs. As a result:
+  - the UI showed "No supporting records were retrieved";
+  - cited IDs were not checked against this turn's retrievals at all, a grounding gap.
+- **Fix (`sentinel/agent.py`):** look-alike dashes (U+2010–2015, U+2212, U+FE63, U+FF0D) are normalised to `-`, but only inside ID-shaped tokens and before the check. Prose dashes are untouched. A test was added to `tests/test_agent.py`.
+- **Links:** IDs in the answer text become buttons only when they appear in the server's verified evidence. Alert IDs open the alert drawer and frame IDs open the frame drawer. Event, track and telemetry IDs stay text, because there is no drawer for them; they are still listed in the evidence chips. Unverified IDs are never linked.
+- **Prompt (`sentinel/prompts.py`, human-requested):** one sentence extended. It asks for IDs exactly as the tools return them (plain hyphens): alert IDs when discussing alerts, frame IDs when the operator asks for evidence, records or frames.
+- **Evaluation note:** Groq answers before this fix may have carried non-ASCII-hyphen IDs that the citation check could not see. Whether that affected the scored Experiment D/E Groq run (prompt tree `cbe3e27`) has not been re-checked here.
