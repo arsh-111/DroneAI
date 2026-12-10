@@ -148,3 +148,30 @@ Earlier figures in this file (~65 / ~105 / ~170 min) were my estimates, not meas
 **Unverified:** cold start, 3D/WebGL fallback in a browser, UI mode label, Edge timings/renderer/version.
 
 **Not started:** proposed Phase 6b (F1–F4).
+
+## Phase 7 (UI/UX redesign), slice 1 — 2026-12-10
+
+**Branch:** `feat/phase-7-ui` from local `master` = `7ec10c8`. Design plan and fonts approved with conditions (D-034). Slice 1 of 6: tokens, themes, layout shell, top bar, navigation, welcome state with Run demo, skip link, overflow, randomUUID fix, contrast test, audit screenshots.
+
+**Done:**
+- Dark and light theme tokens in `src/index.css`; system preference plus a saved toggle, applied before first render.
+- Self-hosted fonts (D-034).
+- Skip link as the first tab stop.
+- Navigation with text labels at every width: a side rail from 1024 px, a tab row below that.
+- Plain top bar and plain mode labels (D-035).
+- Welcome state with Run demo (D3 replayed to the first alert, then the alert opens) and Truck visits (D2 replayed, then Search opens).
+- Severity shapes: triangle for High, octagon for Critical, circle for Medium, i for Info.
+- `lib/uuid.ts`, so the app works on plain-http origins.
+
+**Tests:** Vitest 88 → 98: contrast ×3, severity shapes ×3, uuid ×2, Run demo ×1, shell ×1. Playwright operator flow passes against the local image.
+
+**Browser checks (headless Chromium, `artifacts/phase7/slice1/checks.json`):**
+- 0 px overflow at 1440/1280/768/390 in both themes.
+- Run demo opens the first alert at every width and on a non-secure origin.
+- No external requests.
+- Tabular figures work.
+- The app works with fonts blocked.
+
+**Open:** `.woff2` is served as `application/octet-stream` (D-034); decision needed.
+
+**Not yet redesigned (later slices):** the counters row, the replay toolbar wording ("watermark", "batch"), the alert drawer, Search, Analyst.

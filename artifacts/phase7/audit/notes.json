@@ -1,0 +1,12 @@
+[
+ "1440: first 12 tab stops: [\"Overview\",\"Incidents\",\"Frame Explorer\",\"AI Analyst\",\"Scenario\",\"Switch to D2 (truck visits)\",\"Play replay\",\"Process next frame\",\"Process next 5 frames\",\"Batch size\",\"0.5×\",\"1×\"]",
+ "1440: console errors 0",
+ "1440: horizontal page overflow false",
+ "1280: console errors 0",
+ "1280: horizontal page overflow false",
+ "768: console errors 0",
+ "768: horizontal page overflow true",
+ "390: first 12 tab stops: [\"Overview\",\"Incidents\",\"Frame Explorer\",\"AI Analyst\",\"Scenario\",\"Switch to D2 (truck visits)\",\"Play replay\",\"Process next frame\",\"Process next 5 frames\",\"Batch size\",\"0.5×\",\"1×\"]",
+ "390: console errors 0",
+ "390: horizontal page overflow true"
+]

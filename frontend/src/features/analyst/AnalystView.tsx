@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { Button, ErrorNote, Panel, Tag, cx, inputCls } from '../../components/ui'
 import { api, type AnalystResponse, type EvidenceRef } from '../../lib/api/client'
 import { modeLabel } from '../../lib/format'
+import { uuid } from '../../lib/uuid'
 import { useUi } from '../../stores/ui'
 import { useMissionCtx } from '../mission/context'
 import { missionKey } from '../mission/replay'
@@ -119,13 +120,13 @@ export function AnalystView() {
     ctrl.current = c
     setPending(true)
     setText('')
-    push(id, { kind: 'q', id: crypto.randomUUID(), text: q })
+    push(id, { kind: 'q', id: uuid(), text: q })
     try {
       const res = await api.ask(id, q, c.signal)
       if (useUi.getState().epoch === epoch) push(id, { kind: 'a', id: res.request_id, res })
     } catch (e) {
       if (!c.signal.aborted && useUi.getState().epoch === epoch)
-        push(id, { kind: 'err', id: crypto.randomUUID(), question: q, message: e instanceof Error ? e.message : 'Request failed' })
+        push(id, { kind: 'err', id: uuid(), question: q, message: e instanceof Error ? e.message : 'Request failed' })
     } finally {
       if (ctrl.current === c) {
         ctrl.current = null
@@ -137,7 +138,7 @@ export function AnalystView() {
     ctrl.current?.abort()
     ctrl.current = null
     setPending(false)
-    push(id, { kind: 'err', id: crypto.randomUUID(), question: '', message: 'Cancelled. The server may still finish; its answer is not shown.' })
+    push(id, { kind: 'err', id: uuid(), question: '', message: 'Cancelled. The server may still finish; its answer is not shown.' })
   }
 
   return (

@@ -1,21 +1,92 @@
 @import 'tailwindcss';
 
-/* Design tokens (CLAUDE.md §7). Severity colors are always paired with icon + label. */
+/* Self-hosted OFL fonts (D-034): Latin subset, woff2 only, no external request. If a file fails
+   to load, font-display: swap keeps the fallback stack below and the app stays fully usable. */
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../node_modules/@fontsource/public-sans/files/public-sans-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../node_modules/@fontsource/public-sans/files/public-sans-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../node_modules/@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-600-normal.woff2')
+    format('woff2');
+}
+
+/* Theme tokens (design plan, Phase 7). The contrast test (src/test/contrast.test.ts) reads these
+   two blocks from this file: text tokens must reach 4.5:1 and --edge 3:1 on every background.
+   --rule is a decorative divider only; it is never the sole edge of a control. */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --ground: #161e29;
+  --surface: #1e2835;
+  --surface-2: #263243;
+  --ink: #e6ecf2;
+  --ink-muted: #a8b5c3;
+  --signal: #86b8ea;
+  --edge: #73839a;
+  --rule: #3a4858;
+  --sev-red: #f08a7e;
+  --sev-amber: #e3b25a;
+  --sev-green: #86c9a0;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --ground: #edf0f3;
+  --surface: #ffffff;
+  --surface-2: #e3e8ee;
+  --ink: #16202b;
+  --ink-muted: #4b5866;
+  --signal: #1d5c9e;
+  --edge: #7a8693;
+  --rule: #8e9aa7;
+  --sev-red: #b3261e;
+  --sev-amber: #7f5400;
+  --sev-green: #2b6e45;
+}
+
+/* Existing utility names map onto the theme tokens, so every component follows the theme. */
+@theme inline {
+  --color-shell: var(--ground);
+  --color-panel: var(--surface);
+  --color-panel-2: var(--surface-2);
+  --color-line: var(--rule);
+  --color-edge: var(--edge);
+  --color-text: var(--ink);
+  --color-muted: var(--ink-muted);
+  --color-primary: var(--signal);
+  --color-sev-info: var(--signal);
+  --color-sev-warn: var(--sev-amber);
+  --color-sev-high: var(--sev-red);
+  --color-sev-ok: var(--sev-green);
+}
+
 @theme {
-  --color-shell: #0b111b;
-  --color-panel: #121c2a;
-  --color-panel-2: #182435;
-  --color-line: #27364a;
-  --color-text: #e5edf7;
-  --color-muted: #9baec4;
-  --color-primary: #60a5fa;
-  --color-sev-info: #60a5fa;
-  --color-sev-warn: #f5b74a;
-  --color-sev-high: #f87171;
-  --color-sev-ok: #6fbf8e;
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Public Sans', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --font-display: 'Barlow Semi Condensed', 'Bahnschrift SemiCondensed', 'Arial Narrow', system-ui, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  --radius-panel: 8px;
+  /* One type scale (ratio 1.2, base 14 px): 12 meta, 14 body, 17 panel title, 20 alert title, 24 page. */
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 14px;
+  --text-lg: 17px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --radius-panel: 4px;
 }
 
 html,
@@ -25,14 +96,22 @@ body,
 }
 
 body {
-  background: var(--color-shell);
-  color: var(--color-text);
+  background: var(--ground);
+  color: var(--ink);
   font-family: var(--font-sans);
   font-size: 14px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--signal);
   outline-offset: 2px;
 }
 

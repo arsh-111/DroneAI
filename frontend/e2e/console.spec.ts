@@ -27,9 +27,9 @@ test('operator flow end to end', async ({ page, browser }) => {
 
   // 1. Default D3 mission, honest labels, deterministic mode.
   await page.goto('/')
-  await expect(page.getByText('SIMULATION / REPLAY')).toBeVisible()
+  await expect(page.getByText('Simulated replay')).toBeVisible()
   await expect(page.getByLabel('Scenario')).toHaveValue('D3')
-  await expect(page.getByText('Deterministic (no LLM): llm_disabled')).toBeVisible()
+  await expect(page.getByText('Rule-based answers (AI off)')).toBeVisible()
   const missionA = new URL(page.url()).searchParams.get('m')
   expect(missionA).toBeTruthy()
 
@@ -52,10 +52,10 @@ test('operator flow end to end', async ({ page, browser }) => {
   await page.screenshot({ path: `${shots}/2-overview-${has3d ? '3d' : 'fallback'}.png` })
 
   // 3. Switch to D2 and find the truck history.
-  await page.getByRole('button', { name: 'Switch to D2 (truck visits)' }).click()
+  await page.getByLabel('Scenario').selectOption('D2')
   await expect(page.getByLabel('Scenario')).toHaveValue('D2')
   await processAll(page)
-  await page.getByRole('link', { name: /Frame Explorer/ }).click()
+  await page.getByRole('link', { name: 'Search' }).click()
   await page.getByLabel('Keyword').fill('truck')
   await page.getByRole('button', { name: /Search extracted objects: Truck/ }).click()
   await expect(page.getByText('13 frames')).toBeVisible()
@@ -63,9 +63,9 @@ test('operator flow end to end', async ({ page, browser }) => {
   await page.screenshot({ path: `${shots}/3-explorer-truck.png` })
 
   // 4. Analyst in deterministic mode with a citation that opens the real frame.
-  await page.getByRole('link', { name: /AI Analyst/ }).click()
+  await page.getByRole('link', { name: 'Analyst' }).click()
   await page.getByRole('button', { name: /^How many distinct visits/ }).click()
-  await expect(page.getByText('Deterministic (no LLM): llm_disabled').nth(1)).toBeVisible()
+  await expect(page.getByText('Rule-based answers (AI off)').nth(1)).toBeVisible()
   await expect(page.getByText(/2 observed entry episode/)).toBeVisible()
   await page.getByRole('button', { name: /frame: D2-1206-140200/ }).click()
   await expect(page.getByRole('dialog').getByRole('heading', { name: 'Frame D2-1206-140200' })).toBeVisible()
@@ -90,7 +90,7 @@ test('operator flow end to end', async ({ page, browser }) => {
   // 7. 390 px: no page-level horizontal overflow.
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(`/?m=${missionD2}`)
-  await expect(page.getByText('SIMULATION / REPLAY')).toBeVisible()
+  await expect(page.getByText('Simulated replay')).toBeVisible()
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(overflow).toBeLessThanOrEqual(0)
   await page.screenshot({ path: `${shots}/5-mobile-390.png`, fullPage: true })

@@ -1,7 +1,7 @@
 // Small house primitives (shadcn-style, on Radix where behavior matters). Severity is never
 // color-only: every badge pairs an icon with a text label.
 import * as Dialog from '@radix-ui/react-dialog'
-import { AlertOctagon, AlertTriangle, Info, ShieldAlert, X } from 'lucide-react'
+import { CircleAlert, Info, OctagonAlert, TriangleAlert, X } from 'lucide-react'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import type { Severity } from '../../lib/api/client'
 
@@ -18,11 +18,11 @@ export function Button({
       type="button"
       {...p}
       className={cx(
-        'inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-panel)] border px-2.5 py-1.5 text-[13px] font-medium disabled:cursor-not-allowed disabled:opacity-45',
+        'inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-panel)] border px-2.5 py-1.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-45',
         variant === 'primary' && 'border-primary bg-primary/15 text-primary hover:bg-primary/25',
-        variant === 'default' && 'border-line bg-panel-2 text-text hover:border-muted',
+        variant === 'default' && 'border-edge bg-panel-2 text-text hover:border-muted',
         variant === 'ghost' && 'border-transparent text-muted hover:text-text',
-        variant === 'danger' && 'border-sev-high/60 text-sev-high hover:bg-sev-high/10',
+        variant === 'danger' && 'border-sev-high text-sev-high hover:bg-sev-high/10',
         className,
       )}
     />
@@ -43,19 +43,23 @@ export function Panel({ title, actions, children, className }: { title?: ReactNo
   )
 }
 
-const SEV: Record<Severity, { cls: string; Icon: typeof Info }> = {
-  INFO: { cls: 'text-sev-info border-sev-info/50', Icon: Info },
-  MEDIUM: { cls: 'text-sev-warn border-sev-warn/50', Icon: AlertTriangle },
-  HIGH: { cls: 'text-sev-high border-sev-high/50', Icon: ShieldAlert },
-  CRITICAL: { cls: 'text-sev-high border-sev-high bg-sev-high/10', Icon: AlertOctagon },
+// HIGH and CRITICAL share the red, so the shape and the word carry the difference:
+// octagon = critical, triangle = high, circle = medium, i = info.
+const SEV: Record<Severity, { cls: string; shape: string; Icon: typeof Info }> = {
+  INFO: { cls: 'text-sev-info border-sev-info', shape: 'info', Icon: Info },
+  MEDIUM: { cls: 'text-sev-warn border-sev-warn', shape: 'circle', Icon: CircleAlert },
+  HIGH: { cls: 'text-sev-high border-sev-high', shape: 'triangle', Icon: TriangleAlert },
+  CRITICAL: { cls: 'text-sev-high border-sev-high bg-sev-high/10', shape: 'octagon', Icon: OctagonAlert },
 }
 
+const SEV_WORD: Record<Severity, string> = { INFO: 'Info', MEDIUM: 'Medium', HIGH: 'High', CRITICAL: 'Critical' }
+
 export function SeverityBadge({ severity }: { severity: Severity }) {
-  const { cls, Icon } = SEV[severity]
+  const { cls, shape, Icon } = SEV[severity]
   return (
-    <span className={cx('inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] font-semibold', cls)}>
-      <Icon aria-hidden size={12} />
-      {severity}
+    <span data-shape={shape} className={cx('inline-flex items-center gap-1 rounded-[var(--radius-panel)] border px-1.5 py-0.5 text-xs font-semibold', cls)}>
+      <Icon aria-hidden size={13} />
+      {SEV_WORD[severity]}
     </span>
   )
 }
@@ -81,7 +85,7 @@ export function ErrorNote({ error, onRetry }: { error: unknown; onRetry?: () => 
   const msg = error instanceof Error ? error.message : 'Request failed'
   return (
     <div role="alert" className="flex items-center gap-2 rounded border border-sev-high/50 bg-sev-high/10 px-3 py-2 text-xs text-sev-high">
-      <AlertTriangle aria-hidden size={14} />
+      <TriangleAlert aria-hidden size={14} />
       <span>{msg}</span>
       {onRetry && (
         <Button variant="ghost" className="ml-auto !py-0.5 text-xs" onClick={onRetry}>
@@ -129,4 +133,4 @@ export function Field({ label, children }: { label: string; children: ReactNode 
 }
 
 export const inputCls =
-  'rounded-[var(--radius-panel)] border border-line bg-panel-2 px-2 py-1.5 text-[13px] text-text placeholder:text-muted/70'
+  'rounded-[var(--radius-panel)] border border-edge bg-panel-2 px-2 py-1.5 text-sm text-text placeholder:text-muted'

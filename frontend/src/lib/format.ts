@@ -51,11 +51,30 @@ export function localToIso(hhmm: string, missionStartIso: string): string | unde
   return `${next}T${time}${m[4]}`
 }
 
-/** UI label contract (D-025): "AI: Groq" vs "Deterministic (no LLM): <reason>". Never the model ID. */
+// Fallback reasons, in operator words. Codes stay out of the UI (copy rule C).
+const AI_OFF = new Set(['llm_disabled', 'no_key', 'model_not_configured', 'model_not_supported', 'provider_not_supported'])
+const WHY: Record<string, string> = {
+  timeout: 'it took too long',
+  rate_limited: 'the provider is rate limiting',
+  provider_error: 'the provider returned an error',
+  provider_unreachable: 'the provider could not be reached',
+  auth_error: 'the provider rejected the key',
+  invalid_output: 'its answer could not be used',
+  output_truncated: 'its answer could not be used',
+  refusal: 'its answer could not be used',
+  round_limit: 'its answer could not be used',
+  busy: 'it is busy with another question',
+  session_budget: 'this session reached its question limit',
+}
+
+/** UI label contract (D-025, plain words in Phase 7): AI vs rule-based, never the model ID, and a
+ * fallback is never labelled AI even when a provider is named. */
 export function modeLabel(mode: string, provider: string | null | undefined, reason: string | null | undefined): string {
   if (mode === 'llm' && provider) {
     const name = provider === 'groq' ? 'Groq' : provider === 'anthropic' ? 'Anthropic' : provider
-    return `AI: ${name}`
+    return `AI analyst (${name})`
   }
-  return `Deterministic (no LLM): ${reason ?? 'unavailable'}`
+  if (!reason || AI_OFF.has(reason)) return 'Rule-based answers (AI off)'
+  if (reason === 'spend_cap') return 'Rule-based answers (AI budget used up)'
+  return `Rule-based answer (AI unavailable: ${WHY[reason] ?? 'it could not answer'})`
 }
