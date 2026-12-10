@@ -37,6 +37,8 @@ Frozen held-out set: v1, see `docs/HELDOUT_REVIEW.md` and `data/evaluation/MANIF
 
 - **D7 ambiguous association (Phase 2):** at 13:02:00 "A vehicle of unknown colour is parked near the garage" has no stated type or colour, so it is compatible with both active silver-sedan tracks. The tracker attaches it to the most recent one (T0002) and flags both tracks `ambiguous` instead of opening a separate provisional track. Consequence: T0002's episode is extended by 30 s on evidence that may describe a different vehicle; no alert changes in D7, but a vehicle dwell or visit-duration rule would inherit the error. Conservative alternative not taken: open a separate provisional track whenever more than one candidate exists.
 
+- **Experiment D Q15 false absence (Phase 5, deterministic analyst):** question (D2, full replay): "Did the man in the red jacket come back on the truck's second visit?" Answer, verbatim: "No matching tracked object was found, so this cannot be answered from the records." The records contain the person: event E0003 / track T0002, red-jacket man near the garage 12:01:00–12:02:00 (frame D2-1206-120100), and no person during the second truck visit (14:02:00–14:03:30). **Why it matters:** an operator reading "no matching tracked object" would conclude the man was never tracked, and so did not return, without being shown the 12:01 sighting at all; the right answer ("he was seen only at 12:01–12:02; no person was seen on the second visit") happens to agree, but the system reached it by asserting a false absence, and the same failure on a different question would hide a real sighting. **Cause:** not established. The stored output shows 1 tool call and 0 referenced IDs; the runner does not record tool arguments, so which lookup failed is not visible. **Not fixed** (frozen tree). Production fix is listed under future work.
+
 ## Experiment A (required) — stateless vs stateful
 
 - Same held-out scenarios and identical perception outputs for both systems.
@@ -229,7 +231,7 @@ Question set: `data/evaluation/analyst_questions_dev.json` (`expD-dev-v1`, commi
 **Reading it.** The deterministic path never invents an ID and never made a forbidden claim except Q15. Its weakness is completeness: 7 answers list the right records but omit expected context (exit times, attributes such as "backpack", the later smoke/flame frames, the earlier low-battery alert, why episodes were split). That is a template limitation, not a grounding failure.
 
 **Failure cases.**
-- **Q15 (incorrect):** "Did the man in the red jacket come back on the truck's second visit?" → "No matching tracked object was found, so this cannot be answered from the records." The track exists (E0003 / T0002, 12:01:00–12:02:00); the fallback's object/attribute matching did not find it, and the answer states a false absence. Counted as 1 unsupported claim.
+- **Q15 (incorrect):** "Did the man in the red jacket come back on the truck's second visit?" → "No matching tracked object was found, so this cannot be answered from the records." The track exists (E0003 / T0002, 12:01:00–12:02:00), so the answer states a false absence; counted as 1 unsupported claim. The cause is not shown by the stored output (see *Documented failure cases*).
 - **Q05 (partial, coverage 2/3):** the 10:07:00 smoke-with-flames frame is inside the asked window but not cited; the answer reports the episode, not each frame.
 - Q20 reports `truncated = true` from a tool page, but D4 has exactly 10 telemetry samples, so the stated count is right.
 
@@ -315,3 +317,8 @@ Deployed by the human (Render, Docker, free tier) from `master` `70f88df` (check
 | **Mode label in the UI** (`AI: Groq`) | **UNVERIFIED** — health reports Groq; the UI label was not observed |
 
 Not distinguishable from outside: whether own-Origin POSTs pass via the same-origin rule (Host passed through unchanged) or via `SENTINEL_ALLOWED_ORIGINS`; either way they work.
+
+## Future work (not built)
+
+- **Q15 false absence (Experiment D):** before stating that no object exists, the analyst should fall back to a broader search (observation attributes and frame keyword text) and, if that also finds nothing, say what was searched for ("no tracked object matched 'red jacket'") instead of a bare absence. Record each tool call's arguments in the run log so a failure like Q15 can be traced. Add Q15 as a regression test once fixed.
+- Mission-scoped `telemetry(mission_id, zone)` index for the zone query (Experiment B).
