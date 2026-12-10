@@ -101,7 +101,7 @@ Earlier figures in this file (~65 / ~105 / ~170 min) were my estimates, not meas
 
 **Step 3 — Experiment A (held-out, single run):** raw output `9909ad4` committed unedited before analysis. Stateful 8/0/0 (P = R = F1 = 1.0); stateless 8/74/0 (P 0.098, F1 0.178). 29 stateless FPs are a harness artifact (baseline telemetry read capped at 1,000 samples; D-030, not fixed). Freeze wording erratum D-029. Details: EVALUATION.md.
 
-**Step 4 — Experiment B:** first full run killed after ~41 min in the 10k tier (unbounded identity check, uncapped calls); outputs discarded. Script fixed (per-statement deadline, 600 s tier cap, bounded identity, one process per tier) and re-run: all tiers complete; ingest 593 → 125 frames/s (superlinear); indexed time/object queries p95 ≤ 29 ms at 10k; zone query p95 4.4 s at 10k (telemetry scan, misses the 100 ms target; not fixed); unindexed object/zone at 10k ≈ 28–31 s per call (capped, no warm reps).
+**Step 4 — Experiment B:** first full run killed after ~41 min in the 10k tier (unbounded identity check, uncapped calls); outputs discarded. Script fixed (per-statement deadline, 600 s tier cap, bounded identity, one process per tier) and re-run: all tiers complete; ingest 593 → 125 frames/s (superlinear); indexed time/object queries p95 ≤ 29 ms at 10k; indexed zone query 4.0–4.4 s per call at 10k (lower bound, capped, n = 12; telemetry scan; misses the 100 ms target; not fixed); unindexed object/zone at 10k: single cold runs of 28.1 s and 31.2 s.
 
 **Next (waiting for the human):** Table 1 (deterministic, dev questions), Table 2 (waits for `analyst_questions_user.json`), LLM-scored table, hardening, spatial verification.
 

@@ -126,20 +126,34 @@ Ingest grows **faster than linearly**: 10× the frames took 33× the time from 1
 
 **Queries** — the real `Repository.query_frames` path (count + one page of 50, as the API does). Indexed = the DB as built; unindexed = a copy with all 15 secondary `ix_*` indexes dropped, opened without the schema step so they are not recreated. p50/p95 over up to 200 warm repetitions after one warm-up; cold = the first call on a newly opened connection.
 
-| Frames | Query | Indexed cold / p50 / p95 (ms) | Unindexed cold / p50 / p95 (ms) | Reps idx / unidx |
-|---:|---|---|---|---|
-| 100 | time window 1 h | 4.0 / 4.9 / 9.2 | 6.2 / 5.8 / 9.3 | 200 / 200 |
-| 100 | object = truck | 1.8 / 1.6 / 3.4 | 5.8 / 4.7 / 7.7 | 200 / 200 |
-| 100 | person + 1 h | 3.7 / 1.7 / 2.6 | 5.2 / 4.5 / 7.6 | 200 / 200 |
-| 100 | zone = garage | 1.7 / 3.4 / 6.0 | 6.1 / 5.5 / 8.8 | 200 / 200 |
-| 1,000 | time window 1 h | 4.6 / 7.8 / 11.9 | 11.0 / 8.7 / 14.4 | 200 / 200 |
-| 1,000 | object = truck | 10.7 / 6.5 / 11.4 | 297 / 311 / 370 | 200 / 189 (capped) |
-| 1,000 | person + 1 h | 3.4 / 2.8 / 5.3 | 47.3 / 42.1 / 58.3 | 200 / 200 |
-| 1,000 | zone = garage | 55.7 / 52.0 / 80.3 | 273 / 262 / 340 | 200 / 200 |
-| 10,000 | time window 1 h | 5.4 / 6.8 / 11.2 | 15.4 / 14.2 / 18.4 | 200 / 200 |
-| 10,000 | object = truck | 25.9 / 21.4 / 29.0 | **28,067** / — / — | 200 / **0 (capped)** |
-| 10,000 | person + 1 h | 3.4 / 3.8 / 6.1 | 374 / 394 / 573 | 200 / 143 (capped) |
-| 10,000 | zone = garage | **3,982 / 4,191 / 4,410** | **31,207** / — / — | **12 (capped)** / **0 (capped)** |
+Uncapped loops only (200 warm runs each). Loops stopped by their cap are **not** in this table; see the capped table below.
+
+| Frames | Query | Indexed cold / p50 / p95 (ms) | Unindexed cold / p50 / p95 (ms) |
+|---:|---|---|---|
+| 100 | time window 1 h | 4.0 / 4.9 / 9.2 | 6.2 / 5.8 / 9.3 |
+| 100 | object = truck | 1.8 / 1.6 / 3.4 | 5.8 / 4.7 / 7.7 |
+| 100 | person + 1 h | 3.7 / 1.7 / 2.6 | 5.2 / 4.5 / 7.6 |
+| 100 | zone = garage | 1.7 / 3.4 / 6.0 | 6.1 / 5.5 / 8.8 |
+| 1,000 | time window 1 h | 4.6 / 7.8 / 11.9 | 11.0 / 8.7 / 14.4 |
+| 1,000 | object = truck | 10.7 / 6.5 / 11.4 | capped — see below |
+| 1,000 | person + 1 h | 3.4 / 2.8 / 5.3 | 47.3 / 42.1 / 58.3 |
+| 1,000 | zone = garage | 55.7 / 52.0 / 80.3 | 273 / 262 / 340 |
+| 10,000 | time window 1 h | 5.4 / 6.8 / 11.2 | 15.4 / 14.2 / 18.4 |
+| 10,000 | object = truck | 25.9 / 21.4 / 29.0 | capped — see below |
+| 10,000 | person + 1 h | 3.4 / 3.8 / 6.1 | capped — see below |
+| 10,000 | zone = garage | capped — see below | capped — see below |
+
+**Capped loops — not percentiles.** These loops were stopped by their 60 s budget, so the runs that completed are a biased subset (the slowest calls may be missing). Values are labelled **lower bound, capped, n = runs**; where no warm run completed only the **single cold run** exists.
+
+| Frames | Query | Variant | Runs completed | Measured (ms) | Label |
+|---:|---|---|---:|---|---|
+| 1,000 | object = truck | unindexed | 189 | cold 297; median 311; slowest-5 % 370 | lower bound, capped, n = 189 |
+| 10,000 | person + 1 h | unindexed | 143 | cold 374; median 394; slowest-5 % 573 | lower bound, capped, n = 143 |
+| 10,000 | zone = garage | indexed | 12 | cold 3,982; median 4,191; slowest-5 % 4,410 | lower bound, capped, n = 12 |
+| 10,000 | object = truck | unindexed | 0 | 28,067 | single cold run |
+| 10,000 | zone = garage | unindexed | 0 | 31,207 | single cold run |
+
+The conclusion "indexes matter mainly for object and zone filters" rests on the **direction and size of the gap** (milliseconds indexed vs hundreds of ms to tens of seconds unindexed), not on comparable percentiles.
 
 **Caps (reported, not extended):** each (variant, query) loop had a budget of min(60 s, remaining tier budget ÷ loops left); every running SQL statement is aborted by SQLite's progress handler at the loop deadline (`tests/test_bench_index.py`). Loops that hit the 60 s budget: 1k unindexed object (189 reps); 10k indexed zone (12 reps); 10k unindexed person + 1 h (143 reps); 10k unindexed object and zone (cold call only, 28.1 s and 31.2 s, **no warm reps, so no p50/p95**). The 600 s tier cap itself was not reached (tiers took 7.6 s, 142 s, 331 s).
 
@@ -148,8 +162,13 @@ Ingest grows **faster than linearly**: 10× the frames took 33× the time from 1
 **EXPLAIN QUERY PLAN notes** (full plans in `expB_results.json`):
 - Time window: indexed uses `ix_frames_time (mission_id, captured_at_utc)` for both count (covering) and page; unindexed falls back to the `(mission_id, frame_id)` primary-key autoindex and sorts with a temp B-tree. At 10k frames this is still cheap (14 ms) because one mission's frames are a single small range.
 - Object: the `EXISTS` subquery uses `ix_obs_frame (mission_id, frame_id)` when indexed; unindexed it can only use the observations autoindex prefix `(mission_id)`, i.e. it scans all of the mission's observations for every frame (frames × observations), which is why it grows from 5 ms to 28 s.
-- **Zone query scans the telemetry table even with indexes:** the zone filter is `EXISTS(observation zone) OR telemetry_sample_id IN (SELECT sample_id FROM telemetry WHERE zone = ?)`; there is no index on `telemetry(zone)` and the subquery is not mission-scoped, so the plan shows `SCAN telemetry` in both variants. Indexed zone p95 is 4.4 s at 10k frames — this **misses the ≤ 100 ms p95 target** for structured queries on 10k frames (CLAUDE.md §7). Time, object and object+time queries meet it (p95 ≤ 29 ms). Not fixed (no `sentinel/` change after the freeze); recorded as a limitation with an obvious fix for later (a `telemetry(mission_id, zone)` index or a join on the frame's own sample).
+- **Zone query scans the telemetry table even with indexes:** the zone filter is `EXISTS(observation zone) OR telemetry_sample_id IN (SELECT sample_id FROM telemetry WHERE zone = ?)`; there is no index on `telemetry(zone)` and the subquery is not mission-scoped, so the plan shows `SCAN telemetry` in both variants. At 10k frames the indexed zone query took 4.0–4.4 s per call (lower bound, capped, n = 12) — it **misses the ≤ 100 ms p95 target** for structured queries on 10k frames (CLAUDE.md §7). Time, object and object+time queries meet it (uncapped p95 ≤ 29 ms). Not fixed (no `sentinel/` change after the freeze); recorded as a limitation with an obvious fix for later (a `telemetry(mission_id, zone)` index or a join on the frame's own sample).
 - **"Unindexed" is not index-free:** the UNIQUE / PRIMARY KEY constraints keep their `sqlite_autoindex_*` indexes (13 remain, e.g. frames `(mission_id, frame_id)`); dropping them would change the schema's constraints. The comparison is therefore "with vs without the secondary indexes".
+
+**Limitations and production-path notes (recorded; no code changed — `sentinel/` is frozen and any change there would make a held-out re-run exploratory):**
+- **Zone query misses the 100 ms target at 10k frames** (indexed: 4.0–4.4 s per call, lower bound, capped, n = 12). Cause: `telemetry(zone)` has no index and the `telemetry_sample_id IN (SELECT … FROM telemetry WHERE zone = ?)` subquery is not scoped to the mission, so it scans the whole telemetry table. Future work: a mission-scoped index such as `telemetry(mission_id, zone)`, or rewrite the filter to join each frame to its own associated sample.
+- **Ingest grows faster than linearly:** 3.3 s at 1k and 25.9 s at 5k frames (ingest-only profile), 125 frames/s at 10k vs 593 frames/s at 100. The cause was **not profiled** because `sentinel/` is frozen; the growing per-frame tail (p95 5.7 → 48.9 ms) suggests per-frame work that scans mission-sized tables.
+- **"Unindexed" = without the 15 secondary `ix_*` indexes; the 13 constraint indexes (`sqlite_autoindex_*` from UNIQUE / PRIMARY KEY) remain.**
 
 **Caveats:** "cold" means a new connection, **the OS file cache was not cleared**, so cold times are optimistic. Single machine, single run per tier, synthetic text frames with an even object mix; real descriptions, multiple missions per DB or concurrent writers would change the numbers. Times include Python object construction in `query_frames`, not only SQLite.
 
