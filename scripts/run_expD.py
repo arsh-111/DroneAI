@@ -20,6 +20,7 @@ import json
 import platform
 import statistics
 import sys
+import time
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -65,6 +66,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--expected", type=Path, help="separate expected file with required_citations per id"
     )
+    ap.add_argument("--pace-s", type=float, default=0.0, help="--llm: wait between questions")
     args = ap.parse_args(argv)
     if args.llm:
         if not args.yes:
@@ -89,6 +91,8 @@ def main(argv: list[str] | None = None) -> int:
         if root not in sessions:
             sessions[root] = replay(q["scenario"], q.get("replay_until"))
         repo, mid = sessions[root]
+        if args.llm and args.pace_s and rows:
+            time.sleep(args.pace_s)  # provider tokens-per-minute limit
         mission = repo.get_mission(mid)
         r = answer(repo, mission, q["question"], rt)
         repo.begin()
