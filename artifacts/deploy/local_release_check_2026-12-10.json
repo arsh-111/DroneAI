@@ -1,0 +1,39 @@
+{
+ "date": "2026-12-10",
+ "source_commit": "80dc8b5a33be53a034e0de14eee8ac1591bb7321",
+ "image": {
+  "tag": "sentinelai:80dc8b5",
+  "id": "sha256:77124940c62b92941c09a6a32f2f52b671a6f9f7bb28cd31501bfa8aa8b6cede",
+  "size_bytes": 98559718,
+  "created_utc": "2026-12-10T07:31:00.0533265Z",
+  "build": "docker build --load -t sentinelai:80dc8b5 ."
+ },
+ "secret_scan": {
+  "method": "values of .env keys ending _KEY/_TOKEN/_SECRET (>=12 chars) piped on stdin to grep -rlF over the whole image filesystem; values never printed",
+  "secret_values_checked": 2,
+  "files_containing_a_secret_value": 0,
+  "name_scan": ".env*, *brief*, CLAUDE.md, *heldout*, *label*.json, *.db, *.sqlite, id_rsa*, *.pem outside /usr and /opt/venv",
+  "name_matches_public_ca_certificates_etc_ssl_certs": 148,
+  "name_matches_other": [],
+  "image_env_var_names": [
+   "PATH",
+   "LANG",
+   "GPG_KEY",
+   "PYTHON_VERSION",
+   "PYTHON_SHA256",
+   "PYTHONDONTWRITEBYTECODE",
+   "PYTHONUNBUFFERED",
+   "UV_PROJECT_ENVIRONMENT",
+   "UV_COMPILE_BYTECODE",
+   "SENTINEL_STATIC_DIR",
+   "SENTINEL_DATA_DIR",
+   "PORT"
+  ],
+  "note": "GPG_KEY is the python base image's public release-signing key ID, not a secret"
+ },
+ "app_files_under_/app": "sentinel/, data/scenarios/dev/ (D1-D8), static/ (SPA + cesiumStatic), pyproject.toml, uv.lock",
+ "runs": {
+  "without .env": "artifacts/deploy/local_smoke_nokey_2026-12-10.json (26/26; health deterministic, llm_disabled)",
+  "with --env-file .env": "artifacts/deploy/local_smoke_env_2026-12-10.json (26/26; health llm, groq; no analyst call made)"
+ }
+}
